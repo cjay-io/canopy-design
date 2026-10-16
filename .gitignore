@@ -4,3 +4,7 @@ demo-dist
 *.tsbuildinfo
 storybook-static
 *storybook.log
+.env
+.env.local
+.env.*.local
+.wrangler
