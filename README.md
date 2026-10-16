@@ -11,16 +11,16 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
 1. Add it, pinned to a tag:
 
    ```
-   pnpm add "@cjaymartin/canopy@git+https://github.com/cjaymartin/canopy-design.git#v0.1.0"
+   pnpm add "@cjaymartin/canopy@git+https://github.com/cjay-io/canopy-design.git#v0.1.0"
    ```
 
    The repo is private. In GitHub Actions, give git a token that can read it before `pnpm install`:
 
    ```yaml
-   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjaymartin/canopy-design".insteadOf "https://github.com/cjaymartin/canopy-design"
+   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjay-io/canopy-design".insteadOf "https://github.com/cjay-io/canopy-design"
    ```
 
-   `CANOPY_READ_TOKEN` is a fine-grained token with read access to the contents of `cjaymartin/canopy-design` only.
+   `CANOPY_READ_TOKEN` is a fine-grained token (resource owner `cjay-io`) with read access to the contents of `cjay-io/canopy-design` only.
 
 2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
 
@@ -59,10 +59,25 @@ Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html
 ```
 pnpm install
 pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
+pnpm storybook   # every component as stories, with brand and theme in the toolbar
 pnpm test
 pnpm typecheck
 pnpm build       # type-checks the published source on its own
 ```
+
+## Live samples
+
+Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
+
+Stories live in `stories/`. Each component should have one. The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
+
+It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on its custom domain. `.github/workflows/storybook.yml` builds it, makes sure the Access app and allow policy exist (`scripts/cloudflare-access.mjs ensure`), deploys, and then checks that an anonymous visitor is sent to sign in (`verify`). To allow more people, add their address to `ALLOWED_EMAILS` in that script.
+
+One-time setup:
+
+1. Cloudflare Zero Trust is turned on for the account that holds `cjay.io` (any plan, including Free). One-time PIN sign-in is on by default.
+2. An API token with Account › Workers Scripts › Edit, Account › Access: Apps and Policies › Edit, and for the `cjay.io` zone: Workers Routes › Edit, DNS › Edit and Zone › Read.
+3. Repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Release
 
