@@ -112,6 +112,7 @@
 .cn-row-actions { display: inline-flex; gap: 2px; opacity: 0; }
 .cn-row:hover .cn-row-actions, .cn-row:focus-within .cn-row-actions { opacity: 1; }
 @media (hover: none) { .cn-row-actions { opacity: 1; } }
+.cn-row-meta .cn-tag { padding: 0 8px; font-size: 11.5px; line-height: 17px; }
 .cn-row[data-done="true"] .cn-row-title { color: var(--cn-text-faint); text-decoration: line-through; }
 
 /* Panels and tiles */
