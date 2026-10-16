@@ -146,7 +146,7 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-divider::before, .cn-divider::after { content: ""; flex: 1; height: 1px; background: var(--cn-border); }
 
 /* Progress ring */
-.cn-ring-track { stroke: var(--cn-ground); }
+.cn-ring-track { stroke: var(--cn-border); }
 .cn-ring-value { stroke: var(--cn-accent); }
 
 /* Dialog */
