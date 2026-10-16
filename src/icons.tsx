@@ -39,6 +39,7 @@ const PATHS = {
     </>
   ),
   chevronRight: <path d="M9 6l6 6-6 6" />,
+  arrowRight: <path d="M4 12h15M13 6l6 6-6 6" />,
   chevronUpDown: <path d="M8 10l4-4 4 4M8 14l4 4 4-4" />,
   mail: (
     <>

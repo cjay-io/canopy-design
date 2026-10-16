@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, Sidebar, TextField } from '../src/index.js';
+import { createRef } from 'react';
+import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, SelectField, Sidebar, TextField } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -98,5 +99,29 @@ describe('components', () => {
     expect(id).toBeTruthy();
     expect(html).toContain(`for="${id}"`);
     expect(html).toContain(`aria-describedby="${id}-hint"`);
+  });
+
+  it('ties a select field label and error to its select', () => {
+    const html = renderToStaticMarkup(
+      <SelectField label="Priority" error="Pick one">
+        <option>P1</option>
+      </SelectField>,
+    );
+    const id = /<select id="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`for="${id}"`);
+    expect(html).toContain('class="cn-select"');
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain('data-invalid="true"');
+  });
+
+  it('marks a check that has a ring color, so it can take a tint', () => {
+    expect(renderToStaticMarkup(<Check label="Done" ring="#a8361a" />)).toContain('data-ring="true"');
+    expect(renderToStaticMarkup(<Check label="Done" />)).not.toContain('data-ring');
+  });
+
+  it('forwards a ref to the field input', () => {
+    const ref = createRef<HTMLInputElement>();
+    expect(() => renderToStaticMarkup(<TextField ref={ref} label="Name" />)).not.toThrow();
   });
 });

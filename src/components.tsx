@@ -10,6 +10,7 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
+  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cx } from './cx.js';
@@ -313,7 +314,7 @@ export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 /** Canopy's rounded-square checkbox. A real input, so it works with the keyboard and forms. */
 export function Check({ label, ring, className, style, ...rest }: CheckProps) {
   return (
-    <span className={cx('cn-check', className)} style={{ ...(ring ? { '--cn-ring': ring } : {}), ...style } as CSSProperties}>
+    <span className={cx('cn-check', className)} data-ring={ring ? 'true' : undefined} style={{ ...(ring ? { '--cn-ring': ring } : {}), ...style } as CSSProperties}>
       <input type="checkbox" aria-label={label} {...rest} />
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -459,25 +460,37 @@ function FieldFrame({ id, hintId, label, hint, error, children }: FieldOwnProps 
 
 export type TextFieldProps = FieldOwnProps & InputHTMLAttributes<HTMLInputElement>;
 
-export function TextField({ label, hint, error, className, ...rest }: TextFieldProps) {
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <input id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <input ref={ref} id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
-}
+});
 
 export type TextAreaFieldProps = FieldOwnProps & TextareaHTMLAttributes<HTMLTextAreaElement>;
 
-export function TextAreaField({ label, hint, error, className, ...rest }: TextAreaFieldProps) {
+export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField({ label, hint, error, className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <textarea id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <textarea ref={ref} id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
-}
+});
+
+export type SelectFieldProps = FieldOwnProps & SelectHTMLAttributes<HTMLSelectElement>;
+
+/** A labelled native select, laid out like TextField. */
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, hint, error, className, ...rest }, ref) {
+  const { id, hintId } = useField(hint, error);
+  return (
+    <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
+      <select ref={ref} id={id} className={cx('cn-select', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+    </FieldFrame>
+  );
+});
 
 /* Dialog */
 
