@@ -2,8 +2,8 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../styles/canopy.css';
 import {
+  AccountMenu,
   AppShell,
-  Avatar,
   Badge,
   Button,
   Canopy,
@@ -13,6 +13,7 @@ import {
   Dialog,
   Divider,
   IconButton,
+  Kbd,
   List,
   Mark,
   NavGroup,
@@ -22,13 +23,17 @@ import {
   Panel,
   ProgressRing,
   Row,
+  Segmented,
+  Select,
   Sidebar,
+  SignInScreen,
   SplitScreen,
   Tag,
   TextAreaField,
   TextField,
   Tile,
   Tiles,
+  Toast,
   checkAccent,
   type AppBrand,
 } from '../src/index.js';
@@ -46,7 +51,24 @@ function Demo() {
   const [theme, setTheme] = useState<'light' | 'dark' | undefined>((params.get('theme') as 'light' | 'dark') ?? undefined);
   const [filter, setFilter] = useState('All');
   const [open, setOpen] = useState(false);
+  const [layout, setLayout] = useState<'list' | 'board' | 'calendar'>('list');
   const screen = params.get('screen') ?? 'app';
+
+  if (screen === 'remembered' || screen === 'welcome') {
+    return (
+      <Canopy brand={brand} theme={theme}>
+        <SignInScreen
+          tagline="Placeholder tagline."
+          remembered={screen === 'remembered' ? { name: 'Sam Lee', masked: 's••••@example.com' } : null}
+          notice={screen === 'remembered' ? 'You signed out on this device.' : undefined}
+          ways="Passkey, email link or a social account."
+          footer="Sign-up is by invite only."
+          onSignIn={() => {}}
+          onForget={() => {}}
+        />
+      </Canopy>
+    );
+  }
   const check = checkAccent(brand.accent);
 
   if (screen === 'signin') {
@@ -87,9 +109,16 @@ function Demo() {
           <Sidebar
             brandActions={<IconButton icon="bell" label="Notifications" />}
             footer={
-              <NavItem href="#" glyph={<Avatar initials="CJ" style={{ width: 20, height: 20, borderRadius: 6, fontSize: 9 }} />}>
-                CJay
-              </NavItem>
+              <AccountMenu
+                name="Sam Lee"
+                detail="Synced just now"
+                sync="synced"
+                items={[
+                  { id: 'settings', label: 'Settings', hint: ',', onSelect: () => {} },
+                  { id: 'theme', label: 'Switch theme', onSelect: () => setTheme(theme === 'dark' ? 'light' : 'dark') },
+                  { id: 'out', label: 'Sign out', divider: true, onSelect: () => {} },
+                ]}
+              />
             }
           >
             <NavGroup>
@@ -136,6 +165,14 @@ function Demo() {
             </>
           }
         />
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Segmented label="Layout" value={layout} onChange={setLayout} options={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }, { value: 'calendar', label: 'Calendar' }]} />
+          <Select aria-label="Sort by" defaultValue="manual">
+            <option value="manual">Manual order</option>
+            <option value="date">Date</option>
+          </Select>
+          <span className="cn-muted" style={{ fontSize: 13 }}>Search with <Kbd>⌘</Kbd> <Kbd>K</Kbd></span>
+        </div>
         <Chips label="Filter sections">
           {['All', 'Experience', 'Skills', 'Education'].map((f) => (
             <Chip key={f} pressed={filter === f} onPressedChange={() => setFilter(f)}>{f}</Chip>
@@ -154,6 +191,7 @@ function Demo() {
             <TextField label="Company" error="Add a company name" />
           </div>
         </Panel>
+        <Toast action={<button type="button">Undo</button>}>Bullet removed</Toast>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant="primary" icon="plus">Add bullet</Button>
           <Button icon="upload">Upload resume</Button>

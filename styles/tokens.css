@@ -1,7 +1,7 @@
 /* Canopy tokens. Shape matches tokens.json; test/tokens.test.ts keeps them in step. */
 :root, .cn-root[data-theme="light"] {
-  --cn-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --cn-font-body: 'Figtree', system-ui, sans-serif;
+  --cn-font-display: 'Bricolage Grotesque', 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --cn-font-body: 'Figtree', 'Figtree Variable', system-ui, sans-serif;
 
   --cn-accent: #1A7F53;
 
