@@ -12,4 +12,6 @@ Every accent tint must come from `--cn-accent`. Do not hard-code accent colors i
 
 Components must be accessible as drawn: real buttons, links and inputs, labels on icon-only buttons, and text contrast of 4.5:1.
 
+Every component has a story in `stories/`. Add or update it in the same change as the component.
+
 Branches follow git-flow (`docs/branching.md`). Branch from `develop` and open pull requests against `develop`. Never commit to `main` or `develop`.

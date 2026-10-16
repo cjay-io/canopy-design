@@ -2,3 +2,5 @@ node_modules
 dist
 demo-dist
 *.tsbuildinfo
+storybook-static
+*storybook.log

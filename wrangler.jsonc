@@ -1,0 +1,14 @@
+// Storybook for Canopy, served as static assets from a Worker at canopy-design.cjay.io.
+// The custom domain is the only way in: workers.dev and preview URLs are off, so Cloudflare
+// Access on that one hostname covers every route. .github/workflows/storybook.yml deploys it.
+{
+  "name": "canopy-design",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./storybook-static",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "canopy-design.cjay.io", "custom_domain": true }]
+}
