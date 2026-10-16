@@ -17,6 +17,7 @@ import {
   List,
   Mark,
   NavGroup,
+  NavSearch,
   NavItem,
   Notice,
   PageHeader,
@@ -107,7 +108,14 @@ function Demo() {
       <AppShell
         nav={
           <Sidebar
+            brandHref="?"
             brandActions={<IconButton icon="bell" label="Notifications" />}
+            top={
+              <>
+                <NavSearch href="#" />
+                <IconButton icon="plus" label="Add" variant="primary" />
+              </>
+            }
             footer={
               <AccountMenu
                 name="Sam Lee"
@@ -122,12 +130,11 @@ function Demo() {
             }
           >
             <NavGroup>
-              <NavItem href="#" icon="search">Search</NavItem>
               <NavItem href="#" glyph="M" current count="12">Master resume</NavItem>
               <NavItem href="#" glyph="J" count="3">Jobs</NavItem>
               <NavItem href="#" glyph="E">Exports</NavItem>
             </NavGroup>
-            <NavGroup label="Brand">
+            <NavGroup label="Brand" action={<IconButton icon="plus" label="Add brand" />}>
               {BRANDS.map((b, i) => (
                 <NavItem key={b.name} href={`?brand=${i}`} hue={b.accent} glyph={b.glyph ?? '✓'} onClick={(e) => { e.preventDefault(); setBrand(b); }}>
                   {b.name}
