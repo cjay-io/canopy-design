@@ -509,6 +509,13 @@ export function Dialog({ open = true, onClose, title, children, footer, size = '
     }
     if (!open && el.open) el.close();
   }, [open]);
+  // A dialog removed while open still closes, so the browser returns focus to where it was.
+  useEffect(
+    () => () => {
+      if (ref.current?.open) ref.current.close();
+    },
+    [],
+  );
   return (
     <dialog ref={ref} className={cx('cn-dialog', size === 'lg' && 'cn-dialog-lg', className)} aria-labelledby={titleId} onClose={onClose}>
       <div className="cn-dialog-body">
