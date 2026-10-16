@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AppShell, Canopy, Check, Chip, IconButton, NavGroup, NavItem, NavList, NavSearch, Sidebar, TextField } from '../src/index.js';
+import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, Sidebar, TextField } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -65,6 +65,18 @@ describe('components', () => {
     expect(html).not.toContain('cn-nav-count');
     expect(html).toContain('class="cn-nav-search" aria-current="page"');
     expect(html).toContain('<div class="cn-nav-group"><a');
+  });
+
+  it('names a dialog by its heading and takes a size', () => {
+    const html = renderToStaticMarkup(
+      <Dialog title="Settings" size="lg" className="extra" onClose={() => {}}>
+        <p>body</p>
+      </Dialog>,
+    );
+    const id = /aria-labelledby="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain('class="cn-dialog cn-dialog-lg extra"');
+    expect(html).toContain(`<h2 id="${id}" class="cn-display cn-h2">Settings</h2>`);
+    expect(html).toContain('aria-label="Close"');
   });
 
   it('gives controls accessible names', () => {

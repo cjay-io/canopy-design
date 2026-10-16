@@ -481,27 +481,38 @@ export function TextAreaField({ label, hint, error, className, ...rest }: TextAr
 /* Dialog */
 
 export interface DialogProps {
-  open: boolean;
+  /** Defaults to true, for a dialog that is rendered only while it is open. */
+  open?: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** lg suits a dialog with a form in two columns, such as settings. */
+  size?: 'md' | 'lg';
+  className?: string;
 }
 
-/** A modal built on <dialog>, so focus trapping and Escape come from the browser. */
-export function Dialog({ open, onClose, title, children, footer }: DialogProps) {
+/**
+ * A modal built on <dialog>, so focus trapping and Escape come from the browser.
+ * Mark the field to start in with data-autofocus: it gets the focus once the dialog shows.
+ */
+export function Dialog({ open = true, onClose, title, children, footer, size = 'md', className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) {
+      el.showModal();
+      // React's autoFocus runs before showModal, so the browser's own pick would win.
+      el.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
     if (!open && el.open) el.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="cn-dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} className={cx('cn-dialog', size === 'lg' && 'cn-dialog-lg', className)} aria-labelledby={titleId} onClose={onClose}>
       <div className="cn-dialog-body">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div className="cn-dialog-head">
           <h2 id={titleId} className="cn-display cn-h2">
             {title}
           </h2>
