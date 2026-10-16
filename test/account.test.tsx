@@ -93,7 +93,7 @@ describe('controls', () => {
         <Select aria-label="Sort" defaultValue="a">
           <option value="a">A</option>
         </Select>
-        <Toast action={<button type="button">Undo</button>}>Task done</Toast>
+        <Toast action={<button type="button" className="cn-btn">Undo</button>}>Task done</Toast>
         <Kbd>K</Kbd>
       </>,
     );

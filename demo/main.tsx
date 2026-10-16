@@ -191,7 +191,7 @@ function Demo() {
             <TextField label="Company" error="Add a company name" />
           </div>
         </Panel>
-        <Toast action={<button type="button">Undo</button>}>Bullet removed</Toast>
+        <Toast action={<><Button size="sm">Undo</Button><IconButton icon="close" label="Dismiss" /></>}>Bullet removed</Toast>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant="primary" icon="plus">Add bullet</Button>
           <Button icon="upload">Upload resume</Button>
