@@ -11,16 +11,16 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
 1. Add it, pinned to a tag:
 
    ```
-   pnpm add "@cjaymartin/canopy@git+https://github.com/cjaymartin/canopy-design.git#v0.1.0"
+   pnpm add "@cjaymartin/canopy@git+https://github.com/cjay-io/canopy-design.git#v0.1.0"
    ```
 
    The repo is private. In GitHub Actions, give git a token that can read it before `pnpm install`:
 
    ```yaml
-   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjaymartin/canopy-design".insteadOf "https://github.com/cjaymartin/canopy-design"
+   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjay-io/canopy-design".insteadOf "https://github.com/cjay-io/canopy-design"
    ```
 
-   `CANOPY_READ_TOKEN` is a fine-grained token with read access to the contents of `cjaymartin/canopy-design` only.
+   `CANOPY_READ_TOKEN` is a fine-grained token (resource owner `cjay-io`) with read access to the contents of `cjay-io/canopy-design` only.
 
 2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
 
