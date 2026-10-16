@@ -402,8 +402,8 @@ export interface ProgressRingProps {
   value: number;
   max: number;
   size?: number;
-  /** Accessible text, such as "2 of 6 done". */
-  label: string;
+  /** Accessible text, such as "2 of 6 done". Leave it out when the text next to the ring already says it. */
+  label?: string;
 }
 
 export function ProgressRing({ value, max, size = 34, label }: ProgressRingProps) {
@@ -411,7 +411,7 @@ export function ProgressRing({ value, max, size = 34, label }: ProgressRingProps
   const c = 2 * Math.PI * r;
   const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label={label}>
+    <svg width={size} height={size} viewBox="0 0 40 40" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
       <circle className="cn-ring-track" cx="20" cy="20" r={r} fill="none" strokeWidth="6" />
       <circle
         className="cn-ring-value"

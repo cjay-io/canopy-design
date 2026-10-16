@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createRef } from 'react';
-import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, SelectField, Sidebar, TextField } from '../src/index.js';
+import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, ProgressRing, SelectField, Sidebar, TextField } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -123,5 +123,12 @@ describe('components', () => {
   it('forwards a ref to the field input', () => {
     const ref = createRef<HTMLInputElement>();
     expect(() => renderToStaticMarkup(<TextField ref={ref} label="Name" />)).not.toThrow();
+  });
+
+  it('names a progress ring, or hides it when the text beside it says the same', () => {
+    expect(renderToStaticMarkup(<ProgressRing value={2} max={6} label="2 of 6 done" />)).toContain('role="img" aria-label="2 of 6 done"');
+    const quiet = renderToStaticMarkup(<ProgressRing value={2} max={6} />);
+    expect(quiet).toContain('aria-hidden="true"');
+    expect(quiet).not.toContain('role="img"');
   });
 });
