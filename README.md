@@ -1,0 +1,71 @@
+# Canopy
+
+Canopy is the shared design system for cjay.io apps such as Tickoff and Resumate. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only three things: its accent color, the mark in the tilted tile, and its name. Every tint is worked out from the one accent.
+
+The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Canopy in three apps) and the shared sidebar.
+
+## Use it in an app
+
+Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps build it with their own Vite and TypeScript, so there is no package registry and no build step here.
+
+1. Add it, pinned to a tag:
+
+   ```
+   pnpm add "@cjaymartin/canopy@git+https://github.com/cjaymartin/canopy-design.git#v0.1.0"
+   ```
+
+   The repo is private. In GitHub Actions, give git a token that can read it before `pnpm install`:
+
+   ```yaml
+   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjaymartin/canopy-design".insteadOf "https://github.com/cjaymartin/canopy-design"
+   ```
+
+   `CANOPY_READ_TOKEN` is a fine-grained token with read access to the contents of `cjaymartin/canopy-design` only.
+
+2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
+
+3. Import the CSS once and wrap the app:
+
+   ```tsx
+   import '@cjaymartin/canopy/canopy.css';
+   import { AppShell, Canopy, NavGroup, NavItem, Sidebar } from '@cjaymartin/canopy';
+
+   const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
+
+   export function App() {
+     return (
+       <Canopy brand={brand}>
+         <AppShell nav={<Sidebar><NavGroup><NavItem href="/" current glyph="M">Master resume</NavItem></NavGroup></Sidebar>}>
+           …
+         </AppShell>
+       </Canopy>
+     );
+   }
+   ```
+
+Pick an accent that passes `checkAccent(accent)`. It checks that white text on the accent and accent ink on its soft tint both reach 4.5:1.
+
+## What is in it
+
+- `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
+- `styles/canopy.css`: the component classes (`cn-*`). It imports the tokens.
+- React components: `Canopy`, `AppShell`, `SplitScreen`, `PageHeader`, `Sidebar`, `NavGroup`, `NavItem`, `Mark`, `Avatar`, `Button`, `IconButton`, `Chip`, `Chips`, `Tag`, `Badge`, `Check`, `List`, `Row`, `Panel`, `Tiles`, `Tile`, `Notice`, `Divider`, `ProgressRing`, `TextField`, `TextAreaField`, `Dialog`, `Icon`.
+- Color helpers: `mix`, `contrast`, `deriveAccent`, `checkAccent`.
+
+Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
+
+## Work on it
+
+```
+pnpm install
+pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
+pnpm test
+pnpm typecheck
+pnpm build       # type-checks the published source on its own
+```
+
+## Release
+
+Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`. Apps move to the new version by changing the tag in their dependency.
+
+Breaking changes to a class name, a token name or a component prop need a major version.

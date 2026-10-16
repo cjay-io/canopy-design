@@ -1,0 +1,457 @@
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react';
+import { cx } from './cx.js';
+import { Icon, type IconName } from './icons.js';
+import { useBrand } from './theme.js';
+
+/* Brand */
+
+export interface MarkProps {
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
+
+/** The tilted accent tile. Shows the app's glyph, or a check when it has none. */
+export function Mark({ size = 'md', className }: MarkProps) {
+  const { glyph } = useBrand();
+  const px = { sm: 12, md: 16, lg: 22 }[size];
+  return (
+    <span className={cx('cn-mark', `cn-mark-${size}`, className)} aria-hidden="true">
+      {glyph ?? <Icon name="check" size={px} weight={3.4} />}
+    </span>
+  );
+}
+
+export function Avatar({ initials, className, style }: { initials: string; className?: string; style?: CSSProperties }) {
+  return (
+    <span className={cx('cn-avatar', className)} style={style} aria-hidden="true">
+      {initials.slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+
+/* Layout */
+
+export interface AppShellProps {
+  nav: ReactNode;
+  aside?: ReactNode;
+  asideLabel?: string;
+  children: ReactNode;
+}
+
+/** Dark sidebar card, white work panel and an optional details panel. */
+export function AppShell({ nav, aside, asideLabel = 'Details', children }: AppShellProps) {
+  return (
+    <div className="cn-shell">
+      {nav}
+      <main className="cn-shell-main">{children}</main>
+      {aside ? (
+        <aside className="cn-shell-aside" aria-label={asideLabel}>
+          {aside}
+        </aside>
+      ) : null}
+    </div>
+  );
+}
+
+export interface SplitScreenProps {
+  hero: ReactNode;
+  children: ReactNode;
+}
+
+/** Dark hero card beside a white panel. Used for sign-in and simple landing pages. */
+export function SplitScreen({ hero, children }: SplitScreenProps) {
+  return (
+    <div className="cn-split">
+      <section className="cn-split-hero" aria-label="About">
+        {hero}
+      </section>
+      <main className="cn-split-panel">{children}</main>
+    </div>
+  );
+}
+
+export function PageHeader({ title, badge, actions }: { title: ReactNode; badge?: ReactNode; actions?: ReactNode }) {
+  return (
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <h1 className="cn-display cn-h1">{title}</h1>
+        {badge}
+      </div>
+      {actions ? <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{actions}</div> : null}
+    </header>
+  );
+}
+
+/* Sidebar */
+
+export interface SidebarProps {
+  label?: string;
+  /** Extra controls beside the app name, such as a notifications button. */
+  brandActions?: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+}
+
+export function Sidebar({ label = 'Main', brandActions, footer, children }: SidebarProps) {
+  const { name } = useBrand();
+  return (
+    <nav className="cn-nav" aria-label={label}>
+      <div className="cn-nav-brand">
+        <Mark size="md" />
+        <span className="cn-nav-name">{name}</span>
+        {brandActions}
+      </div>
+      {children}
+      {footer ? <div className="cn-nav-foot">{footer}</div> : null}
+    </nav>
+  );
+}
+
+export function NavGroup({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <div className="cn-nav-group" role="group" aria-label={label}>
+      {label ? <div className="cn-nav-label" aria-hidden="true">{label}</div> : null}
+      {children}
+    </div>
+  );
+}
+
+interface NavItemOwnProps {
+  current?: boolean;
+  /** A letter, number or icon name shown in the small tile. */
+  glyph?: ReactNode;
+  icon?: IconName;
+  count?: ReactNode;
+  /** A category color for the tile when the item is not current. */
+  hue?: string;
+  children: ReactNode;
+}
+
+export type NavItemProps = NavItemOwnProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>;
+
+export function NavItem({ current, glyph, icon, count, hue, children, className, ...rest }: NavItemProps) {
+  const tileStyle = hue && !current ? { background: hue, color: '#15191C' } : undefined;
+  return (
+    <a className={cx('cn-nav-item', className)} aria-current={current ? 'page' : undefined} {...rest}>
+      <span className="cn-nav-icon" style={tileStyle} aria-hidden="true">
+        {icon ? <Icon name={icon} size={12} weight={2.4} /> : glyph}
+      </span>
+      <span className="cn-nav-text">{children}</span>
+      {count !== undefined && count !== '' ? <span className="cn-nav-count">{count}</span> : null}
+    </a>
+  );
+}
+
+/* Controls */
+
+export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'quiet' | 'danger';
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: 'sm' | 'md';
+  icon?: IconName;
+  block?: boolean;
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant = 'secondary', size = 'md', icon, block, className, children, type = 'button', ...rest },
+  ref,
+) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cx(
+        'cn-btn',
+        variant !== 'secondary' && `cn-btn-${variant}`,
+        size === 'sm' && 'cn-btn-sm',
+        block && 'cn-btn-block',
+        className,
+      )}
+      {...rest}
+    >
+      {icon ? <Icon name={icon} size={size === 'sm' ? 14 : 16} weight={2.2} /> : null}
+      {children}
+    </button>
+  );
+});
+
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  icon: IconName;
+  /** Required: the button's accessible name. */
+  label: string;
+}
+
+export function IconButton({ icon, label, className, type = 'button', ...rest }: IconButtonProps) {
+  return (
+    <button type={type} className={cx('cn-icon-btn', className)} aria-label={label} title={label} {...rest}>
+      <Icon name={icon} size={17} />
+    </button>
+  );
+}
+
+export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+  pressed: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+}
+
+/** A filter toggle. Group several inside <Chips>. */
+export function Chip({ pressed, onPressedChange, className, onClick, type = 'button', ...rest }: ChipProps) {
+  return (
+    <button
+      type={type}
+      className={cx('cn-chip', className)}
+      aria-pressed={pressed}
+      onClick={(e) => {
+        onClick?.(e);
+        onPressedChange?.(!pressed);
+      }}
+      {...rest}
+    />
+  );
+}
+
+export function Chips({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="cn-chips" role="group" aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
+export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
+  /** The category color. Text and background tints are worked out from it. */
+  color?: string;
+}
+
+export function Tag({ color, className, style, ...rest }: TagProps) {
+  return <span className={cx('cn-tag', className)} style={{ ...(color ? { '--cn-tag': color } : {}), ...style } as CSSProperties} {...rest} />;
+}
+
+export function Badge({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+  return <span className={cx('cn-badge', className)} {...rest} />;
+}
+
+export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
+  /** Required: what checking it does, such as "Complete Send invoice". */
+  label: string;
+  /** Ring color while unchecked, such as a priority color. */
+  ring?: string;
+}
+
+/** Canopy's rounded-square checkbox. A real input, so it works with the keyboard and forms. */
+export function Check({ label, ring, className, style, ...rest }: CheckProps) {
+  return (
+    <span className={cx('cn-check', className)} style={{ ...(ring ? { '--cn-ring': ring } : {}), ...style } as CSSProperties}>
+      <input type="checkbox" aria-label={label} {...rest} />
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </span>
+  );
+}
+
+/* Lists */
+
+export interface RowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  title: ReactNode;
+  meta?: ReactNode;
+  lead?: ReactNode;
+  trail?: ReactNode;
+  /** Quiet buttons shown on hover and keyboard focus. */
+  actions?: ReactNode;
+  done?: boolean;
+}
+
+export function Row({ title, meta, lead, trail, actions, done, className, ...rest }: RowProps) {
+  return (
+    <div className={cx('cn-row', className)} data-done={done ? 'true' : undefined} {...rest}>
+      {lead}
+      <div className="cn-row-body">
+        <span className="cn-row-title">{title}</span>
+        {meta ? <span className="cn-row-meta">{meta}</span> : null}
+      </div>
+      {actions ? <span className="cn-row-actions">{actions}</span> : null}
+      {trail}
+    </div>
+  );
+}
+
+export function List({ label, children }: { label?: string; children: ReactNode }) {
+  return (
+    <section className="cn-list" aria-label={label}>
+      {children}
+    </section>
+  );
+}
+
+/* Panels */
+
+export function Panel({ sunk, className, ...rest }: HTMLAttributes<HTMLDivElement> & { sunk?: boolean }) {
+  return <div className={cx('cn-panel', sunk && 'cn-panel-sunk', className)} {...rest} />;
+}
+
+export function Tiles({ children }: { children: ReactNode }) {
+  return <div className="cn-tiles">{children}</div>;
+}
+
+export function Tile({ label, value, accent }: { label: ReactNode; value: ReactNode; accent?: boolean }) {
+  return (
+    <div className="cn-tile" data-accent={accent ? 'true' : undefined}>
+      <div className="cn-tile-label">{label}</div>
+      <div className="cn-tile-value">{value}</div>
+    </div>
+  );
+}
+
+export interface NoticeProps extends HTMLAttributes<HTMLDivElement> {
+  tone?: 'neutral' | 'accent' | 'danger';
+  icon?: IconName;
+}
+
+export function Notice({ tone = 'neutral', icon, className, children, ...rest }: NoticeProps) {
+  return (
+    <div className={cx('cn-notice', className)} data-tone={tone} role={tone === 'danger' ? 'alert' : 'status'} {...rest}>
+      {icon ? <Icon name={icon} size={16} style={{ flex: 'none', marginTop: 1 }} /> : null}
+      <div>{children}</div>
+    </div>
+  );
+}
+
+export function Divider({ children }: { children?: ReactNode }) {
+  return (
+    <div className="cn-divider" role="separator">
+      {children}
+    </div>
+  );
+}
+
+export interface ProgressRingProps {
+  value: number;
+  max: number;
+  size?: number;
+  /** Accessible text, such as "2 of 6 done". */
+  label: string;
+}
+
+export function ProgressRing({ value, max, size = 34, label }: ProgressRingProps) {
+  const r = 15;
+  const c = 2 * Math.PI * r;
+  const share = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label={label}>
+      <circle className="cn-ring-track" cx="20" cy="20" r={r} fill="none" strokeWidth="6" />
+      <circle
+        className="cn-ring-value"
+        cx="20"
+        cy="20"
+        r={r}
+        fill="none"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeDasharray={`${(share * c).toFixed(1)} ${c.toFixed(1)}`}
+        transform="rotate(-90 20 20)"
+      />
+    </svg>
+  );
+}
+
+/* Forms */
+
+interface FieldOwnProps {
+  label: string;
+  hint?: ReactNode;
+  error?: ReactNode;
+}
+
+function useField(hint: ReactNode, error: ReactNode) {
+  const id = useId();
+  const hintId = hint || error ? `${id}-hint` : undefined;
+  return { id, hintId };
+}
+
+function FieldFrame({ id, hintId, label, hint, error, children }: FieldOwnProps & { id: string; hintId?: string; children: ReactNode }) {
+  return (
+    <div className="cn-field" data-invalid={error ? 'true' : undefined}>
+      <label className="cn-label" htmlFor={id}>
+        {label}
+      </label>
+      {children}
+      {hintId ? (
+        <span className="cn-hint" id={hintId}>
+          {error ?? hint}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export type TextFieldProps = FieldOwnProps & InputHTMLAttributes<HTMLInputElement>;
+
+export function TextField({ label, hint, error, className, ...rest }: TextFieldProps) {
+  const { id, hintId } = useField(hint, error);
+  return (
+    <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
+      <input id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+    </FieldFrame>
+  );
+}
+
+export type TextAreaFieldProps = FieldOwnProps & TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+export function TextAreaField({ label, hint, error, className, ...rest }: TextAreaFieldProps) {
+  const { id, hintId } = useField(hint, error);
+  return (
+    <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
+      <textarea id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+    </FieldFrame>
+  );
+}
+
+/* Dialog */
+
+export interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}
+
+/** A modal built on <dialog>, so focus trapping and Escape come from the browser. */
+export function Dialog({ open, onClose, title, children, footer }: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="cn-dialog" aria-labelledby={titleId} onClose={onClose}>
+      <div className="cn-dialog-body">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <h2 id={titleId} className="cn-display cn-h2">
+            {title}
+          </h2>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        {children}
+        {footer ? <div className="cn-dialog-foot">{footer}</div> : null}
+      </div>
+    </dialog>
+  );
+}
