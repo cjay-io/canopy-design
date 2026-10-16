@@ -100,31 +100,87 @@ export interface SidebarProps {
   label?: string;
   /** Extra controls beside the app name, such as a notifications button. */
   brandActions?: ReactNode;
+  /** Makes the mark and name a link, usually to the app's home. */
+  brandHref?: string;
+  /** Controls under the name that stay put while the groups scroll, such as search. */
+  top?: ReactNode;
   footer?: ReactNode;
+  id?: string;
+  className?: string;
   children: ReactNode;
 }
 
-export function Sidebar({ label = 'Main', brandActions, footer, children }: SidebarProps) {
+/** The dark sidebar card. The groups scroll between the top controls and the footer. */
+export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, id, className, children }: SidebarProps) {
   const { name } = useBrand();
+  const brand = (
+    <>
+      <Mark size="md" />
+      <span className="cn-nav-name">{name}</span>
+    </>
+  );
   return (
-    <nav className="cn-nav" aria-label={label}>
+    <nav id={id} className={cx('cn-nav', className)} aria-label={label}>
       <div className="cn-nav-brand">
-        <Mark size="md" />
-        <span className="cn-nav-name">{name}</span>
+        {brandHref ? (
+          <a className="cn-nav-home" href={brandHref}>
+            {brand}
+          </a>
+        ) : (
+          brand
+        )}
         {brandActions}
       </div>
-      {children}
+      {top ? <div className="cn-nav-top">{top}</div> : null}
+      <div className="cn-nav-body">{children}</div>
       {footer ? <div className="cn-nav-foot">{footer}</div> : null}
     </nav>
   );
 }
 
-export function NavGroup({ label, children }: { label?: string; children: ReactNode }) {
+export interface NavGroupProps {
+  /** The group's heading. Without one the group is a plain run of items. */
+  label?: string;
+  /** A small control at the end of the heading, such as an IconButton that adds an item. */
+  action?: ReactNode;
+  children: ReactNode;
+}
+
+/** A labeled run of nav items. The label is a real heading, so screen readers can jump between groups. */
+export function NavGroup({ label, action, children }: NavGroupProps) {
+  const id = useId();
+  if (!label) return <div className="cn-nav-group">{children}</div>;
   return (
-    <div className="cn-nav-group" role="group" aria-label={label}>
-      {label ? <div className="cn-nav-label" aria-hidden="true">{label}</div> : null}
+    <section className="cn-nav-group" aria-labelledby={id}>
+      <div className="cn-nav-head">
+        <h2 id={id} className="cn-nav-label">
+          {label}
+        </h2>
+        {action}
+      </div>
       {children}
-    </div>
+    </section>
+  );
+}
+
+/** A list for nav items, when the items need list semantics or a row of their own. */
+export function NavList({ className, ...rest }: HTMLAttributes<HTMLUListElement>) {
+  return <ul className={cx('cn-nav-list', className)} {...rest} />;
+}
+
+export interface NavSearchProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> {
+  current?: boolean;
+  /** The words in the box. Defaults to "Search". */
+  children?: ReactNode;
+}
+
+/** A link shaped like a search box, for a search page or a search dialog. */
+export function NavSearch({ current, children = 'Search', className, ...rest }: NavSearchProps) {
+  return (
+    <a className={cx('cn-nav-search', className)} aria-current={current ? 'page' : undefined} {...rest}>
+      <Icon name="search" size={15} />
+      <span className="cn-nav-text">{children}</span>
+    </a>
   );
 }
 
@@ -149,7 +205,7 @@ export function NavItem({ current, glyph, icon, count, hue, children, className,
         {icon ? <Icon name={icon} size={12} weight={2.4} /> : glyph}
       </span>
       <span className="cn-nav-text">{children}</span>
-      {count !== undefined && count !== '' ? <span className="cn-nav-count">{count}</span> : null}
+      {count !== undefined && count !== null && count !== false && count !== '' ? <span className="cn-nav-count">{count}</span> : null}
     </a>
   );
 }
@@ -192,11 +248,13 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   icon: IconName;
   /** Required: the button's accessible name. */
   label: string;
+  /** primary fills it with the accent, for the one main action nearby. */
+  variant?: 'quiet' | 'primary';
 }
 
-export function IconButton({ icon, label, className, type = 'button', ...rest }: IconButtonProps) {
+export function IconButton({ icon, label, variant = 'quiet', className, type = 'button', ...rest }: IconButtonProps) {
   return (
-    <button type={type} className={cx('cn-icon-btn', className)} aria-label={label} title={label} {...rest}>
+    <button type={type} className={cx('cn-icon-btn', variant === 'primary' && 'cn-icon-btn-primary', className)} aria-label={label} title={label} {...rest}>
       <Icon name={icon} size={17} />
     </button>
   );

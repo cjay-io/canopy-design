@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AppShell, Canopy, Check, Chip, IconButton, NavItem, Sidebar, TextField } from '../src/index.js';
+import { AppShell, Canopy, Check, Chip, IconButton, NavGroup, NavItem, NavList, NavSearch, Sidebar, TextField } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -34,6 +34,37 @@ describe('components', () => {
     expect(html).toContain('>R<');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('<main class="cn-shell-main">');
+  });
+
+  it('links the brand home and heads each nav group', () => {
+    const html = renderToStaticMarkup(
+      <Canopy brand={brand}>
+        <Sidebar id="side" className="extra" brandHref="#/" top={<NavSearch href="#/search" current />}>
+          <NavGroup label="Projects" action={<IconButton icon="plus" label="Add project" />}>
+            <NavList>
+              <li>
+                <NavItem href="#/p/1" glyph="P" count={null}>
+                  Plans
+                </NavItem>
+              </li>
+            </NavList>
+          </NavGroup>
+          <NavGroup>
+            <NavItem href="#/x">Loose</NavItem>
+          </NavGroup>
+        </Sidebar>
+      </Canopy>,
+    );
+    expect(html).toContain('<nav id="side" class="cn-nav extra"');
+    expect(html).toMatch(/<a class="cn-nav-home" href="#\/">.*resumate<\/span><\/a>/);
+    const id = /<section class="cn-nav-group" aria-labelledby="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`<h2 id="${id}" class="cn-nav-label">Projects</h2>`);
+    expect(html).toContain('aria-label="Add project"');
+    expect(html).toContain('<ul class="cn-nav-list">');
+    expect(html).not.toContain('cn-nav-count');
+    expect(html).toContain('class="cn-nav-search" aria-current="page"');
+    expect(html).toContain('<div class="cn-nav-group"><a');
   });
 
   it('gives controls accessible names', () => {
