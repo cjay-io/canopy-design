@@ -6,20 +6,25 @@ The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Cano
 
 ## Use it in an app
 
-1. Point the `@cjaymartin` scope at GitHub Packages. Add this `.npmrc` to the app:
+Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps build it with their own Vite and TypeScript, so there is no package registry and no build step here.
+
+1. Add it, pinned to a tag:
 
    ```
-   @cjaymartin:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+   pnpm add "@cjaymartin/canopy@git+https://github.com/cjaymartin/canopy-design.git#v0.1.0"
    ```
 
-   Locally, set `NODE_AUTH_TOKEN` to a GitHub token with `read:packages`. In GitHub Actions, use `secrets.GITHUB_TOKEN` and give the app's repository read access under the package's **Manage Actions access** settings.
+   The repo is private. In GitHub Actions, give git a token that can read it before `pnpm install`:
 
-2. Install it: `pnpm add @cjaymartin/canopy`.
+   ```yaml
+   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjaymartin/canopy-design".insteadOf "https://github.com/cjaymartin/canopy-design"
+   ```
 
-3. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
+   `CANOPY_READ_TOKEN` is a fine-grained token with read access to the contents of `cjaymartin/canopy-design` only.
 
-4. Import the CSS once and wrap the app:
+2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
+
+3. Import the CSS once and wrap the app:
 
    ```tsx
    import '@cjaymartin/canopy/canopy.css';
@@ -56,11 +61,11 @@ pnpm install
 pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
 pnpm test
 pnpm typecheck
-pnpm build
+pnpm build       # type-checks the published source on its own
 ```
 
 ## Release
 
-Bump `version` in `package.json`, merge to `main`, then push a tag `vX.Y.Z` on `main`. The **Publish** workflow builds and publishes the package to GitHub Packages. Apps pick it up when they bump their dependency.
+Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`. Apps move to the new version by changing the tag in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.

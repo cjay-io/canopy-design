@@ -12,35 +12,28 @@
     "*.css"
   ],
   "files": [
-    "dist",
+    "src",
     "styles",
     "tokens.json"
   ],
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
+    ".": "./src/index.ts",
     "./canopy.css": "./styles/canopy.css",
     "./tokens.css": "./styles/tokens.css",
     "./tokens.json": "./tokens.json"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/cjaymartin/canopy-design.git"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "demo": "vite demo",
-    "demo:build": "vite build demo --outDir ../demo-dist --emptyOutDir",
-    "prepublishOnly": "pnpm build"
+    "demo:build": "vite build demo --outDir ../demo-dist --emptyOutDir"
   },
   "peerDependencies": {
     "react": "^19.0.0",
