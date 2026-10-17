@@ -5,12 +5,17 @@ on:
   push:
     branches: [main, develop]
 
+# A newer push to the same branch or PR stops the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,3 +28,4 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm demo:build
+      - run: pnpm storybook:build
