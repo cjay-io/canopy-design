@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
   AppShell, Avatar, Badge, Button, Check, Chip, Chips, Divider, IconButton, List, Mark, NavGroup, NavItem,
-  Notice, PageHeader, ProgressRing, Row, Sidebar, SplitScreen, Tag, TextAreaField, Tile, Tiles, useBrand,
+  Notice, PageHeader, ProgressRing, Row, Sidebar, SignInScreen, SplitScreen, Tag, TextAreaField, Tile, Tiles, useBrand,
 } from '../src/index.js';
 
 const meta = { title: 'Screens', parameters: { page: true } } satisfies Meta;
@@ -102,5 +102,18 @@ export const SignIn: Story = {
       <Button block icon="mail">Email me a sign-in link</Button>
       <Button block icon="key">Use a passkey</Button>
     </SplitScreen>
+  ),
+};
+
+export const SignInRemembered: Story = {
+  name: 'Sign-in screen',
+  render: () => (
+    <SignInScreen
+      tagline="Everything in one calm place."
+      remembered={{ name: 'Sam Rivera', masked: 's•••@example.com' }}
+      ways="Email code or a passkey"
+      onSignIn={() => {}}
+      onForget={() => {}}
+    />
   ),
 };

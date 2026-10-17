@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, Icon, Mark, checkAccent, deriveAccent, iconNames, useBrand } from '../src/index.js';
+import { useState } from 'react';
+import { Avatar, Badge, Button, Canopy, Check, Grid, Icon, Inline, Mark, Meter, Notice, Stack, Tag, TextField, checkAccent, deriveAccent, iconNames, isHex, useBrand } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -98,4 +99,48 @@ export const MarkAndAvatar: Story = {
       <Avatar initials="CJ" />
     </div>
   ),
+};
+
+/** Try an accent before committing to it: every tint, the contrast checks, and real components in both themes. */
+export const AccentTryout: Story = {
+  name: 'Accent tryout',
+  render: function Render() {
+    const brand = useBrand();
+    const [hex, setHex] = useState(brand.accent);
+    const valid = isHex(hex);
+    const check = valid ? checkAccent(hex) : null;
+    const sample = (theme: 'light' | 'dark') => (
+      <Canopy brand={{ ...brand, accent: valid ? hex : brand.accent }} theme={theme} style={{ borderRadius: 14, padding: 16, display: 'grid', gap: 12 }}>
+        <Inline>
+          <Mark />
+          <Button variant="primary" icon="plus">Add</Button>
+          <Badge>12 open</Badge>
+          <Tag>Tag</Tag>
+          <Check label="Done" defaultChecked />
+        </Inline>
+        <Notice tone="accent" icon="sparkle">The soft tint with accent ink on it.</Notice>
+        <Meter label="Progress" value={3} max={5} />
+      </Canopy>
+    );
+    return (
+      <Stack gap={6} style={{ maxWidth: 760 }}>
+        <Inline align="end">
+          <TextField label="Accent (#RRGGBB)" value={hex} onChange={(e) => setHex(e.target.value.trim())} error={valid ? undefined : 'Use six hex digits, such as #1F64B5.'} style={{ width: 180 }} />
+          <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 42, border: 0, background: 'none' }} />
+        </Inline>
+        {check ? (
+          <Notice tone={check.ok ? 'accent' : 'danger'}>{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ') + '.'}</Notice>
+        ) : null}
+        {valid ? (
+          <div style={grid}>
+            {Object.entries(deriveAccent(hex)).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+          </div>
+        ) : null}
+        <Grid min={320}>
+          {sample('light')}
+          {sample('dark')}
+        </Grid>
+      </Stack>
+    );
+  },
 };

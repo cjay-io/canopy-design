@@ -2,11 +2,23 @@
 
 Canopy is the shared design system for cjay.io apps such as Tickoff and Resumate. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only three things: its accent color, the mark in the tilted tile, and its name. Every tint is worked out from the one accent.
 
+This README is written for the people and agents building apps on Canopy. Read it top to bottom once; after that, the [component catalog](#component-catalog) and the [rules](#rules-for-building-on-canopy) are the parts you come back to. Every component also has a live story at https://canopy-design.cjay.io.
+
 The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Canopy in three apps) and the shared sidebar.
+
+## Contents
+
+- [Use it in an app](#use-it-in-an-app)
+- [Rules for building on Canopy](#rules-for-building-on-canopy)
+- [Make Canopy yours: accent, mark and name](#make-canopy-yours-accent-mark-and-name)
+- [Component catalog](#component-catalog)
+- [Screen recipes](#screen-recipes)
+- [Tokens](#tokens)
+- [Work on Canopy itself](#work-on-canopy-itself)
 
 ## Use it in an app
 
-Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps build it with their own Vite and TypeScript, so there is no package registry and no build step here.
+Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps build it with their own Vite and TypeScript, so there is no package registry and no build step here. It needs React 19.
 
 1. Add it, pinned to a tag:
 
@@ -24,18 +36,32 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
 
 2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
 
-3. Import the CSS once and wrap the app:
+3. Import the CSS once, define the brand in one file, and wrap the app:
+
+   ```tsx
+   // src/brand.ts: the only place the app's look is decided
+   import type { AppBrand } from '@cjaymartin/canopy';
+   export const BRAND: AppBrand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
+   ```
 
    ```tsx
    import '@cjaymartin/canopy/canopy.css';
-   import { AppShell, Canopy, NavGroup, NavItem, Sidebar } from '@cjaymartin/canopy';
-
-   const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
+   import { AppShell, Canopy, NavGroup, NavItem, PageHeader, Sidebar } from '@cjaymartin/canopy';
+   import { BRAND } from './brand';
 
    export function App() {
      return (
-       <Canopy brand={brand}>
-         <AppShell nav={<Sidebar><NavGroup><NavItem href="/" current glyph="M">Master resume</NavItem></NavGroup></Sidebar>}>
+       <Canopy brand={BRAND}>
+         <AppShell
+           nav={
+             <Sidebar brandHref="#/">
+               <NavGroup>
+                 <NavItem href="#/" current icon="file">Master resume</NavItem>
+               </NavGroup>
+             </Sidebar>
+           }
+         >
+           <PageHeader title="Master resume" />
            …
          </AppShell>
        </Canopy>
@@ -43,18 +69,277 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
    }
    ```
 
-Pick an accent that passes `checkAccent(accent)`. It checks that white text on the accent and accent ink on its soft tint both reach 4.5:1.
-
-## What is in it
-
-- `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
-- `styles/canopy.css`: the component classes (`cn-*`). It imports the tokens.
-- React components: `Canopy`, `AppShell`, `SplitScreen`, `PageHeader`, `Sidebar`, `NavGroup`, `NavItem`, `Mark`, `Avatar`, `Button`, `IconButton`, `Chip`, `Chips`, `Tag`, `Badge`, `Check`, `List`, `Row`, `Panel`, `Tiles`, `Tile`, `Notice`, `Divider`, `ProgressRing`, `TextField`, `TextAreaField`, `Dialog`, `Icon`.
-- Color helpers: `mix`, `contrast`, `deriveAccent`, `checkAccent`.
+4. Add a test that keeps the accent readable (see [Check it](#4-check-it)).
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
-## Work on it
+## Rules for building on Canopy
+
+These hold in every app. They are what keeps three apps looking like one family.
+
+1. **Build screens from Canopy components first.** Look in the [catalog](#component-catalog) before writing markup. If two apps would need the same piece, it belongs in Canopy: add it here (with a story) rather than in the app.
+2. **No inline layout styles.** Use `Stack`, `Inline`, `Grid` and `Section` for spacing and grouping. Their `gap` takes Canopy's spacing steps (1 to 8, 4px to 32px), so spacing stays on the scale.
+3. **Colors come from tokens.** Use `var(--cn-…)` custom properties, never hex values, in app CSS. The only hex an app writes is its accent in `brand.ts`. Category colors for tags and nav tiles come from the tag palette (`--cn-tag-blue` and friends, or `tokens.color.tag`).
+4. **Keep it accessible as drawn.** Real buttons, links and inputs. Every icon-only control gets a `label`. Text reads at 4.5:1 in both themes: the Storybook Accessibility panel flags problems, and Canopy's own tests check its tokens.
+5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
+6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
+7. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
+
+## Make Canopy yours: accent, mark and name
+
+An app is allowed exactly three choices. Everything else (surfaces, text colors, radii, type, spacing, the dark sidebar) is shared, and every tint you see is derived from the accent, so one well-chosen color is the whole job.
+
+| Choice | Where | What it is |
+| --- | --- | --- |
+| `accent` | `brand.ts` | One `#RRGGBB` color. Canopy derives the soft tint, the ink on that tint, the on-dark tint for the sidebar, the active nav item and the avatar from it, in light and dark. |
+| `glyph` | `brand.ts` | One letter or a short glyph for the tilted mark tile. Leave it out to get a check mark. |
+| `name` | `brand.ts` | The app's name as it appears next to the mark, usually lowercase. |
+
+### 1. Pick a hue that fits the app
+
+Start from what the app is for, not from a color you like:
+
+- **Calm, steady work** (planning, writing, money): blues, greens and teals.
+- **Creative or personal** (notes, journals, hobbies): violets, magentas, warm reds.
+- **Energetic or time-bound** (fitness, deadlines, events): oranges and deep ambers.
+
+Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is green (`#1A7F53`) and Resumate is blue (`#1F64B5`). Pick a hue at least about 40 degrees away from both on the color wheel.
+
+Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
+
+### 2. Set the lightness
+
+The accent carries white text (primary buttons, the checked check, the mark), so it must be a **mid-dark** color. In practice:
+
+- HSL lightness around 30% to 45%, saturation 50% to 85%.
+- Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
+- Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
+
+You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, and toward white for ink and on-dark text, so the same accent works in both themes.
+
+### 3. Try it out
+
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint, the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+
+In code, `deriveAccent(accent)` returns the light-theme tints and `checkAccent(accent)` returns `{ ok, problems }`.
+
+### 4. Check it
+
+Add this test to the app, so a later change to the accent cannot break contrast:
+
+```ts
+import { checkAccent } from '@cjaymartin/canopy';
+import { BRAND } from '../src/brand';
+
+it('keeps the accent readable', () => {
+  expect(checkAccent(BRAND.accent).problems).toEqual([]);
+});
+```
+
+`checkAccent` makes sure white text on the accent, white text on the active nav item, and accent ink on the soft tint all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+
+### 5. Choose the mark and name
+
+- The glyph is one character in Bricolage Grotesque at 800 weight on the accent tile. Use the app's initial or a simple symbol. Avoid letters that read as a different letter when tilted (such as `l` or `I`).
+- Keep the name short (one word fits the sidebar best). Lowercase matches the family, but it is the app's call.
+- The app icon (favicon, home-screen icon) should be the mark: the glyph on the accent tile, tilted -7 degrees, with a 9/28 corner radius.
+
+### Slight tweaks that are allowed
+
+Within the three choices, these adjustments are fine and need no change to Canopy:
+
+- **Category colors.** Give lists, projects or labels colors from the tag palette (`<Tag color="var(--cn-tag-violet)">`, `<NavItem hue={tokens.color.tag.teal}>`). They are tuned to read on every surface. Do not invent new ones in the app.
+- **Ring colors on checks.** `Check`'s `ring` prop takes a category or priority color.
+- **Forced theme.** An app may start in dark or light with `theme` on `<Canopy>`, or follow the system (the default).
+- **Density inside the app's own screens.** Pick smaller `gap` steps, `size="sm"` buttons and `Section size="sm"` for dense views.
+- **Copy.** Every component takes its words as props, so the app speaks in its own voice.
+
+### Tweaks that are not allowed
+
+- Overriding a `--cn-*` token other than `--cn-accent`, or adding per-app tokens.
+- Restyling a `cn-*` class from the app (new radii, shadows, fonts, colors).
+- Hard-coding a tint of the accent. Use `--cn-accent-soft`, `--cn-accent-ink`, `--cn-accent-on-dark`, `--cn-accent-active` or `--cn-accent-avatar`.
+
+If an app genuinely needs one of these, change Canopy so every app gets it: open a pull request here with the token or component, a story, and a test.
+
+## Component catalog
+
+Everything is exported from `@cjaymartin/canopy`. Props are typed and documented in the source, and each component's story shows it in use.
+
+### Root and shell
+
+| Component | Use it for |
+| --- | --- |
+| `Canopy` | The root of every screen. Takes `brand` and an optional `theme`. Sets `--cn-accent`. |
+| `AppShell` | The app frame: `nav` (a `Sidebar`), the white work panel, and an optional `aside` details panel. |
+| `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
+| `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
+| `PageHeader` | The page title with an optional badge and actions. One per page. |
+| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. |
+| `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
+| `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
+| `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
+
+### Layout
+
+| Component | Use it for |
+| --- | --- |
+| `Stack` | Children in a column. `gap` 1 to 8, `align`, and `as` to render a `form`, `ul` or `section`. |
+| `Inline` | Children in a row that wraps. `justify="between"` for a title on the left and actions on the right. |
+| `Grid` | Equal columns that drop to fewer on narrow screens. `min` sets the narrowest column (default 180px). Form fields, card galleries. |
+| `Section` | A titled part of a page with an optional `count`, `description` and `action`. `size="sm"` for groups inside a list. |
+| `Panel` | A white surface; `sunk` for a grey one inside the work panel. |
+| `Card` | A bordered surface for one item, such as a board card. `interactive` lifts the border on hover. |
+| `Divider` | A rule, optionally with words ("or"). |
+| `EmptyState` | What a list shows before it has anything: an icon, a title, a line, and the action that starts it. |
+
+### Actions
+
+| Component | Use it for |
+| --- | --- |
+| `Button` | `primary` (one per view), `secondary` (default), `dark`, `quiet`, `danger`; `size="sm"`; `icon`; `block`. |
+| `IconButton` | An icon-only button. `label` is required and becomes its accessible name and tooltip. |
+| `Menu` | A button that opens a list of actions. `iconOnly` gives the "More" button for rows. |
+| `ReorderButtons` | Up, down and optional delete for an item in an ordered list, without dragging. |
+| `FileButton` | A button that opens the file picker and hands you `File[]`. |
+
+### Forms
+
+| Component | Use it for |
+| --- | --- |
+| `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. They forward refs. |
+| `SearchField` | A search box with the magnifier and an optional clear button. |
+| `Select` | A bare native select in the control shape, for toolbars. Give it an `aria-label`. |
+| `Switch` | An on/off setting that takes effect at once. |
+| `CheckboxField` | A check with a visible label, for forms and settings. |
+| `Check` | The bare rounded-square check, for rows where the title is the label. |
+| `RadioGroup` | Two or more choices in a form, with optional hints per option. |
+| `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar). |
+| `Chips`, `Chip` | Filter toggles above a list. |
+| `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
+| `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
+
+### Content
+
+| Component | Use it for |
+| --- | --- |
+| `List`, `Row` | Dense rows with a lead (often a `Check`), title, meta line, hover actions and a trail. |
+| `Tag` | A category label, colored from the tag palette. |
+| `Badge` | A count or status in the accent tint, such as "12 open". |
+| `Avatar`, `Mark` | Initials on the accent; the app's tilted mark. |
+| `Tabs` | Switch between panels of one place, such as settings sections. |
+| `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
+| `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
+| `Meter` | A flat accent bar for an amount of a known total. |
+| `ProgressRing` | The compact round version, for sidebars and rows. |
+| `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
+| `Steps` | Where someone is in a short series of steps. |
+| `Conversation`, `Bubble` | A chat log and its messages. |
+| `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
+| `Kbd` | A key cap, such as the K in ⌘K. |
+| `Icon` | Canopy's line icons. `iconNames` lists them; `label` makes one meaningful to screen readers. |
+
+### Feedback and overlays
+
+| Component | Use it for |
+| --- | --- |
+| `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
+| `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
+| `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
+| `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
+| `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
+| `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
+
+### Helpers
+
+| Export | Use it for |
+| --- | --- |
+| `useBrand()` | Read the app's brand inside a component. |
+| `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
+| `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
+| `cx` | Joins class names, skipping falsy ones. |
+
+## Screen recipes
+
+### A list page
+
+```tsx
+<PageHeader title="Inbox" badge={<Badge>{open.length} open</Badge>} actions={<Button variant="primary" icon="plus">Add</Button>} />
+<Inline justify="between">
+  <Chips label="Filter">…</Chips>
+  <Segmented label="Layout" value={layout} options={layouts} onChange={setLayout} />
+</Inline>
+{open.length === 0 ? (
+  <EmptyState icon="inbox" title="Nothing here yet" action={<Button variant="primary">Add the first one</Button>}>New items land here.</EmptyState>
+) : (
+  <Section title="Today" count={today.length} size="sm">
+    <List label="Today">
+      {today.map((t) => (
+        <Row key={t.id} lead={<Check label={`Complete ${t.title}`} />} title={t.title} meta={<Tag color="var(--cn-tag-blue)">Work</Tag>} actions={<Menu label={`More for ${t.title}`} iconOnly items={…} />} />
+      ))}
+    </List>
+  </Section>
+)}
+```
+
+### A settings page
+
+```tsx
+<PageHeader title="Settings" actions={<SaveStatus state={save} />} />
+<Tabs label="Settings" value={tab} onChange={setTab} tabs={[
+  { value: 'general', label: 'General', content: (
+    <Stack gap={6}>
+      <Switch label="Start the week on Monday" checked={monday} onChange={…} />
+      <RadioGroup label="Paper size" value={size} onChange={setSize} options={…} direction="row" />
+    </Stack>
+  ) },
+  { value: 'account', label: 'Account', content: <Grid><TextField label="Name" … /><TextField label="Email" … /></Grid> },
+]} />
+```
+
+### An assistant conversation
+
+```tsx
+<Conversation>
+  {messages.map((m) => (
+    <Stack key={m.id} gap={3}>
+      <Bubble from={m.mine ? 'mine' : 'theirs'} initials={m.mine ? 'Y' : brand.glyph ?? 'A'} author={m.mine ? 'You' : 'Assistant'}>{m.text}</Bubble>
+      {m.proposals.map((p) => (
+        <Suggestion key={p.id} indent title={p.summary} detail={p.detail} outcome={p.answered ? 'Added' : undefined}
+          actions={<><Button size="sm" variant="primary" icon="check">Add it</Button><Button size="sm">No thanks</Button></>} />
+      ))}
+    </Stack>
+  ))}
+</Conversation>
+```
+
+### On a phone
+
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Row actions show without hover on touch screens.
+
+## Tokens
+
+- `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
+- `styles/canopy.css`: the component classes (`cn-*`). It imports the tokens.
+
+The tokens an app reads most:
+
+| Token | Meaning |
+| --- | --- |
+| `--cn-ground` | The page behind the panels. |
+| `--cn-surface`, `--cn-surface-sunk`, `--cn-surface-hover` | Panels, grey insets, hover. |
+| `--cn-text`, `--cn-text-soft`, `--cn-text-muted` | Body text, secondary text, quiet labels. All reach 4.5:1 on every surface. |
+| `--cn-text-faint` | Only for finished items and decoration. It does not reach 4.5:1. |
+| `--cn-border`, `--cn-line` | Control borders; hairlines between rows. |
+| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
+| `--cn-danger`, `--cn-focus` | Errors; the focus ring. |
+| `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
+| `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. |
+| `--cn-radius-*` | shell 18, panel 14, control 12, nav 10, check 7, pill. |
+
+## Work on Canopy itself
+
+Read `CLAUDE.md` first. In short: keep components app-neutral, give every component a story in `stories/` in the same change, keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
 
 ```
 pnpm install
@@ -65,7 +350,7 @@ pnpm typecheck
 pnpm build       # type-checks the published source on its own
 ```
 
-## Live samples
+### Live samples
 
 Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
 
@@ -79,7 +364,7 @@ One-time setup:
 2. An API token with Account › Workers Scripts › Edit, Account › Access: Apps and Policies › Edit, and for the `cjay.io` zone: Workers Routes › Edit, DNS › Edit and Zone › Read.
 3. Repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-## Release
+### Release
 
 Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`. Apps move to the new version by changing the tag in their dependency.
 

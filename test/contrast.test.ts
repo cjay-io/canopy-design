@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../tokens.json' with { type: 'json' };
-import { contrast } from '../src/color.js';
+import { contrast, mix } from '../src/color.js';
 
 // Every text color a component puts on a surface must reach 4.5:1. Faint text is
 // only used for done items and decorations, so it is left out.
@@ -16,5 +16,15 @@ describe.each(['light', 'dark'] as const)('%s text contrast', (scheme) => {
     for (const fg of [c.navText, c.navMuted]) {
       for (const bg of [c.nav, c.navRaised]) expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+// Tag text is the tag color mixed 60% into the text color, on the tag color at 12% over
+// the surface (styles/canopy.css .cn-tag). Every palette color and the sample accents must read.
+describe.each(['light', 'dark'] as const)('%s tag contrast', (scheme) => {
+  const c = { ...tokens.color.light, ...tokens.color[scheme] };
+  const colors = [...Object.values(tokens.color.tag), '#1A7F53', '#1F64B5', '#5B3BE0', '#C2531A'];
+  it.each(colors)('%s tag text reads on its tint', (tag) => {
+    expect(contrast(mix(tag, c.text, 0.4), mix(tag, c.surface, 0.88))).toBeGreaterThanOrEqual(4.5);
   });
 });
