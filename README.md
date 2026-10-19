@@ -339,7 +339,7 @@ The tokens an app reads most:
 
 ## Work on Canopy itself
 
-Read `CLAUDE.md` first. In short: keep components app-neutral, give every component a story in `stories/` in the same change, keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
+Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook in the same change as anything you add or change (a story for every component, Foundations for tokens, this README for the catalog), keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
 
 ```
 pnpm install
@@ -354,7 +354,7 @@ pnpm build       # type-checks the published source on its own
 
 Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
 
-Stories live in `stories/`. Each component should have one. The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
+Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
 
 It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on its custom domain. `.github/workflows/storybook.yml` builds it, makes sure the Access app and allow policy exist (`scripts/cloudflare-access.mjs ensure`), deploys, and then checks that an anonymous visitor is sent to sign in (`verify`). To allow more people, add their address to `ALLOWED_EMAILS` in that script.
 
