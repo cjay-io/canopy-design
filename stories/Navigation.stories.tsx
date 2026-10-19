@@ -1,0 +1,177 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import {
+  AccountMenu, Button, CommandMenu, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
+  TextField, Switch,
+} from '../src/index.js';
+
+const meta = { title: 'Navigation/Menus, tabs, drawers and commands' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const noop = () => {};
+
+export const Menus: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 220 }}>
+      <Menu
+        label="Sort"
+        icon="sliders"
+        items={[
+          { id: 'due', label: 'Due date', onSelect: noop },
+          { id: 'name', label: 'Name', onSelect: noop },
+          { id: 'added', label: 'Date added', onSelect: noop },
+        ]}
+      />
+      <Menu
+        label="More actions"
+        iconOnly
+        items={[
+          { id: 'rename', label: 'Rename', icon: <Icon name="edit" />, onSelect: noop },
+          { id: 'copy', label: 'Duplicate', icon: <Icon name="copy" />, hint: '⌘D', onSelect: noop },
+          { id: 'delete', label: 'Delete', icon: <Icon name="trash" />, divider: true, onSelect: noop },
+        ]}
+      />
+    </div>
+  ),
+};
+
+export const TabsExample: Story = {
+  name: 'Tabs',
+  render: function Render() {
+    const [tab, setTab] = useState<'general' | 'account' | 'data'>('general');
+    return (
+      <div style={{ maxWidth: 560 }}>
+        <Tabs
+          label="Settings"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'general', label: 'General', content: <Stack><Switch label="Start the week on Monday" defaultChecked /><Switch label="Compact rows" /></Stack> },
+            { value: 'account', label: 'Account', content: <TextField label="Display name" defaultValue="Sam" /> },
+            { value: 'data', label: 'Your data', count: 3, content: <p style={{ margin: 0 }}>Three backups from this week.</p> },
+          ]}
+        />
+      </div>
+    );
+  },
+};
+
+function SideNav() {
+  return (
+    <Sidebar brandHref="#" top={<NavSearch href="#" />}>
+      <NavGroup>
+        <NavItem href="#" icon="inbox" current count={4}>Inbox</NavItem>
+        <NavItem href="#" icon="calendar">Upcoming</NavItem>
+      </NavGroup>
+      <NavGroup label="Lists" action={<IconButton icon="plus" label="Add a list" />}>
+        <NavList>
+          <li><NavItem href="#" hue="#2B6CB0" glyph="W">Work</NavItem></li>
+          <li><NavItem href="#" hue="#C2457A" glyph="H">Home</NavItem></li>
+        </NavList>
+      </NavGroup>
+    </Sidebar>
+  );
+}
+
+export const Drawers: Story = {
+  render: function Render() {
+    const [side, setSide] = useState<'nav' | 'details' | null>(null);
+    return (
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button icon="menu" onClick={() => setSide('nav')}>Open the sidebar drawer</Button>
+        <Button onClick={() => setSide('details')}>Open a details drawer</Button>
+        <Drawer open={side === 'nav'} onClose={() => setSide(null)} title="Navigation" hideTitle tone="dark">
+          <SideNav />
+        </Drawer>
+        <Drawer open={side === 'details'} onClose={() => setSide(null)} title="Details" side="right">
+          <TextField label="Title" defaultValue="Send the invoice" />
+          <Button variant="primary" onClick={() => setSide(null)}>Done</Button>
+        </Drawer>
+      </div>
+    );
+  },
+};
+
+export const Commands: Story = {
+  name: 'Command menu',
+  render: function Render() {
+    const [open, setOpen] = useState(false);
+    const [last, setLast] = useState('nothing yet');
+    const pick = (what: string) => () => setLast(what);
+    return (
+      <Stack align="start">
+        <Button onClick={() => setOpen(true)}>
+          Open commands <Kbd>⌘</Kbd><Kbd>K</Kbd>
+        </Button>
+        <span className="cn-muted">Last picked: {last}</span>
+        <CommandMenu
+          open={open}
+          onClose={() => setOpen(false)}
+          groups={[
+            {
+              id: 'actions',
+              label: 'Actions',
+              commands: [
+                { id: 'new', label: 'New item', icon: 'plus', keys: ['N'], onSelect: pick('New item') },
+                { id: 'search', label: 'Search', icon: 'search', keys: ['/'], onSelect: pick('Search') },
+                { id: 'settings', label: 'Open settings', icon: 'settings', keywords: 'preferences', onSelect: pick('Open settings') },
+              ],
+            },
+            {
+              id: 'places',
+              label: 'Go to',
+              commands: [
+                { id: 'inbox', label: 'Inbox', icon: 'inbox', hint: '4 open', onSelect: pick('Inbox') },
+                { id: 'work', label: 'Work', icon: 'file', hint: 'List', onSelect: pick('Work') },
+              ],
+            },
+          ]}
+        />
+      </Stack>
+    );
+  },
+};
+
+export const SidebarPieces: Story = {
+  name: 'Sidebar with search and account',
+  parameters: { page: true },
+  render: () => (
+    <div style={{ display: 'flex', minHeight: 520, padding: 10 }}>
+      <Sidebar
+        brandHref="#"
+        top={<><NavSearch href="#" /><IconButton icon="plus" label="Add" variant="primary" /></>}
+        footer={
+          <AccountMenu
+            name="Sam Rivera"
+            sync="synced"
+            items={[
+              { id: 'settings', label: 'Settings', icon: <Icon name="settings" />, onSelect: noop },
+              { id: 'out', label: 'Sign out', icon: <Icon name="signOut" />, divider: true, onSelect: noop },
+            ]}
+          />
+        }
+      >
+        <NavGroup>
+          <NavItem href="#" icon="inbox" current count={4}>Inbox</NavItem>
+          <NavItem href="#" icon="calendar" count={2}>Upcoming</NavItem>
+        </NavGroup>
+      </Sidebar>
+    </div>
+  ),
+};
+
+export const PhoneTabBar: Story = {
+  name: 'Tab bar',
+  parameters: { page: true, viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <div style={{ minHeight: 320 }}>
+      <TabBar>
+        <TabBarItem href="#" icon="inbox" current>Inbox</TabBarItem>
+        <TabBarItem href="#" icon="calendar">Upcoming</TabBarItem>
+        <TabBarItem href="#" icon="search">Search</TabBarItem>
+        <TabBarItem href="#" icon="menu">More</TabBarItem>
+      </TabBar>
+    </div>
+  ),
+};

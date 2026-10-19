@@ -1,0 +1,525 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type AnchorHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import type { MenuItem } from './account.js';
+import { Button, IconButton, type ButtonVariant } from './components.js';
+import { Kbd } from './controls.js';
+import { cx } from './cx.js';
+import { Icon, type IconName } from './icons.js';
+
+/* Menus, tabs, drawers, the command menu and other things that sit over or switch the page. */
+
+/** Opens a <dialog> as a modal while `open` is true, and closes it if it is removed while open. */
+function useModal(open: boolean) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) {
+      el.showModal();
+      el.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
+    if (!open && el.open) el.close();
+  }, [open]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => {
+      if (el?.open) el.close();
+    };
+  }, []);
+  return ref;
+}
+
+/* Menu */
+
+export interface MenuProps {
+  /** The button's words. With iconOnly they become its accessible name instead. */
+  label: string;
+  items: MenuItem[];
+  icon?: IconName;
+  /** Show only the icon, such as a "More" button on a row. Defaults to the more icon. */
+  iconOnly?: boolean;
+  variant?: ButtonVariant;
+  size?: 'sm' | 'md';
+  /** Which edge of the button the menu lines up with. */
+  align?: 'start' | 'end';
+  className?: string;
+}
+
+/**
+ * A button that opens a list of actions. Enter, Space or the arrows open it; the arrows,
+ * Home and End move; Escape or Tab closes it and focus goes back to the button.
+ */
+export function Menu({ label, items, icon, iconOnly, variant = 'secondary', size = 'md', align = 'start', className }: MenuProps) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const rows = () => [...(menu.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])];
+
+  function close(refocus = true) {
+    setOpen(false);
+    if (refocus) button.current?.focus();
+  }
+  function show(at: 'first' | 'last') {
+    setOpen(true);
+    requestAnimationFrame(() => {
+      const r = rows();
+      (at === 'first' ? r[0] : r[r.length - 1])?.focus();
+    });
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menu.current?.contains(t) && !button.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+
+  function onMenuKey(e: KeyboardEvent) {
+    const r = rows();
+    const at = r.indexOf(document.activeElement as HTMLButtonElement);
+    const go = (i: number) => r[(i + r.length) % r.length]?.focus();
+    if (e.key === 'ArrowDown') go(at + 1);
+    else if (e.key === 'ArrowUp') go(at - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(r.length - 1);
+    else if (e.key === 'Escape') close();
+    else if (e.key === 'Tab') return close(false);
+    else return;
+    e.preventDefault();
+  }
+
+  const glyph = icon ?? (iconOnly ? 'more' : undefined);
+  return (
+    <div className={cx('cn-menu-wrap', className)} data-align={align}>
+      <button
+        ref={button}
+        type="button"
+        className={
+          iconOnly
+            ? 'cn-icon-btn'
+            : cx('cn-btn', variant !== 'secondary' && `cn-btn-${variant}`, size === 'sm' && 'cn-btn-sm')
+        }
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        aria-label={iconOnly ? label : undefined}
+        title={iconOnly ? label : undefined}
+        onClick={() => (open ? close() : show('first'))}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            show(e.key === 'ArrowUp' ? 'last' : 'first');
+          }
+        }}
+      >
+        {glyph ? <Icon name={glyph} size={iconOnly ? 17 : size === 'sm' ? 14 : 16} weight={iconOnly ? 1.8 : 2.2} /> : null}
+        {iconOnly ? null : label}
+        {iconOnly ? null : <Icon name="chevronDown" size={14} weight={2.2} className="cn-menu-caret" />}
+      </button>
+      {open ? (
+        <div ref={menu} id={id} role="menu" aria-label={label} className="cn-menu" onKeyDown={onMenuKey}>
+          {items.map((item) => (
+            <div key={item.id} role="none" className={cx('cn-menu-row', item.divider && 'cn-menu-divider')}>
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="cn-menu-item"
+                onClick={() => {
+                  close();
+                  item.onSelect();
+                }}
+              >
+                {item.icon}
+                <span className="cn-menu-label">{item.label}</span>
+                {item.hint ? (
+                  <span className="cn-menu-hint" aria-hidden="true">
+                    {item.hint}
+                  </span>
+                ) : null}
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* Tabs */
+
+export interface TabItem<T extends string> {
+  value: T;
+  label: ReactNode;
+  /** A quiet number after the label. */
+  count?: ReactNode;
+  /** What the tab shows. Only the picked tab's content is rendered. */
+  content: ReactNode;
+}
+
+export interface TabsProps<T extends string> {
+  /** Required: what the tabs switch between, such as "Settings". */
+  label: string;
+  value: T;
+  tabs: readonly TabItem<T>[];
+  onChange: (value: T) => void;
+  className?: string;
+}
+
+/**
+ * Tabs over a panel. Tab lands on the picked tab; the arrows, Home and End pick another.
+ * For a switch that changes how one view looks rather than what it shows, use Segmented.
+ */
+export function Tabs<T extends string>({ label, value, tabs, onChange, className }: TabsProps<T>) {
+  const base = useId();
+  const list = useRef<HTMLDivElement>(null);
+  const current = tabs.find((t) => t.value === value) ?? tabs[0];
+  function onKey(e: KeyboardEvent) {
+    const at = tabs.findIndex((t) => t.value === current?.value);
+    const to =
+      e.key === 'ArrowRight' ? at + 1 : e.key === 'ArrowLeft' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length]!;
+    onChange(next.value);
+    requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus());
+  }
+  return (
+    <div className={cx('cn-tabs', className)}>
+      <div ref={list} className="cn-tab-list" role="tablist" aria-label={label} onKeyDown={onKey}>
+        {tabs.map((t) => {
+          const on = t.value === current?.value;
+          return (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              id={`${base}-tab-${t.value}`}
+              data-value={t.value}
+              aria-selected={on}
+              aria-controls={`${base}-panel`}
+              tabIndex={on ? 0 : -1}
+              className="cn-tab"
+              onClick={() => onChange(t.value)}
+            >
+              {t.label}
+              {t.count !== undefined && t.count !== null ? <span className="cn-tab-count">{t.count}</span> : null}
+            </button>
+          );
+        })}
+      </div>
+      <div className="cn-tab-panel" role="tabpanel" id={`${base}-panel`} aria-labelledby={current ? `${base}-tab-${current.value}` : undefined} tabIndex={0}>
+        {current?.content}
+      </div>
+    </div>
+  );
+}
+
+/* Drawer */
+
+export interface DrawerProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** Hide the title visually, for a drawer that holds the sidebar. */
+  hideTitle?: boolean;
+  /** left for navigation, right for details. */
+  side?: 'left' | 'right';
+  /** dark puts the content on the sidebar's ink, for a Sidebar shown as a drawer on a phone. */
+  tone?: 'light' | 'dark';
+  children: ReactNode;
+  className?: string;
+}
+
+/** A panel that slides in from an edge over a veil. Built on <dialog>, so focus stays inside and Escape closes it. */
+export function Drawer({ open, onClose, title, hideTitle, side = 'left', tone = 'light', children, className }: DrawerProps) {
+  const ref = useModal(open);
+  const titleId = useId();
+  return (
+    <dialog
+      ref={ref}
+      className={cx('cn-drawer', className)}
+      data-side={side}
+      data-tone={tone}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(e) => {
+        // A click on the veil lands on the dialog itself, outside its body.
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="cn-drawer-body">
+        <div className={cx('cn-drawer-head', hideTitle && 'cn-drawer-head-bare')}>
+          <h2 id={titleId} className={hideTitle ? 'cn-visually-hidden' : 'cn-display cn-h2'}>
+            {title}
+          </h2>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+
+/* Confirm */
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  /** A question, such as "Delete this project?". */
+  title: string;
+  /** What happens, in a sentence or two. */
+  children: ReactNode;
+  /** The button that does it, named for the action: "Delete", not "OK". */
+  confirmLabel: string;
+  /** Defaults to "Cancel". */
+  cancelLabel?: string;
+  /** danger for something that cannot be undone. */
+  tone?: 'danger' | 'primary';
+}
+
+/** Asks before an action. Focus starts on the safe choice, so Enter never destroys anything by accident. */
+export function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel, cancelLabel = 'Cancel', tone = 'primary' }: ConfirmDialogProps) {
+  const ref = useModal(open);
+  const titleId = useId();
+  const textId = useId();
+  return (
+    <dialog ref={ref} className="cn-dialog cn-dialog-sm" role="alertdialog" aria-labelledby={titleId} aria-describedby={textId} onClose={onClose}>
+      <div className="cn-dialog-body">
+        <h2 id={titleId} className="cn-display cn-h2">
+          {title}
+        </h2>
+        <div id={textId} className="cn-confirm-text">
+          {children}
+        </div>
+        <div className="cn-dialog-foot">
+          <Button data-autofocus onClick={onClose}>
+            {cancelLabel}
+          </Button>
+          <Button
+            variant={tone}
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/* Command menu */
+
+export interface Command {
+  id: string;
+  label: string;
+  /** Shown at the end, such as a place name or a key hint. */
+  hint?: string;
+  /** Keys shown as key caps, such as ['⌘', 'N']. */
+  keys?: string[];
+  icon?: IconName;
+  /** More words that should find this command. */
+  keywords?: string;
+  onSelect: () => void;
+}
+
+export interface CommandGroup {
+  id: string;
+  label: string;
+  commands: Command[];
+}
+
+export interface CommandMenuProps {
+  open: boolean;
+  onClose: () => void;
+  groups: CommandGroup[];
+  /** The search box's accessible name. Defaults to "Search commands". */
+  label?: string;
+  placeholder?: string;
+  /** Decides whether a command matches the query. Defaults to every word appearing in the label or keywords. */
+  filter?: (command: Command, query: string) => boolean;
+  /** Shown when nothing matches. */
+  empty?: ReactNode;
+}
+
+function matches(command: Command, query: string) {
+  const hay = `${command.label} ${command.keywords ?? ''}`.toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => hay.includes(word));
+}
+
+/**
+ * The ⌘K list of actions and places, filtered as you type. Focus stays in the box:
+ * the arrows move, Enter runs, Escape closes. Opening it is up to the app.
+ */
+export function CommandMenu({ open, onClose, groups, label = 'Search commands', placeholder = 'Type a command or a name', filter = matches, empty = 'Nothing matches.' }: CommandMenuProps) {
+  const ref = useModal(open);
+  const base = useId();
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (!open) {
+      setQuery('');
+      setActive(0);
+    }
+  }, [open]);
+
+  const shown = useMemo(() => {
+    const q = query.trim();
+    return groups.map((g) => ({ ...g, commands: q ? g.commands.filter((c) => filter(c, q)) : g.commands })).filter((g) => g.commands.length > 0);
+  }, [groups, query, filter]);
+  const flat = shown.flatMap((g) => g.commands);
+  const current = flat[Math.min(active, flat.length - 1)];
+  const optionId = (c: Command) => `${base}-${c.id}`;
+
+  useEffect(() => {
+    if (current) document.getElementById(optionId(current))?.scrollIntoView?.({ block: 'nearest' });
+  }, [current?.id]);
+
+  function run(c: Command) {
+    onClose();
+    c.onSelect();
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!flat.length) return;
+      const at = Math.min(active, flat.length - 1);
+      setActive((at + (e.key === 'ArrowDown' ? 1 : flat.length - 1)) % flat.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (current) run(current);
+    }
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className="cn-dialog cn-cmdk"
+      aria-label={label}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="cn-cmdk-box">
+        <Icon name="search" size={18} />
+        <input
+          className="cn-cmdk-input"
+          role="combobox"
+          aria-label={label}
+          aria-expanded="true"
+          aria-controls={`${base}-list`}
+          aria-autocomplete="list"
+          aria-activedescendant={current ? optionId(current) : undefined}
+          placeholder={placeholder}
+          autoComplete="off"
+          spellCheck={false}
+          data-autofocus
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onKey}
+        />
+      </div>
+      <div id={`${base}-list`} className="cn-cmdk-list" role="listbox" aria-label="Results">
+        {shown.map((g) => (
+          <div key={g.id} role="group" aria-labelledby={`${base}-g-${g.id}`}>
+            <div id={`${base}-g-${g.id}`} className="cn-cmdk-head">
+              {g.label}
+            </div>
+            {g.commands.map((c) => (
+              <div
+                key={c.id}
+                id={optionId(c)}
+                role="option"
+                aria-selected={c === current}
+                className="cn-cmdk-option"
+                onMouseMove={() => c !== current && setActive(flat.indexOf(c))}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => run(c)}
+              >
+                {c.icon ? <Icon name={c.icon} size={16} /> : null}
+                <span className="cn-cmdk-name">{c.label}</span>
+                {c.hint ? <span className="cn-cmdk-hint">{c.hint}</span> : null}
+                {c.keys ? (
+                  <span className="cn-cmdk-keys" aria-hidden="true">
+                    {c.keys.map((k) => (
+                      <Kbd key={k}>{k}</Kbd>
+                    ))}
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ))}
+        {flat.length === 0 ? <p className="cn-cmdk-empty">{empty}</p> : null}
+      </div>
+      <p className="cn-cmdk-foot" aria-hidden="true">
+        <Kbd>↑</Kbd>
+        <Kbd>↓</Kbd> to choose <Kbd>Enter</Kbd> to run <Kbd>Esc</Kbd> to close
+      </p>
+    </dialog>
+  );
+}
+
+/* Toast region */
+
+/** Where toasts stack: fixed above the bottom edge, centred. Keep it mounted so new toasts are announced. */
+export function ToastRegion({ children, className }: { children?: ReactNode; className?: string }) {
+  return (
+    <div className={cx('cn-toast-region', className)} aria-live="polite">
+      {children}
+    </div>
+  );
+}
+
+/* Tab bar */
+
+/** The phone's bottom bar of main places. Pair it with a Drawer that holds the full Sidebar. */
+export function TabBar({ label = 'Main', children, className }: { label?: string; children: ReactNode; className?: string }) {
+  return (
+    <nav className={cx('cn-tabbar', className)} aria-label={label}>
+      {children}
+    </nav>
+  );
+}
+
+export interface TabBarItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'> {
+  icon: IconName;
+  current?: boolean;
+  children: ReactNode;
+}
+
+export function TabBarItem({ icon, current, children, className, ...rest }: TabBarItemProps) {
+  return (
+    <a className={cx('cn-tabbar-item', className)} aria-current={current ? 'page' : undefined} {...rest}>
+      <Icon name={icon} size={20} />
+      <span>{children}</span>
+    </a>
+  );
+}

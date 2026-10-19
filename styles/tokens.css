@@ -1,7 +1,7 @@
 /* Canopy tokens. Shape matches tokens.json; test/tokens.test.ts keeps them in step. */
 :root, .cn-root[data-theme="light"] {
-  --cn-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --cn-font-body: 'Figtree', system-ui, sans-serif;
+  --cn-font-display: 'Bricolage Grotesque', 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --cn-font-body: 'Figtree', 'Figtree Variable', system-ui, sans-serif;
 
   --cn-accent: #1A7F53;
 
@@ -13,7 +13,7 @@
   --cn-border: #E2E1DC;
   --cn-text: #16191B;
   --cn-text-soft: #444D51;
-  --cn-text-muted: #687276;
+  --cn-text-muted: #60696D;
   --cn-text-faint: #9AA2A5;
   --cn-ring-idle: #B4BBBE;
   --cn-danger: #B23A0E;
@@ -21,7 +21,7 @@
   --cn-nav: #15191C;
   --cn-nav-raised: #22282C;
   --cn-nav-text: #D9DEE0;
-  --cn-nav-muted: #7D878B;
+  --cn-nav-muted: #8A9498;
 
   --cn-tag-blue: #2B6CB0;
   --cn-tag-amber: #B7791F;
