@@ -250,6 +250,21 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
 
+### Public site
+
+For an app's own marketing pages. They use no browser code, so a static site generator can render them at build time (wrap the page in one `<Canopy>` so the brand reaches every piece).
+
+| Component | Use it for |
+| --- | --- |
+| `SitePage` | The frame: `header`, the main column (up to 1180px) and `footer`. |
+| `SiteHeader` | The mark and name linking home, a few `links` (hidden on a phone) and `actions` such as Sign in and Start. |
+| `Hero` | The dark opening card with the page's one `h1`: `eyebrow`, `title`, `lead`, `actions`, `note`, and an optional `visual` beside the words. |
+| `SiteSection` | A titled band with an `id` to link to: `eyebrow`, `title`, `lead`; `tone="sunk"` for the grey surface, `align="center"` for pricing and closing calls to action. |
+| `FeatureGrid`, `Feature` | Features as cards: an icon tile, a title, an optional `tag` (such as the plan that has it) and a line or two. |
+| `PlanCard` | One plan: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge and `badge`. Put plans in a `Grid`. |
+| `SiteFooter` | The mark and a `note`, then `groups` of links. |
+| `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Adds `size="lg"` for heroes. |
+
 ### Helpers
 
 | Export | Use it for |
