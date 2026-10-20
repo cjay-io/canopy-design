@@ -1,5 +1,5 @@
 {
-  "name": "@cjaymartin/canopy",
+  "name": "@cjay-io/canopy",
   "version": "0.1.0",
   "description": "Canopy, the shared design system: tokens, CSS and React components.",
   "license": "UNLICENSED",
@@ -23,6 +23,9 @@
     "./canopy.css": "./styles/canopy.css",
     "./tokens.css": "./styles/tokens.css",
     "./tokens.json": "./tokens.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "repository": {
     "type": "git",
