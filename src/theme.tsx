@@ -5,8 +5,12 @@ import { cx } from './cx.js';
 export interface AppBrand {
   name: string;
   accent: string;
-  /** A letter or short glyph for the mark. Leave it out for the check mark. */
-  glyph?: string;
+  /**
+   * What sits on the mark tile: a letter or short glyph, or an inline SVG drawn
+   * in currentColor on a square viewBox, which the tile sizes. Leave it out for
+   * the check mark.
+   */
+  glyph?: ReactNode;
 }
 
 const BrandContext = createContext<AppBrand>({ name: 'App', accent: '#1A7F53' });

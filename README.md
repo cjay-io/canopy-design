@@ -92,7 +92,7 @@ An app is allowed exactly three choices. Everything else (surfaces, text colors,
 | Choice | Where | What it is |
 | --- | --- | --- |
 | `accent` | `brand.ts` | One `#RRGGBB` color. Canopy derives the soft tint, the ink on that tint, the on-dark tint for the sidebar, the active nav item and the avatar from it, in light and dark. |
-| `glyph` | `brand.ts` | One letter or a short glyph for the tilted mark tile. Leave it out to get a check mark. |
+| `glyph` | `brand.ts` | One letter or a short glyph for the tilted mark tile, or an inline SVG mark. Leave it out to get a check mark. |
 | `name` | `brand.ts` | The app's name as it appears next to the mark, usually lowercase. |
 
 ### 1. Pick a hue that fits the app
@@ -141,6 +141,7 @@ it('keeps the accent readable', () => {
 ### 5. Choose the mark and name
 
 - The glyph is one character in Bricolage Grotesque at 800 weight on the accent tile. Use the app's initial or a simple symbol. Avoid letters that read as a different letter when tilted (such as `l` or `I`).
+- An app with a drawn mark passes an inline `<svg>` instead: a square `viewBox`, shapes in `currentColor` (the tile paints it white), with `aria-hidden`. The tile sizes it, so one SVG serves the sidebar, the sign-in hero and the favicon. Keep it to one or two solid shapes; it is 20px in the sidebar.
 - Keep the name short (one word fits the sidebar best). Lowercase matches the family, but it is the app's call.
 - The app icon (favicon, home-screen icon) should be the mark: the glyph on the accent tile, tilted -7 degrees, with a 9/28 corner radius.
 
@@ -303,7 +304,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 <Conversation>
   {messages.map((m) => (
     <Stack key={m.id} gap={3}>
-      <Bubble from={m.mine ? 'mine' : 'theirs'} initials={m.mine ? 'Y' : brand.glyph ?? 'A'} author={m.mine ? 'You' : 'Assistant'}>{m.text}</Bubble>
+      <Bubble from={m.mine ? 'mine' : 'theirs'} initials={m.mine ? 'Y' : typeof brand.glyph === 'string' ? brand.glyph : 'A'} author={m.mine ? 'You' : 'Assistant'}>{m.text}</Bubble>
       {m.proposals.map((p) => (
         <Suggestion key={p.id} indent title={p.summary} detail={p.detail} outcome={p.answered ? 'Added' : undefined}
           actions={<><Button size="sm" variant="primary" icon="check">Add it</Button><Button size="sm">No thanks</Button></>} />

@@ -61,6 +61,7 @@
 .cn-mark-sm { width: 20px; height: 20px; border-radius: 7px; font-size: 11px; }
 .cn-mark-md { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; }
 .cn-mark-lg { width: 40px; height: 40px; border-radius: 12px; font-size: 21px; }
+.cn-mark > svg { width: 1.2em; height: 1.2em; fill: currentColor; }
 
 /* Avatar */
 .cn-avatar { flex: none; display: grid; place-items: center; background: var(--cn-accent-avatar); color: #FFFFFF; font-weight: 800; width: 30px; height: 30px; border-radius: 10px; font-size: 11.5px; }
