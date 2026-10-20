@@ -24,7 +24,7 @@ export interface MarkProps {
   className?: string;
 }
 
-/** The tilted accent tile. Shows the app's glyph, or a check when it has none. */
+/** The tilted accent tile. Shows the app's glyph (a letter or an inline SVG), or a check when it has none. */
 export function Mark({ size = 'md', className }: MarkProps) {
   const { glyph } = useBrand();
   const px = { sm: 12, md: 16, lg: 22 }[size];

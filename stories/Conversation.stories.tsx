@@ -10,13 +10,14 @@ export const Chat: Story = {
   name: 'Conversation',
   render: function Render() {
     const { glyph } = useBrand();
+    const initials = typeof glyph === 'string' ? glyph : 'A';
     const [answer, setAnswer] = useState<string | null>(null);
     return (
       <div style={{ maxWidth: 680 }}>
         <Conversation>
-          <Bubble from="theirs" initials={glyph ?? 'A'} author="Assistant">Tell me about something you finished recently. I will suggest changes, and nothing is saved until you say so.</Bubble>
+          <Bubble from="theirs" initials={initials} author="Assistant">Tell me about something you finished recently. I will suggest changes, and nothing is saved until you say so.</Bubble>
           <Bubble from="mine" initials="Y" author="You">I moved our team's reports to a weekly email, which saved everyone about an hour.</Bubble>
-          <Bubble from="theirs" initials={glyph ?? 'A'} author="Assistant">Here is one change you could make.</Bubble>
+          <Bubble from="theirs" initials={initials} author="Assistant">Here is one change you could make.</Bubble>
           <Suggestion
             indent
             title="Add a line: Replaced manual reports with a weekly email, saving the team an hour a week"
