@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
-  AccountMenu, Button, CommandMenu, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
+  AccountMenu, Button, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
   TextField, Switch,
 } from '../src/index.js';
 
@@ -155,6 +155,40 @@ export const SidebarPieces: Story = {
         <NavGroup>
           <NavItem href="#" icon="inbox" current count={4}>Inbox</NavItem>
           <NavItem href="#" icon="calendar" count={2}>Upcoming</NavItem>
+        </NavGroup>
+      </Sidebar>
+    </div>
+  ),
+};
+
+export const CollapsibleWithCallout: Story = {
+  name: 'Sidebar that collapses on phones, with a callout',
+  parameters: { page: true },
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', minHeight: 520, padding: 10 }}>
+      <Sidebar
+        brandHref="#"
+        collapsible
+        footer={
+          <>
+            <NavCallout title="Free trial" action={<Button variant="primary" size="sm" block>Upgrade</Button>}>
+              Every feature until November 1
+            </NavCallout>
+            <AccountMenu
+              name="Sam Rivera"
+              detail="Free trial"
+              sync="synced"
+              items={[{ id: 'out', label: 'Sign out', icon: <Icon name="signOut" />, onSelect: noop }]}
+            />
+          </>
+        }
+      >
+        <NavGroup label="Work">
+          <NavItem href="#" icon="file" current>Documents</NavItem>
+          <NavItem href="#" icon="comment" count="Pro">Assistant</NavItem>
+        </NavGroup>
+        <NavGroup label="Share">
+          <NavItem href="#" icon="download">Exports</NavItem>
         </NavGroup>
       </Sidebar>
     </div>

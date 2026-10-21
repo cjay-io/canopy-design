@@ -176,7 +176,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
-| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. |
+| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones. |
+| `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |

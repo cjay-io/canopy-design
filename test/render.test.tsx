@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createRef } from 'react';
-import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavGroup, NavItem, NavList, NavSearch, ProgressRing, SelectField, Sidebar, TextField } from '../src/index.js';
+import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavCallout, NavGroup, NavItem, NavList, NavSearch, ProgressRing, SelectField, Sidebar, TextField } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -35,6 +35,21 @@ describe('components', () => {
     expect(html).toContain('>R<');
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('<main class="cn-shell-main">');
+  });
+
+  it('gives a collapsible sidebar a labeled menu button that controls its panel, closed at first', () => {
+    const html = renderToStaticMarkup(
+      <Canopy brand={brand}>
+        <Sidebar collapsible footer={<NavCallout title="Free trial" action={<button>Upgrade</button>}>Until May 1</NavCallout>}>
+          <NavItem href="#/x">Loose</NavItem>
+        </Sidebar>
+      </Canopy>,
+    );
+    expect(html).toContain('data-collapsible="true" data-open="false"');
+    const controls = html.match(/aria-controls="([^"]+)" aria-label="Open menu"/)?.[1];
+    expect(controls).toBeTruthy();
+    expect(html).toContain(`class="cn-nav-panel" id="${controls}"`);
+    expect(html).toContain('<div class="cn-nav-callout-title">Free trial</div><div class="cn-nav-callout-text">Until May 1</div><button>Upgrade</button>');
   });
 
   it('links the brand home and heads each nav group', () => {
