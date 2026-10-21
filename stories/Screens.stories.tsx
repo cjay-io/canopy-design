@@ -72,6 +72,30 @@ export const AppScreen: Story = {
   },
 };
 
+/** A short page on a phone: the collapsed sidebar sits on top, the work panel follows it straight away, and header actions wrap instead of running off the edge. */
+export const AppScreenPhone: Story = {
+  name: 'App shell, short page on a phone',
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  render: () => (
+    <AppShell
+      nav={
+        <Sidebar collapsible>
+          <NavGroup>
+            <NavItem href="#" glyph="T" current>Today</NavItem>
+            <NavItem href="#" glyph="U">Upcoming</NavItem>
+          </NavGroup>
+        </Sidebar>
+      }
+    >
+      <PageHeader
+        title="Today"
+        actions={<><Button variant="quiet" icon="search">Search</Button><Button icon="sliders">View</Button><Button variant="primary" icon="plus">Add a task</Button></>}
+      />
+      <Notice tone="accent" icon="sparkle">Nothing due today.</Notice>
+    </AppShell>
+  ),
+};
+
 function Hero() {
   const { name } = useBrand();
   return (
