@@ -148,7 +148,7 @@ it('keeps the accent readable', () => {
 
 ### Slight tweaks that are allowed
 
-Within the three choices, these adjustments are fine and need no change to Canopy:
+Within the four choices, these adjustments are fine and need no change to Canopy:
 
 - **Category colors.** Give lists, projects or labels colors from the tag palette (`<Tag color="var(--cn-tag-violet)">`, `<NavItem hue={tokens.color.tag.teal}>`). They are tuned to read on every surface. Do not invent new ones in the app.
 - **Ring colors on checks.** `Check`'s `ring` prop takes a category or priority color.
