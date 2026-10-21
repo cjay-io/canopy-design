@@ -72,7 +72,7 @@ export const AppScreen: Story = {
   },
 };
 
-/** A short page on a phone: the collapsed sidebar sits on top and the work panel follows it straight away. */
+/** A short page on a phone: the collapsed sidebar sits on top, the work panel follows it straight away, and header actions wrap instead of running off the edge. */
 export const AppScreenPhone: Story = {
   name: 'App shell, short page on a phone',
   globals: { viewport: { value: 'mobile1', isRotated: false } },
@@ -87,7 +87,10 @@ export const AppScreenPhone: Story = {
         </Sidebar>
       }
     >
-      <PageHeader title="Today" />
+      <PageHeader
+        title="Today"
+        actions={<><Button variant="quiet" icon="search">Search</Button><Button icon="sliders">View</Button><Button variant="primary" icon="plus">Add a task</Button></>}
+      />
       <Notice tone="accent" icon="sparkle">Nothing due today.</Notice>
     </AppShell>
   ),

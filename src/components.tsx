@@ -92,7 +92,7 @@ export function PageHeader({ title, badge, actions }: { title: ReactNode; badge?
         <h1 className="cn-display cn-h1">{title}</h1>
         {badge}
       </div>
-      {actions ? <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{actions}</div> : null}
+      {actions ? <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>{actions}</div> : null}
     </header>
   );
 }
