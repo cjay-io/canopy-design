@@ -1,6 +1,6 @@
 # Canopy
 
-Canopy is the shared design system for cjay.io apps such as Tickoff and Resumate. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only four things: its accent color, the mark in the tile, whether that tile tilts, and its name. Every tint is worked out from the one accent.
+Canopy is the shared design system for cjay.io apps such as Tickoff and Tailorleaf Resume. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only four things: its accent color, the mark in the tile, whether that tile tilts, and its name. Every tint is worked out from the one accent.
 
 This README is written for the people and agents building apps on Canopy. Read it top to bottom once; after that, the [component catalog](#component-catalog) and the [rules](#rules-for-building-on-canopy) are the parts you come back to. Every component also has a live story at https://canopy-design.cjay.io.
 
@@ -41,7 +41,7 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
    ```tsx
    // src/brand.ts: the only place the app's look is decided
    import type { AppBrand } from '@cjaymartin/canopy';
-   export const BRAND: AppBrand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
+   export const BRAND: AppBrand = { name: 'tailorleaf', accent: '#4E7D1E', glyph: <StitchedLeaf /> };
    ```
 
    ```tsx
@@ -104,7 +104,7 @@ Start from what the app is for, not from a color you like:
 - **Creative or personal** (notes, journals, hobbies): violets, magentas, warm reds.
 - **Energetic or time-bound** (fitness, deadlines, events): oranges and deep ambers.
 
-Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is green (`#1A7F53`) and Resumate is blue (`#1F64B5`). Pick a hue at least about 40 degrees away from both on the color wheel.
+Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90°). Pick a hue at least about 40 degrees away from both on the color wheel.
 
 Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
 
@@ -177,7 +177,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
-| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. |
+| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones. |
+| `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
