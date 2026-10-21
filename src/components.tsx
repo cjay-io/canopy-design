@@ -4,6 +4,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -107,14 +108,21 @@ export interface SidebarProps {
   /** Controls under the name that stay put while the groups scroll, such as search. */
   top?: ReactNode;
   footer?: ReactNode;
+  /**
+   * On narrow screens (720px and under), shows only the mark, the name and a menu
+   * button, and opens the rest under them. Following a link inside closes it.
+   */
+  collapsible?: boolean;
   id?: string;
   className?: string;
   children: ReactNode;
 }
 
 /** The dark sidebar card. The groups scroll between the top controls and the footer. */
-export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, id, className, children }: SidebarProps) {
+export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, collapsible, id, className, children }: SidebarProps) {
   const { name } = useBrand();
+  const [open, setOpen] = useState(false);
+  const panel = useId();
   const brand = (
     <>
       <Mark size="md" />
@@ -122,7 +130,14 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
     </>
   );
   return (
-    <nav id={id} className={cx('cn-nav', className)} aria-label={label}>
+    <nav
+      id={id}
+      className={cx('cn-nav', className)}
+      aria-label={label}
+      data-collapsible={collapsible || undefined}
+      data-open={collapsible ? open : undefined}
+      onClick={collapsible ? (e) => (e.target as Element).closest('a[href]') && setOpen(false) : undefined}
+    >
       <div className="cn-nav-brand">
         {brandHref ? (
           <a className="cn-nav-home" href={brandHref}>
@@ -132,11 +147,37 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
           brand
         )}
         {brandActions}
+        {collapsible ? (
+          <button type="button" className="cn-icon-btn cn-nav-toggle" aria-expanded={open} aria-controls={panel} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
+            <Icon name={open ? 'close' : 'menu'} size={16} />
+          </button>
+        ) : null}
       </div>
-      {top ? <div className="cn-nav-top">{top}</div> : null}
-      <div className="cn-nav-body">{children}</div>
-      {footer ? <div className="cn-nav-foot">{footer}</div> : null}
+      <div className="cn-nav-panel" id={panel}>
+        {top ? <div className="cn-nav-top">{top}</div> : null}
+        <div className="cn-nav-body">{children}</div>
+        {footer ? <div className="cn-nav-foot">{footer}</div> : null}
+      </div>
     </nav>
+  );
+}
+
+export interface NavCalloutProps {
+  title: ReactNode;
+  /** A short line under the title. */
+  children?: ReactNode;
+  /** One button, such as an upgrade or a call to finish setup. */
+  action?: ReactNode;
+}
+
+/** A small raised note in the sidebar, usually in the footer: a state, one line about it, and one action. */
+export function NavCallout({ title, children, action }: NavCalloutProps) {
+  return (
+    <div className="cn-nav-callout">
+      <div className="cn-nav-callout-title">{title}</div>
+      {children ? <div className="cn-nav-callout-text">{children}</div> : null}
+      {action}
+    </div>
   );
 }
 

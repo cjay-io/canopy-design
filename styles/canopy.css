@@ -54,7 +54,18 @@
 .cn-nav-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cn-nav-count { font-size: 11.5px; color: var(--cn-nav-muted); }
 .cn-nav-item[aria-current="page"] .cn-nav-count { color: var(--cn-accent-on-dark); }
-.cn-nav-foot { margin-top: auto; }
+.cn-nav-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.cn-nav-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.cn-nav-toggle { display: none; margin-left: auto; }
+.cn-nav-callout { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--cn-nav-raised); }
+.cn-nav-callout-title { font-weight: 700; color: var(--cn-nav-text); }
+.cn-nav-callout-text { margin-top: -4px; font-size: 12.5px; line-height: 1.4; color: var(--cn-nav-text); }
+@media (max-width: 720px) {
+  .cn-nav[data-collapsible] .cn-nav-toggle { display: inline-grid; }
+  .cn-nav[data-collapsible] { padding: 10px; gap: 0; }
+  .cn-nav[data-collapsible][data-open="false"] .cn-nav-panel { display: none; }
+  .cn-nav[data-collapsible][data-open="true"] .cn-nav-panel { margin-top: 12px; }
+}
 
 /* Mark: the tilted tile that carries each app's accent and glyph */
 .cn-mark { flex: none; display: grid; place-items: center; background: var(--cn-accent); color: var(--cn-on-accent); transform: rotate(var(--cn-mark-tilt)); font-family: var(--cn-font-display); font-weight: 800; }
