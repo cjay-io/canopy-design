@@ -24,7 +24,9 @@
 .cn-shell-main { flex: 999 1 500px; min-width: 0; background: var(--cn-surface); border-radius: var(--cn-radius-shell); padding: 24px 32px; display: flex; flex-direction: column; gap: var(--cn-space-6); }
 .cn-shell-aside { flex: 1 1 320px; max-width: 360px; background: var(--cn-surface); border-radius: var(--cn-radius-shell); padding: 22px; display: flex; flex-direction: column; gap: var(--cn-space-6); }
 @media (max-width: 720px) {
-  .cn-shell { padding: 6px; gap: 6px; }
+  /* One column on a phone. As a wrapped flex row, a short page's spare height went to the sidebar's line and pushed the work panel down. */
+  .cn-shell { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; padding: 6px; gap: 6px; }
+  .cn-shell-main { align-self: stretch; }
   .cn-shell-main { padding: 18px 16px; }
   .cn-shell-aside { max-width: none; }
 }
