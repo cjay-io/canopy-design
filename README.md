@@ -260,7 +260,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | Component | Use it for |
 | --- | --- |
 | `SitePage` | The frame: `header`, the main column (up to 1180px) and `footer`. |
-| `SiteHeader` | The mark and name linking home, a few `links` (hidden on a phone) and `actions` such as Sign in and Start. |
+| `SiteHeader` | The mark and name linking home, a few `links` (in a row on wide screens, behind a no-script Menu button on a phone) and `actions` such as Sign in and Start. |
 | `Hero` | The dark opening card with the page's one `h1`: `eyebrow`, `title`, `lead`, `actions`, `note`, and an optional `visual` beside the words. |
 | `SiteSection` | A titled band with an `id` to link to: `eyebrow`, `title`, `lead`; `tone="sunk"` for the grey surface, `align="center"` for pricing and closing calls to action. |
 | `FeatureGrid`, `Feature` | Features as cards: an icon tile, a title, an optional `tag` (such as the plan that has it) and a line or two. |

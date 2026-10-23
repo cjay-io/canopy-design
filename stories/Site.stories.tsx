@@ -50,6 +50,12 @@ const plans = (
 
 export const Header: Story = { render: () => header };
 
+/** On the narrowest phone (320px wide) the links sit behind a Menu button, a details element, so it needs no script. Open it to see the panel. */
+export const HeaderOnAPhone: Story = {
+  render: () => header,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+
 export const HeroWords: Story = {
   name: 'Hero',
   render: () => (

@@ -486,7 +486,19 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-site-nav a { color: var(--cn-text-soft); text-decoration: none; font-weight: 600; font-size: 14px; }
 :where(.cn-root) .cn-site-nav a:hover { color: var(--cn-text); }
 .cn-site-actions { display: flex; gap: var(--cn-space-3); align-items: center; margin-left: auto; }
-@media (max-width: 760px) { .cn-site-nav { display: none; } .cn-site-header { gap: var(--cn-space-4); } }
+/* The phone menu: a details element after the actions, shown only on narrow screens. Its panel drops below the header. */
+.cn-site-menu { display: none; position: relative; }
+.cn-site-menu > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--cn-radius-control); color: var(--cn-text); cursor: pointer; user-select: none; }
+.cn-site-menu > summary::-webkit-details-marker { display: none; }
+.cn-site-menu[open] > summary { color: var(--cn-text); background: var(--cn-surface-sunk); }
+.cn-site-menu-nav { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; display: flex; flex-direction: column; padding: 8px; background: var(--cn-surface); border: 1px solid var(--cn-border); border-radius: var(--cn-radius-panel); box-shadow: 0 16px 40px -20px var(--cn-nav); }
+.cn-site-menu-nav a { padding: 10px 12px; border-radius: var(--cn-radius-control); color: var(--cn-text); text-decoration: none; font-weight: 600; font-size: 15px; }
+:where(.cn-root) .cn-site-menu-nav a:hover { background: var(--cn-surface-sunk); color: var(--cn-text); }
+.cn-site-menu-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--cn-border); }
+.cn-site-menu-actions .cn-btn { justify-content: center; }
+/* On a phone the top row keeps the mark, the primary action and the menu button; the quiet action waits in the menu, so it
+   leaves the row only when there is a menu to hold it. */
+@media (max-width: 760px) { .cn-site-nav { display: none; } .cn-site-menu { display: block; } .cn-site-header { gap: var(--cn-space-3); padding: 6px 4px; } .cn-site-actions { gap: 4px; } .cn-site-header:has(.cn-site-menu) .cn-site-actions .cn-btn-quiet { display: none; } }
 
 .cn-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; background: var(--cn-nav); color: var(--cn-nav-text); border-radius: 22px; padding: 64px 56px; }
 .cn-hero[data-visual="true"] { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }

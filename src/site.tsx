@@ -47,27 +47,53 @@ export function SitePage({ header, footer, className, children, ...rest }: SiteP
 export interface SiteHeaderProps {
   /** Where the mark and name go. Defaults to "/". */
   homeHref?: string;
-  /** Places on the page or site, such as Features and Pricing. Hidden on a phone. */
+  /** Places on the page or site, such as Features and Pricing. In a row on wide screens, behind a Menu button on a phone. */
   links?: SiteLink[];
-  /** Sign in and the one primary action, at the end. */
+  /**
+   * Sign in and the one primary action, at the end. On a phone they are
+   * rendered a second time at the foot of the menu, so keep them to links and
+   * buttons: nothing with an id, a form or state of its own.
+   */
   actions?: ReactNode;
+  /** What the phone menu's button is called to assistive technology. Defaults to "Menu". */
+  menuLabel?: string;
 }
 
-/** The top of a public page: the mark and name, a few links, and the actions. */
-export function SiteHeader({ homeHref = '/', links = [], actions }: SiteHeaderProps) {
+/**
+ * The top of a public page: the mark and name, a few links, and the actions.
+ * On a phone the links move behind a menu button, and the actions are listed
+ * again at the foot of the menu so the quiet one (Sign in) can leave the
+ * crowded top row. The menu is a details element: it opens and closes with no
+ * script, works from the keyboard, and tells assistive technology whether it
+ * is open. It closes on the button only, not on a link or a tap outside; the
+ * header is not sticky, so an open panel scrolls away with it.
+ */
+export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'Menu' }: SiteHeaderProps) {
+  const list = links.map((l) => (
+    <a key={l.href} href={l.href}>
+      {l.label}
+    </a>
+  ));
   return (
     <header className="cn-site-header">
       <SiteBrand href={homeHref} />
       {links.length ? (
         <nav className="cn-site-nav" aria-label="Main">
-          {links.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
-            </a>
-          ))}
+          {list}
         </nav>
       ) : null}
       {actions ? <div className="cn-site-actions">{actions}</div> : null}
+      {links.length || actions ? (
+        <details className="cn-site-menu">
+          <summary className="cn-site-menu-button" aria-label={menuLabel}>
+            <Icon name="menu" size={18} weight={2.2} />
+          </summary>
+          <nav className="cn-site-menu-nav" aria-label={menuLabel}>
+            {list}
+            {actions ? <div className="cn-site-menu-actions">{actions}</div> : null}
+          </nav>
+        </details>
+      ) : null}
     </header>
   );
 }
