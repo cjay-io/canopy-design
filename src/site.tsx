@@ -47,27 +47,46 @@ export function SitePage({ header, footer, className, children, ...rest }: SiteP
 export interface SiteHeaderProps {
   /** Where the mark and name go. Defaults to "/". */
   homeHref?: string;
-  /** Places on the page or site, such as Features and Pricing. Hidden on a phone. */
+  /** Places on the page or site, such as Features and Pricing. In a row on wide screens, behind a Menu button on a phone. */
   links?: SiteLink[];
   /** Sign in and the one primary action, at the end. */
   actions?: ReactNode;
+  /** The phone menu button's label. Defaults to "Menu". */
+  menuLabel?: ReactNode;
 }
 
-/** The top of a public page: the mark and name, a few links, and the actions. */
-export function SiteHeader({ homeHref = '/', links = [], actions }: SiteHeaderProps) {
+/**
+ * The top of a public page: the mark and name, a few links, and the actions.
+ * On a phone the links move behind a Menu button: a details element, so it
+ * opens and closes with no script, works from the keyboard, and tells
+ * assistive technology whether it is open.
+ */
+export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'Menu' }: SiteHeaderProps) {
+  const list = links.map((l) => (
+    <a key={l.href} href={l.href}>
+      {l.label}
+    </a>
+  ));
   return (
     <header className="cn-site-header">
       <SiteBrand href={homeHref} />
       {links.length ? (
         <nav className="cn-site-nav" aria-label="Main">
-          {links.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
-            </a>
-          ))}
+          {list}
         </nav>
       ) : null}
       {actions ? <div className="cn-site-actions">{actions}</div> : null}
+      {links.length ? (
+        <details className="cn-site-menu">
+          <summary className="cn-site-menu-button">
+            <Icon name="menu" size={16} weight={2.2} />
+            {menuLabel}
+          </summary>
+          <nav className="cn-site-menu-nav" aria-label="Menu">
+            {list}
+          </nav>
+        </details>
+      ) : null}
     </header>
   );
 }

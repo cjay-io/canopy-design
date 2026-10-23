@@ -25,6 +25,15 @@ describe('public site components', () => {
     expect(html).toContain('Sign in');
   });
 
+  it('puts the links behind a Menu button for phones: a details element with no script', () => {
+    const html = render(<SiteHeader links={[{ href: '#pricing', label: 'Pricing' }]} />);
+    expect(html).toContain('<details class="cn-site-menu"><summary class="cn-site-menu-button">');
+    expect(html).toContain('Menu</summary>');
+    expect(html).toContain('<nav class="cn-site-menu-nav" aria-label="Menu">');
+    expect(html.match(/href="#pricing"/g)).toHaveLength(2);
+    expect(render(<SiteHeader />)).not.toContain('cn-site-menu');
+  });
+
   it('gives the hero the one h1 on the page', () => {
     const html = render(<Hero eyebrow="New" title="Big words" lead="A line" actions={<ButtonLink href="/">Go</ButtonLink>} visual={<p>pic</p>} />);
     expect(html.match(/<h1/g)).toHaveLength(1);
