@@ -51,15 +51,17 @@ export interface SiteHeaderProps {
   links?: SiteLink[];
   /** Sign in and the one primary action, at the end. */
   actions?: ReactNode;
-  /** The phone menu button's label. Defaults to "Menu". */
-  menuLabel?: ReactNode;
+  /** What the phone menu's button is called to assistive technology. Defaults to "Menu". */
+  menuLabel?: string;
 }
 
 /**
  * The top of a public page: the mark and name, a few links, and the actions.
- * On a phone the links move behind a Menu button: a details element, so it
- * opens and closes with no script, works from the keyboard, and tells
- * assistive technology whether it is open.
+ * On a phone the links move behind a menu button, and the actions are listed
+ * again at the foot of the menu so the quiet one (Sign in) can leave the
+ * crowded top row. The menu is a details element: it opens and closes with no
+ * script, works from the keyboard, and tells assistive technology whether it
+ * is open.
  */
 export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'Menu' }: SiteHeaderProps) {
   const list = links.map((l) => (
@@ -78,12 +80,12 @@ export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'M
       {actions ? <div className="cn-site-actions">{actions}</div> : null}
       {links.length ? (
         <details className="cn-site-menu">
-          <summary className="cn-site-menu-button">
-            <Icon name="menu" size={16} weight={2.2} />
-            {menuLabel}
+          <summary className="cn-site-menu-button" aria-label={typeof menuLabel === 'string' ? menuLabel : undefined}>
+            <Icon name="menu" size={18} weight={2.2} />
           </summary>
-          <nav className="cn-site-menu-nav" aria-label="Menu">
+          <nav className="cn-site-menu-nav" aria-label={typeof menuLabel === 'string' ? menuLabel : 'Menu'}>
             {list}
+            {actions ? <div className="cn-site-menu-actions">{actions}</div> : null}
           </nav>
         </details>
       ) : null}

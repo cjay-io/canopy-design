@@ -26,11 +26,11 @@ describe('public site components', () => {
   });
 
   it('puts the links behind a Menu button for phones: a details element with no script', () => {
-    const html = render(<SiteHeader links={[{ href: '#pricing', label: 'Pricing' }]} />);
-    expect(html).toContain('<details class="cn-site-menu"><summary class="cn-site-menu-button">');
-    expect(html).toContain('Menu</summary>');
+    const html = render(<SiteHeader links={[{ href: '#pricing', label: 'Pricing' }]} actions={<ButtonLink href="/in" variant="quiet">Sign in</ButtonLink>} />);
+    expect(html).toContain('<details class="cn-site-menu"><summary class="cn-site-menu-button" aria-label="Menu">');
     expect(html).toContain('<nav class="cn-site-menu-nav" aria-label="Menu">');
     expect(html.match(/href="#pricing"/g)).toHaveLength(2);
+    expect(html).toContain('<div class="cn-site-menu-actions"><a class="cn-btn cn-btn-quiet" href="/in">Sign in</a></div>');
     expect(render(<SiteHeader />)).not.toContain('cn-site-menu');
   });
 
