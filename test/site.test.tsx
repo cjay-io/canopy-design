@@ -34,6 +34,17 @@ describe('public site components', () => {
     expect(render(<SiteHeader />)).not.toContain('cn-site-menu');
   });
 
+  it('keeps the menu when there are actions but no links, so the quiet action is still reachable on a phone', () => {
+    const html = render(<SiteHeader actions={<ButtonLink href="/in" variant="quiet">Sign in</ButtonLink>} />);
+    expect(html).toContain('<details class="cn-site-menu">');
+    expect(html).not.toContain('cn-site-nav');
+    expect(html).toContain('<div class="cn-site-menu-actions"><a class="cn-btn cn-btn-quiet" href="/in">Sign in</a></div>');
+  });
+
+  it('names the menu button with menuLabel', () => {
+    expect(render(<SiteHeader links={[{ href: '#a', label: 'A' }]} menuLabel="Pages" />)).toContain('aria-label="Pages"');
+  });
+
   it('gives the hero the one h1 on the page', () => {
     const html = render(<Hero eyebrow="New" title="Big words" lead="A line" actions={<ButtonLink href="/">Go</ButtonLink>} visual={<p>pic</p>} />);
     expect(html.match(/<h1/g)).toHaveLength(1);

@@ -49,7 +49,11 @@ export interface SiteHeaderProps {
   homeHref?: string;
   /** Places on the page or site, such as Features and Pricing. In a row on wide screens, behind a Menu button on a phone. */
   links?: SiteLink[];
-  /** Sign in and the one primary action, at the end. */
+  /**
+   * Sign in and the one primary action, at the end. On a phone they are
+   * rendered a second time at the foot of the menu, so keep them to links and
+   * buttons: nothing with an id, a form or state of its own.
+   */
   actions?: ReactNode;
   /** What the phone menu's button is called to assistive technology. Defaults to "Menu". */
   menuLabel?: string;
@@ -61,7 +65,8 @@ export interface SiteHeaderProps {
  * again at the foot of the menu so the quiet one (Sign in) can leave the
  * crowded top row. The menu is a details element: it opens and closes with no
  * script, works from the keyboard, and tells assistive technology whether it
- * is open.
+ * is open. It closes on the button only, not on a link or a tap outside; the
+ * header is not sticky, so an open panel scrolls away with it.
  */
 export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'Menu' }: SiteHeaderProps) {
   const list = links.map((l) => (
@@ -78,12 +83,12 @@ export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'M
         </nav>
       ) : null}
       {actions ? <div className="cn-site-actions">{actions}</div> : null}
-      {links.length ? (
+      {links.length || actions ? (
         <details className="cn-site-menu">
-          <summary className="cn-site-menu-button" aria-label={typeof menuLabel === 'string' ? menuLabel : undefined}>
+          <summary className="cn-site-menu-button" aria-label={menuLabel}>
             <Icon name="menu" size={18} weight={2.2} />
           </summary>
-          <nav className="cn-site-menu-nav" aria-label={typeof menuLabel === 'string' ? menuLabel : 'Menu'}>
+          <nav className="cn-site-menu-nav" aria-label={menuLabel}>
             {list}
             {actions ? <div className="cn-site-menu-actions">{actions}</div> : null}
           </nav>

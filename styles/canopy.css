@@ -496,8 +496,9 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 :where(.cn-root) .cn-site-menu-nav a:hover { background: var(--cn-surface-sunk); color: var(--cn-text); }
 .cn-site-menu-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--cn-border); }
 .cn-site-menu-actions .cn-btn { justify-content: center; }
-/* On a phone the top row keeps the mark, the primary action and the menu button; the quiet action waits in the menu. */
-@media (max-width: 760px) { .cn-site-nav { display: none; } .cn-site-menu { display: block; } .cn-site-header { gap: var(--cn-space-3); padding: 6px 4px; } .cn-site-actions { gap: 4px; } .cn-site-actions .cn-btn-quiet { display: none; } }
+/* On a phone the top row keeps the mark, the primary action and the menu button; the quiet action waits in the menu, so it
+   leaves the row only when there is a menu to hold it. */
+@media (max-width: 760px) { .cn-site-nav { display: none; } .cn-site-menu { display: block; } .cn-site-header { gap: var(--cn-space-3); padding: 6px 4px; } .cn-site-actions { gap: 4px; } .cn-site-header:has(.cn-site-menu) .cn-site-actions .cn-btn-quiet { display: none; } }
 
 .cn-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; background: var(--cn-nav); color: var(--cn-nav-text); border-radius: 22px; padding: 64px 56px; }
 .cn-hero[data-visual="true"] { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
