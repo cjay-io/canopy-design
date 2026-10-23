@@ -82,12 +82,15 @@ jobs:
             echo 'AIDELIX_EOF'
           } >> "$GITHUB_ENV"
       - name: Build the review with Claude Code
+        id: claude
         uses: anthropics/claude-code-action@v1
         env:
           AIDELIX_API_KEY: ${{ secrets.AIDELIX_API_KEY }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Claude Code prefers an API key over a plan token, so the key is
+          # passed only when no plan token is set.
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
           github_token: ${{ github.token }}
           allowed_bots: 'aidelix[bot],aidelix-staging[bot]'
           claude_args: >-
@@ -105,6 +108,12 @@ jobs:
             d. If the block's last line is "Look for findings", review each change for bugs, security holes, missing tests and other real problems, then call raise_findings once with every finding, each on the change id get_review lists, or with an empty list when you found none.
             e. Stop there: approving is a person's.
             The repository checked out here is its default branch, not the pull request's head: read the pull request's code from the hunks get_review gives.
+      - name: Say why Claude Code stopped
+        if: failure() && steps.claude.outputs.execution_file != ''
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          jq -r '(if type == "array" then .[] else . end) | select(.type == "result") | .result // empty' "$EXECUTION_FILE" || true
   codex:
     if: github.event.action == 'aidelix-review' && github.event.client_payload.agent == 'codex'
     runs-on: blacksmith-2vcpu-ubuntu-2404
@@ -233,13 +242,16 @@ jobs:
             echo 'AIDELIX_EOF'
           } >> "$GITHUB_ENV"
       - name: Work the ticket with Claude Code
+        id: claude
         uses: anthropics/claude-code-action@v1
         env:
           AIDELIX_API_KEY: ${{ secrets.AIDELIX_API_KEY }}
           GH_TOKEN: ${{ secrets.AIDELIX_GITHUB_TOKEN || github.token }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Claude Code prefers an API key over a plan token, so the key is
+          # passed only when no plan token is set.
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
           github_token: ${{ secrets.AIDELIX_GITHUB_TOKEN || github.token }}
           allowed_bots: 'aidelix[bot],aidelix-staging[bot]'
           claude_args: >-
@@ -257,6 +269,12 @@ jobs:
             d. Commit on a new branch whose name holds the ticket key, push it to origin, and open a pull request with gh pr create against the branch the repository's rules name (its default branch when they name none). Put the ticket key in the title.
             e. Move the ticket to in_review with update_ticket once the pull request is open.
             f. If you need a person's answer, ask it with ask_question and stop: Aidelix tells the person.
+      - name: Say why Claude Code stopped
+        if: failure() && steps.claude.outputs.execution_file != ''
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          jq -r '(if type == "array" then .[] else . end) | select(.type == "result") | .result // empty' "$EXECUTION_FILE" || true
   codex-run:
     if: github.event.action == 'aidelix-run' && github.event.client_payload.agent == 'codex'
     runs-on: blacksmith-2vcpu-ubuntu-2404
