@@ -10,8 +10,10 @@ CURRENT_NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])'
 
 if [ "${CURRENT_NODE_MAJOR}" -lt "${NEEDED_NODE_MAJOR}" ]; then
   echo "Node ${CURRENT_NODE_MAJOR} found, need >=${NEEDED_NODE_MAJOR}. Installing Node 22 with n..."
-  npm install -g n
-  sudo n 22
+  npm install -g n@11.0.0
+  export N_PREFIX="${N_PREFIX:-$HOME/.n}"
+  export PATH="${N_PREFIX}/bin:${PATH}"
+  n 22
   hash -r
 fi
 
