@@ -166,6 +166,7 @@ jobs:
           [mcp_servers.aidelix]
           url = "$AIDELIX_MCP_URL"
           bearer_token_env_var = "AIDELIX_API_KEY"
+          default_tools_approval_mode = "approve"
           enabled_tools = ["get_review", "declare_changes", "raise_findings"]
           TOML
       - name: Build the review with Codex
@@ -326,6 +327,7 @@ jobs:
           [mcp_servers.aidelix]
           url = "$AIDELIX_MCP_URL"
           bearer_token_env_var = "AIDELIX_API_KEY"
+          default_tools_approval_mode = "approve"
           TOML
       - name: Work the ticket with Codex
         env:
