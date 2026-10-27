@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createRef } from 'react';
-import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavCallout, NavGroup, NavItem, NavList, NavSearch, ProgressRing, SelectField, Sidebar, TextField } from '../src/index.js';
+import { AppShell, Canopy, Check, Chip, Dialog, IconButton, NavCallout, NavGroup, NavItem, NavList, NavSearch, ProgressRing, SelectField, Sidebar, TextField, Disclosure, SidePanel, SidePanelLayout } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 
@@ -145,5 +145,34 @@ describe('components', () => {
     const quiet = renderToStaticMarkup(<ProgressRing value={2} max={6} />);
     expect(quiet).toContain('aria-hidden="true"');
     expect(quiet).not.toContain('role="img"');
+  });
+
+  it('makes a disclosure a real toggle that controls its body, and leaves the body out while closed', () => {
+    const closed = renderToStaticMarkup(<Disclosure title="Engineer at Acme" meta="2019 to 2023" actions={<IconButton icon="trash" label="Delete" />}>inside</Disclosure>);
+    expect(closed).toMatch(/<button type="button" class="cn-disclosure-toggle" aria-expanded="false" aria-controls="([^"]+)"/);
+    const id = closed.match(/aria-controls="([^"]+)"/)![1];
+    expect(closed).toContain(`id="${id}" class="cn-disclosure-body" hidden=""`);
+    expect(closed).not.toContain('inside');
+    // The actions sit beside the toggle, never inside it.
+    expect(closed.indexOf('aria-label="Delete"')).toBeGreaterThan(closed.indexOf('</button>'));
+    const open = renderToStaticMarkup(<Disclosure title="Engineer" open size="sm">inside</Disclosure>);
+    expect(open).toContain('aria-expanded="true"');
+    expect(open).toContain('data-size="sm"');
+    expect(open).toContain('inside');
+  });
+
+  it('shows a side panel named by its title with a close button, or a pull tab while closed', () => {
+    const open = renderToStaticMarkup(
+      <SidePanelLayout panel={<SidePanel open onOpenChange={() => {}} title="Chat helper" footer={<p>box</p>}>talk</SidePanel>}>
+        <p>page</p>
+      </SidePanelLayout>,
+    );
+    expect(open).toMatch(/<aside class="cn-sidepanel" aria-labelledby="([^"]+)" tabindex="-1"><div class="cn-sidepanel-head"><h2 id="\1"/);
+    expect(open).toContain('aria-label="Close Chat helper"');
+    expect(open).toContain('class="cn-sidepanel-foot"');
+    const closed = renderToStaticMarkup(<SidePanel open={false} onOpenChange={() => {}} title="Chat helper" tabLabel="Chat">talk</SidePanel>);
+    expect(closed).toContain('class="cn-sidepanel-tab" aria-expanded="false"');
+    expect(closed).toContain('<span>Chat</span>');
+    expect(closed).not.toContain('talk');
   });
 });
