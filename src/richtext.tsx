@@ -45,24 +45,56 @@ export function filesOf(data: DataTransfer | null): File[] {
  */
 const pastedFiles = (data: DataTransfer | null) => (data && data.getData('text/plain') === '' ? filesOf(data) : []);
 
-// A node view is made by TipTap, not by React's tree, so it reads the field's current resolver through this.
-type ResolverRef = { current: ImageResolver | undefined };
+/**
+ * The field's current resolver. A node view is made by TipTap, not by
+ * React's tree, so it reads the resolver through this and hears when the
+ * app hands over a new one, such as once a sign-in token arrives.
+ */
+class ResolverBox {
+  private listeners = new Set<() => void>();
+  constructor(public current: ImageResolver | undefined) {}
+  set(next: ImageResolver | undefined) {
+    if (next === this.current) return;
+    this.current = next;
+    for (const listen of this.listeners) listen();
+  }
+  subscribe(listen: () => void) {
+    this.listeners.add(listen);
+    return () => void this.listeners.delete(listen);
+  }
+}
 
-function ImageView({ node, editor, resolver }: NodeViewProps & { resolver: ResolverRef }) {
+function useResolverBox(resolveImage: ImageResolver | undefined) {
+  const [box] = useState(() => new ResolverBox(resolveImage));
+  useEffect(() => box.set(resolveImage), [box, resolveImage]);
+  return box;
+}
+
+/**
+ * An address a picture may load from and open as a link: the web, an object
+ * URL, an embedded raster picture, or a path on the app's own site. Anything
+ * else, a `javascript:` address above all, shows the picture's words.
+ */
+const SAFE_IMAGE = /^(?:https?:\/\/|blob:|data:image\/(?:png|jpeg|gif|webp|avif|bmp);|\/(?!\/)|\.{1,2}\/)/i;
+export const safeImageUrl = (url: string | null | undefined): string | null => (url && SAFE_IMAGE.test(url.trim()) ? url.trim() : null);
+
+function ImageView({ node, editor, resolver }: NodeViewProps & { resolver: ResolverBox }) {
   const { src, alt } = node.attrs as { src: string | null; alt: string | null };
   const [url, setUrl] = useState<string | null | undefined>(undefined);
+  const [version, setVersion] = useState(0);
+  useEffect(() => resolver.subscribe(() => setVersion((v) => v + 1)), [resolver]);
   useEffect(() => {
     let live = true;
     const resolve = resolver.current;
     const out = !src ? null : resolve ? resolve(src) : src;
     Promise.resolve(out).then(
-      (u) => live && setUrl(u),
+      (u) => live && setUrl(safeImageUrl(u)),
       () => live && setUrl(null),
     );
     return () => {
       live = false;
     };
-  }, [resolver, src]);
+  }, [resolver, src, version]);
   return (
     <NodeViewWrapper as="span" data-drag-handle="" className="cn-rt-image">
       {url ? (
@@ -84,7 +116,7 @@ function ImageView({ node, editor, resolver }: NodeViewProps & { resolver: Resol
 }
 
 // Inline, as Markdown has it: `![a](b)` sits inside a paragraph, so a block image would not survive a round trip.
-const inlineImage = (resolver: ResolverRef) =>
+const inlineImage = (resolver: ResolverBox) =>
   Image.extend({
     addNodeView() {
       return ReactNodeViewRenderer((props: NodeViewProps) => <ImageView {...props} resolver={resolver} />, { as: 'span' });
@@ -112,7 +144,7 @@ const MarkdownTable = Table.extend({
 const Cell = TableCell.extend({ content: 'paragraph' });
 const HeaderCell = TableHeader.extend({ content: 'paragraph' });
 
-const extensions = (resolver: ResolverRef) => [
+const extensions = (resolver: ResolverBox) => [
   StarterKit.configure({
     // Markdown has no underline, so offering it would write what the text cannot keep.
     underline: false,
@@ -243,6 +275,8 @@ export interface RichTextFieldProps {
    * refused and there is no Attach button.
    */
   onFiles?: (files: File[]) => void | InlineImage[] | Promise<void | InlineImage[]>;
+  /** Called when `onFiles` throws or rejects, so the app can say the files were not taken. */
+  onFilesError?: (error: unknown) => void;
   /** The file picker's `accept`. */
   accept?: string;
   /** Turns a picture's `src` into an address to show; see `ImageResolver`. */
@@ -257,7 +291,7 @@ export interface RichTextFieldProps {
  * in and out is Markdown, so an app stores plain text and an assistant
  * reads it as it is.
  */
-export function RichTextField({ label, hint, error, value, onChange, placeholder, disabled, required, onFiles, accept, resolveImage, className }: RichTextFieldProps) {
+export function RichTextField({ label, hint, error, value, onChange, placeholder, disabled, required, onFiles, onFilesError, accept, resolveImage, className }: RichTextFieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = hint || error ? `${id}-hint` : undefined;
@@ -268,13 +302,22 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
   // What this editor last said the value was: a different value from the app is a reset, such as clearing after Send.
   const said = useRef(value);
   const picker = useRef<HTMLInputElement>(null);
-  const resolver = useRef(resolveImage);
-  resolver.current = resolveImage;
+  const resolver = useResolverBox(resolveImage);
+  const onFilesErrorRef = useRef(onFilesError);
+  onFilesErrorRef.current = onFilesError;
 
   const take = async (editor: Editor, files: File[]) => {
     const handle = onFilesRef.current;
     if (!handle || !files.length) return;
-    const images = await handle(files);
+    let images: void | InlineImage[];
+    try {
+      images = await handle(files);
+    } catch (e) {
+      // Tell the app, which says so beside the field; with no handler, say it where a developer will see it.
+      if (onFilesErrorRef.current) onFilesErrorRef.current(e);
+      else console.error(e);
+      return;
+    }
     if (images && images.length && !editor.isDestroyed) {
       editor
         .chain()
@@ -395,7 +438,7 @@ export interface RichTextProps {
   value: string;
   /** Names the text for assistive technology, such as "Message from Dana". */
   label?: string;
-  /** Turns a picture's `src` into an address to show; see `ImageResolver`. Without it, pictures load from their `src` as written. */
+  /** Turns a picture's `src` into an address to show; see `ImageResolver`. Without it, pictures load from their `src` as written. Either way only a safe address is used (see `safeImageUrl`). */
   resolveImage?: ImageResolver;
   className?: string;
 }
@@ -406,8 +449,7 @@ export interface RichTextProps {
  * HTML, and links open in a new tab.
  */
 export function RichText({ value, label, resolveImage, className }: RichTextProps) {
-  const resolver = useRef(resolveImage);
-  resolver.current = resolveImage;
+  const resolver = useResolverBox(resolveImage);
   const editor = useEditor(
     {
       extensions: extensions(resolver),

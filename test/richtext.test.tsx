@@ -2,7 +2,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AttachedFiles, RichText, RichTextField, formatBytes, type InlineImage } from '../src/index.js';
+import { AttachedFiles, RichText, RichTextField, formatBytes, safeImageUrl, type ImageResolver, type InlineImage } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -25,7 +25,17 @@ const render = async (node: React.ReactNode) => {
 };
 const settle = () => act(async () => new Promise((r) => setTimeout(r, 0)));
 
-function Controlled({ initial = '', onFiles, seen }: { initial?: string; onFiles?: (f: File[]) => InlineImage[] | void; seen: (md: string) => void }) {
+function Controlled({
+  initial = '',
+  onFiles,
+  onFilesError,
+  seen,
+}: {
+  initial?: string;
+  onFiles?: (f: File[]) => InlineImage[] | void | Promise<InlineImage[] | void>;
+  onFilesError?: (e: unknown) => void;
+  seen: (md: string) => void;
+}) {
   const [v, setV] = useState(initial);
   return (
     <>
@@ -37,6 +47,7 @@ function Controlled({ initial = '', onFiles, seen }: { initial?: string; onFiles
           seen(md);
         }}
         onFiles={onFiles}
+        onFilesError={onFilesError}
         placeholder="Tell us what happened"
       />
       <button type="button" data-testid="clear" onClick={() => setV('')}>
@@ -102,6 +113,47 @@ describe('RichTextField', () => {
     expect(onFiles).toHaveBeenCalledWith([file]);
     expect(seen).toHaveBeenLastCalledWith('![shot.png](upload:0)');
   });
+
+  it('hands dropped files to onFiles and puts pictures inline', async () => {
+    const seen = vi.fn();
+    const onFiles = vi.fn((files: File[]) => files.map((f, i) => ({ src: `upload:${i}`, alt: f.name })));
+    await render(<Controlled initial="before" seen={seen} onFiles={onFiles} />);
+    const editor = host.querySelector('[role="textbox"]') as HTMLElement;
+    // happy-dom has no layout, so say where the drop landed: after "before".
+    const view = (editor as HTMLElement & { editor: { view: { posAtCoords: () => { pos: number; inside: number } } } }).editor.view;
+    view.posAtCoords = () => ({ pos: 7, inside: -1 });
+    const file = new File(['png'], 'drop.png', { type: 'image/png' });
+    const drop = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent;
+    Object.defineProperty(drop, 'dataTransfer', { value: { items: [{ kind: 'file', getAsFile: () => file }], files: [file], getData: () => '' } });
+    await act(async () => void editor.dispatchEvent(drop));
+    await settle();
+    expect(onFiles).toHaveBeenCalledWith([file]);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(seen).toHaveBeenLastCalledWith('before![drop.png](upload:0)');
+  });
+
+  it('hands files picked with Attach to onFiles', async () => {
+    const onFiles = vi.fn(() => {});
+    await render(<Controlled seen={() => {}} onFiles={onFiles} />);
+    const input = host.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(['log'], 'app.log', { type: 'text/plain' });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event('change', { bubbles: true })));
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+
+  it('tells onFilesError when onFiles rejects, and puts nothing in the text', async () => {
+    const seen = vi.fn();
+    const failure = new Error('too big');
+    const onFilesError = vi.fn();
+    await render(<Controlled seen={seen} onFiles={() => Promise.reject(failure)} onFilesError={onFilesError} />);
+    const input = host.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'x.png', { type: 'image/png' })], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event('change', { bubbles: true })));
+    await settle();
+    expect(onFilesError).toHaveBeenCalledWith(failure);
+    expect(seen.mock.calls.flat().join('')).not.toContain('![');
+  });
 });
 
 describe('RichText', () => {
@@ -121,6 +173,34 @@ describe('RichText', () => {
     const imgs = [...host.querySelectorAll('img:not(.ProseMirror-separator)')];
     expect(imgs.map((i) => i.getAttribute('src'))).toEqual(['https://files.example/ok.png']);
     expect(host.querySelector('.cn-rt-image-missing')?.textContent).toContain('tracker');
+  });
+
+  it('never loads or links a script address as a picture', async () => {
+    await render(<RichText value={'![bad](javascript:alert(1)) ![ok](https://files.example/ok.png)'} />);
+    await settle();
+    expect([...host.querySelectorAll('img:not(.ProseMirror-separator)')].map((i) => i.getAttribute('src'))).toEqual(['https://files.example/ok.png']);
+    expect([...host.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['https://files.example/ok.png']);
+    expect(host.querySelector('.cn-rt-image-missing')?.textContent).toContain('bad');
+  });
+
+  it('draws pictures again when the app hands over a new resolver', async () => {
+    const none: ImageResolver = () => null;
+    const some: ImageResolver = () => 'blob:https://app.example/1';
+    await render(<RichText value="![shot](attachment:1)" resolveImage={none} />);
+    await settle();
+    expect(host.querySelector('img:not(.ProseMirror-separator)')).toBeNull();
+    await render(<RichText value="![shot](attachment:1)" resolveImage={some} />);
+    await settle();
+    expect(host.querySelector('img:not(.ProseMirror-separator)')?.getAttribute('src')).toBe('blob:https://app.example/1');
+  });
+});
+
+describe('safeImageUrl', () => {
+  it('keeps web, object, raster data and same-site addresses only', () => {
+    for (const ok of ['https://a.example/p.png', 'http://a.example/p.png', 'blob:https://a.example/1', 'data:image/png;base64,AA', '/api/files/1', './p.png'])
+      expect(safeImageUrl(ok)).toBe(ok);
+    for (const bad of ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<b>', 'data:image/svg+xml,<svg>', '//evil.example/p.png', 'vbscript:x', '', null])
+      expect(safeImageUrl(bad)).toBeNull();
   });
 });
 

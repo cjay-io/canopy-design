@@ -30,7 +30,12 @@ I tried to **export** my file and got an error:
 function Composer({ initial = '', error, disabled }: { initial?: string; error?: string; disabled?: boolean }) {
   const [text, setText] = useState(initial);
   const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [refused, setRefused] = useState<string>();
   const onFiles = (picked: File[]): InlineImage[] => {
+    // An app's own limit: a failure reaches onFilesError, which says so under the field.
+    const big = picked.find((f) => f.size > 5 * 1024 * 1024);
+    if (big) throw new Error(`${big.name} is over 5 MB.`);
+    setRefused(undefined);
     const pictures = picked.filter((f) => f.type.startsWith('image/'));
     const others = picked.filter((f) => !f.type.startsWith('image/'));
     setFiles((now) => [...now, ...others.map((f, i) => ({ key: `${Date.now()}-${i}`, name: f.name, size: f.size }))]);
@@ -38,7 +43,7 @@ function Composer({ initial = '', error, disabled }: { initial?: string; error?:
   };
   return (
     <Stack gap={3}>
-      <RichTextField label="What happened?" hint="Paste a screenshot straight in." placeholder="Tell us what you tried and what you saw" value={text} onChange={setText} onFiles={onFiles} error={error} disabled={disabled} />
+      <RichTextField label="What happened?" hint="Paste a screenshot straight in." placeholder="Tell us what you tried and what you saw" value={text} onChange={setText} onFiles={onFiles} onFilesError={(e) => setRefused((e as Error).message)} error={error ?? refused} disabled={disabled} />
       <AttachedFiles files={files} onRemove={(key) => setFiles((now) => now.filter((f) => f.key !== key))} />
       <details>
         <summary>Markdown the app receives</summary>
