@@ -546,29 +546,46 @@ export interface SidePanelProps {
  * assistant beside an editor. It is not modal: the page stays usable beside it. Put it in a
  * SidePanelLayout next to the page's content. Below 1100px wide it floats over the page from
  * the right edge, and on a phone it covers the screen. While closed it leaves a pull tab on
- * the right edge. Escape closes it.
+ * the right edge. Opening it moves focus into it and closing it puts focus back on the tab.
+ * Escape closes it while focus is in the panel or on nothing in particular.
  */
 export function SidePanel({ open, onOpenChange, title, actions, tabLabel, tabIcon = 'comment', footer, children, className }: SidePanelProps) {
   const titleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const tabRef = useRef<HTMLButtonElement>(null);
+  // Focus follows the person's own open or close, never the first render, so a page that
+  // starts with the panel open keeps its focus where it was.
+  const was = useRef(open);
+  useEffect(() => {
+    if (was.current === open) return;
+    was.current = open;
+    if (open) panelRef.current?.focus();
+    else tabRef.current?.focus();
+  }, [open]);
+  // Escape closes it from inside the panel, or from nowhere in particular (focus on the page
+  // body), but not from a field or menu elsewhere on the page that has its own use for Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const at = document.activeElement;
+      if (at && at !== document.body && !panelRef.current?.contains(at)) return;
+      e.preventDefault();
+      onOpenChange(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onOpenChange]);
   if (!open) {
     return (
-      <button type="button" className="cn-sidepanel-tab" aria-expanded={false} onClick={() => onOpenChange(true)}>
+      <button ref={tabRef} type="button" className="cn-sidepanel-tab" aria-expanded={false} onClick={() => onOpenChange(true)}>
         <Icon name={tabIcon} size={16} />
         <span>{tabLabel ?? title}</span>
       </button>
     );
   }
   return (
-    <aside
-      className={cx('cn-sidepanel', className)}
-      aria-labelledby={titleId}
-      onKeyDown={(e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation();
-          onOpenChange(false);
-        }
-      }}
-    >
+    <aside ref={panelRef} className={cx('cn-sidepanel', className)} aria-labelledby={titleId} tabIndex={-1}>
       <div className="cn-sidepanel-head">
         <h2 id={titleId} className="cn-sidepanel-title">
           {title}

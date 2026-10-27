@@ -586,13 +586,14 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-sidepanel { flex: none; width: 380px; position: sticky; top: var(--cn-space-4); height: calc(100vh - 2 * var(--cn-space-4)); height: calc(100dvh - 2 * var(--cn-space-4)); margin-top: -8px; display: flex; flex-direction: column; background: var(--cn-surface-sunk); border-radius: var(--cn-radius-panel); overflow: hidden; }
 .cn-sidepanel-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--cn-border); }
 .cn-sidepanel-title { flex: 1; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; }
+.cn-sidepanel:focus { outline: none; }
 .cn-sidepanel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 /* The panel is sunk, so what is sunk elsewhere sits on the surface here. */
 .cn-sidepanel .cn-bubble-row[data-from="theirs"] .cn-bubble { background: var(--cn-surface); }
 .cn-sidepanel-foot { flex: none; padding: 10px 16px 14px; border-top: 1px solid var(--cn-border); background: var(--cn-surface-sunk); }
 .cn-sidepanel-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 20; display: inline-flex; align-items: center; gap: 8px; writing-mode: vertical-rl; padding: 14px 8px; border: 0; border-radius: 10px 0 0 10px; background: var(--cn-accent); color: var(--cn-on-accent); font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
 .cn-sidepanel-tab > svg { transform: rotate(90deg); }
-.cn-sidepanel-tab:hover { background: var(--cn-accent-active); color: #FFFFFF; }
+.cn-sidepanel-tab:hover { background: color-mix(in srgb, var(--cn-accent) 85%, #000000); }
 @media (max-width: 1100px) {
   .cn-sidepanel { position: fixed; z-index: 40; top: var(--cn-space-4); right: var(--cn-space-4); bottom: var(--cn-space-4); height: auto; margin: 0; width: min(400px, calc(100vw - 2 * var(--cn-space-4))); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
 }

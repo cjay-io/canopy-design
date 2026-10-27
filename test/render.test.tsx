@@ -167,7 +167,7 @@ describe('components', () => {
         <p>page</p>
       </SidePanelLayout>,
     );
-    expect(open).toMatch(/<aside class="cn-sidepanel" aria-labelledby="([^"]+)"><div class="cn-sidepanel-head"><h2 id="\1"/);
+    expect(open).toMatch(/<aside class="cn-sidepanel" aria-labelledby="([^"]+)" tabindex="-1"><div class="cn-sidepanel-head"><h2 id="\1"/);
     expect(open).toContain('aria-label="Close Chat helper"');
     expect(open).toContain('class="cn-sidepanel-foot"');
     const closed = renderToStaticMarkup(<SidePanel open={false} onOpenChange={() => {}} title="Chat helper" tabLabel="Chat">talk</SidePanel>);

@@ -134,13 +134,16 @@ export interface DisclosureProps {
   lead?: ReactNode;
   /** Buttons beside the row (move, delete). Kept outside the toggle so each stays its own control. */
   actions?: ReactNode;
-  /** Controlled: whether it is open. Leave it out to let the row keep its own state. */
+  /** Controlled: whether it is open. Leave it out to let the row keep its own state. Pick one for the row's life. */
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** sm for a dense list inside another disclosure, such as the bullets of a job. */
   size?: 'sm' | 'md';
-  /** What shows under the row while it is open. Not rendered while closed. */
+  /**
+   * What shows under the row while it is open. Not rendered while closed, so a long list of rows
+   * stays light; keep anything typed in it in state above the row, or save it, before it closes.
+   */
   children?: ReactNode;
   className?: string;
 }
@@ -155,7 +158,8 @@ export function Disclosure({ title, meta, lead, actions, open, defaultOpen = fal
   const shown = open ?? own;
   const id = useId();
   const toggle = () => {
-    if (open === undefined) setOwn(!shown);
+    // Kept in step even while controlled, so a row that stops being controlled carries on from where it was.
+    setOwn(!shown);
     onOpenChange?.(!shown);
   };
   return (
