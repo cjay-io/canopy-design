@@ -523,3 +523,71 @@ export function TabBarItem({ icon, current, children, className, ...rest }: TabB
     </a>
   );
 }
+
+/* Side panel */
+
+export interface SidePanelProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  /** Buttons in the header beside Close, such as "Start over". */
+  actions?: ReactNode;
+  /** What the pull tab says while the panel is closed, such as "Chat". Defaults to the title. */
+  tabLabel?: string;
+  tabIcon?: IconName;
+  /** Kept at the bottom while the body scrolls, such as a message box. */
+  footer?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * A panel docked on the right of the page that can be pulled out and pushed back, such as an
+ * assistant beside an editor. It is not modal: the page stays usable beside it. Put it in a
+ * SidePanelLayout next to the page's content. Below 1100px wide it floats over the page from
+ * the right edge, and on a phone it covers the screen. While closed it leaves a pull tab on
+ * the right edge. Escape closes it.
+ */
+export function SidePanel({ open, onOpenChange, title, actions, tabLabel, tabIcon = 'comment', footer, children, className }: SidePanelProps) {
+  const titleId = useId();
+  if (!open) {
+    return (
+      <button type="button" className="cn-sidepanel-tab" aria-expanded={false} onClick={() => onOpenChange(true)}>
+        <Icon name={tabIcon} size={16} />
+        <span>{tabLabel ?? title}</span>
+      </button>
+    );
+  }
+  return (
+    <aside
+      className={cx('cn-sidepanel', className)}
+      aria-labelledby={titleId}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onOpenChange(false);
+        }
+      }}
+    >
+      <div className="cn-sidepanel-head">
+        <h2 id={titleId} className="cn-sidepanel-title">
+          {title}
+        </h2>
+        {actions}
+        <IconButton icon="close" label={`Close ${title}`} onClick={() => onOpenChange(false)} />
+      </div>
+      <div className="cn-sidepanel-body">{children}</div>
+      {footer ? <div className="cn-sidepanel-foot">{footer}</div> : null}
+    </aside>
+  );
+}
+
+/** The page's content beside a SidePanel. The panel takes its column only while it is docked. */
+export function SidePanelLayout({ panel, children, className }: { panel: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={cx('cn-sidepanel-layout', className)}>
+      <div className="cn-sidepanel-main">{children}</div>
+      {panel}
+    </div>
+  );
+}

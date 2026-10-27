@@ -182,6 +182,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
+| `SidePanel`, `SidePanelLayout` | A panel docked on the right of the page, beside its content, that is pulled out and pushed back (an assistant beside an editor). Not modal. Floats below 1100px, covers a phone screen, and leaves a pull tab while closed. |
+| `Disclosure` | A row that opens to show more under it. Several make an accordion: pass `open` and `onOpenChange` to keep one open. `size="sm"` for a dense list inside another. |
 
 ### Layout
 
