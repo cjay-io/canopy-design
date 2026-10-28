@@ -222,6 +222,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar). |
 | `Chips`, `Chip` | Filter toggles above a list. |
 | `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
+| `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. |
+| `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
 | `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
 
 ### Content
@@ -240,6 +242,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
 | `Steps` | Where someone is in a short series of steps. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
+| `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
 | `Kbd` | A key cap, such as the K in ⌘K. |
 | `Icon` | Canopy's line icons. `iconNames` lists them; `label` makes one meaningful to screen readers. |
@@ -277,6 +280,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `useBrand()` | Read the app's brand inside a component. |
 | `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
 | `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
+| `formatBytes`, `filesOf`, `safeImageUrl` | "3.1 MB" for a file size; the files in a paste or drop; a picture address if it is safe to load and link (web, object URL, raster `data:`, same site), else null. |
 | `cx` | Joins class names, skipping falsy ones. |
 
 ## Screen recipes

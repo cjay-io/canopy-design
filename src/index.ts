@@ -5,6 +5,7 @@ export * from './layout.js';
 export * from './forms.js';
 export * from './overlays.js';
 export * from './data.js';
+export * from './richtext.js';
 export * from './account.js';
 export * from './site.js';
 export * from './icons.js';
