@@ -120,13 +120,16 @@ export interface SidebarProps {
 
 /** The dark sidebar card. The groups scroll between the top controls and the footer. */
 export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, collapsible, id, className, children }: SidebarProps) {
-  const { name } = useBrand();
+  const { name, label: stage } = useBrand();
   const [open, setOpen] = useState(false);
   const panel = useId();
   const brand = (
     <>
       <Mark size="md" />
-      <span className="cn-nav-name">{name}</span>
+      <span className="cn-nav-name">
+        {name}
+        {stage ? <span className="cn-brand-label">{stage}</span> : null}
+      </span>
     </>
   );
   return (

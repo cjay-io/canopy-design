@@ -25,6 +25,16 @@ describe('public site components', () => {
     expect(html).toContain('Sign in');
   });
 
+  it('draws the brand label after the name only when the brand has one', () => {
+    const labelled = renderToStaticMarkup(
+      <Canopy brand={{ ...brand, label: 'Early access' }}>
+        <SiteHeader />
+      </Canopy>,
+    );
+    expect(labelled).toContain('resumate<span class="cn-brand-label">Early access</span>');
+    expect(render(<SiteHeader />)).not.toContain('cn-brand-label');
+  });
+
   it('puts the links behind a Menu button for phones: a details element with no script', () => {
     const html = render(<SiteHeader links={[{ href: '#pricing', label: 'Pricing' }]} actions={<ButtonLink href="/in" variant="quiet">Sign in</ButtonLink>} />);
     expect(html).toContain('<details class="cn-site-menu"><summary class="cn-site-menu-button" aria-label="Menu">');

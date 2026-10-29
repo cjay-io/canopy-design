@@ -37,6 +37,18 @@ describe('components', () => {
     expect(html).toContain('<main class="cn-shell-main">');
   });
 
+  it('draws the brand label after the name in the sidebar, and nothing without one', () => {
+    const nav = (
+      <Sidebar label="Main">
+        <NavItem href="/">Home</NavItem>
+      </Sidebar>
+    );
+    const html = renderToStaticMarkup(<Canopy brand={{ ...brand, label: 'Early access' }}>{nav}</Canopy>);
+    expect(html).toContain('<span class="cn-nav-name">resumate<span class="cn-brand-label">Early access</span></span>');
+    expect(html).toContain('aria-label="Main"');
+    expect(renderToStaticMarkup(<Canopy brand={brand}>{nav}</Canopy>)).not.toContain('cn-brand-label');
+  });
+
   it('gives a collapsible sidebar a labeled menu button that controls its panel, closed at first', () => {
     const html = renderToStaticMarkup(
       <Canopy brand={brand}>

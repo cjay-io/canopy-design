@@ -110,7 +110,13 @@ function SiteBrand({ href }: { href: string }) {
 }
 
 function BrandName() {
-  return <>{useBrand().name}</>;
+  const { name, label } = useBrand();
+  return (
+    <>
+      {name}
+      {label ? <span className="cn-brand-label">{label}</span> : null}
+    </>
+  );
 }
 
 export interface HeroProps {

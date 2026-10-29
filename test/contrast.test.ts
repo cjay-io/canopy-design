@@ -28,3 +28,13 @@ describe.each(['light', 'dark'] as const)('%s tag contrast', (scheme) => {
     expect(contrast(mix(tag, c.text, 0.4), mix(tag, c.surface, 0.88))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// The brand label: on the site it is the accent mixed 60% into the text color, on the page
+// ground or a surface; on the sidebar it is --cn-accent-on-dark (half white) on the sidebar color.
+describe.each(['light', 'dark'] as const)('%s brand label contrast', (scheme) => {
+  const c = { ...tokens.color.light, ...tokens.color[scheme] };
+  it.each(['#4E7D1E', '#1A7F53', '#1F64B5', '#5B3BE0', '#C2531A', '#7A2E8E'])('%s label reads in the site header and the sidebar', (accent) => {
+    for (const bg of [c.ground, c.surface]) expect(contrast(mix(accent, c.text, 0.4), bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(mix(accent, '#FFFFFF', 0.5), c.nav)).toBeGreaterThanOrEqual(4.5);
+  });
+});

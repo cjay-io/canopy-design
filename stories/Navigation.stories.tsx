@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
-  AccountMenu, Button, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
-  TextField, Switch,
+  AccountMenu, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
+  TextField, Switch, useBrand,
 } from '../src/index.js';
 
 const meta = { title: 'Navigation/Menus, tabs, drawers and commands' } satisfies Meta;
@@ -73,6 +73,21 @@ function SideNav() {
     </Sidebar>
   );
 }
+
+// The brand's optional stage label, drawn after the name. The toolbar's brand is kept; only the label is added.
+function WithLabel({ children }: { children: React.ReactNode }) {
+  const brand = useBrand();
+  return <Canopy brand={{ ...brand, label: 'Early access' }}>{children}</Canopy>;
+}
+export const SidebarWithBrandLabel: Story = {
+  render: () => (
+    <div style={{ width: 260, height: 420, display: 'flex' }}>
+      <WithLabel>
+        <SideNav />
+      </WithLabel>
+    </div>
+  ),
+};
 
 export const Drawers: Story = {
   render: function Render() {
