@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ButtonLink, Feature, FeatureGrid, Grid, Hero, Panel, PlanCard, SiteFooter, SiteHeader, SitePage, SiteSection, Stack } from '../src/index.js';
+import { ButtonLink, Canopy, useBrand, Feature, FeatureGrid, Grid, Hero, Panel, PlanCard, SiteFooter, SiteHeader, SitePage, SiteSection, Stack } from '../src/index.js';
 
 const meta = { title: 'Public site' } satisfies Meta;
 export default meta;
@@ -49,6 +49,13 @@ const plans = (
 );
 
 export const Header: Story = { render: () => header };
+
+// The brand's optional stage label, drawn after the name. The toolbar's brand is kept; only the label is added.
+function WithLabel({ children }: { children: React.ReactNode }) {
+  const brand = useBrand();
+  return <Canopy brand={{ ...brand, label: 'Early access' }}>{children}</Canopy>;
+}
+export const HeaderWithBrandLabel: Story = { render: () => <WithLabel>{header}</WithLabel> };
 
 /** On the narrowest phone (320px wide) the links sit behind a Menu button, a details element, so it needs no script. Open it to see the panel. */
 export const HeaderOnAPhone: Story = {

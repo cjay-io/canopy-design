@@ -13,6 +13,11 @@ export interface AppBrand {
   glyph?: ReactNode;
   /** Whether the mark tile leans at Canopy's tilt. Leave it out for the tilt; false sits it straight, for a more formal app. */
   tilt?: boolean;
+  /**
+   * A short stage label drawn as a small pill after the name in the sidebar and
+   * the site header, such as "Early access" during a launch. Leave it out for none.
+   */
+  label?: string;
 }
 
 const BrandContext = createContext<AppBrand>({ name: 'App', accent: '#1A7F53' });

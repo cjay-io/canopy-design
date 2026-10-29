@@ -44,6 +44,11 @@
 .cn-nav-search[aria-current="page"] { box-shadow: inset 0 0 0 1px var(--cn-accent-on-dark); }
 .cn-nav-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--cn-nav-raised) transparent; }
 .cn-nav-name { flex: 1; font-family: var(--cn-font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: #FFFFFF; }
+/* The brand's stage label, a small outlined pill after the name: the accent darkened toward the text, or on the dark sidebar the light accent.
+   With a label the name becomes a wrapping row, so a long label or a narrow space drops it under the name instead of past the edge. The space before it is for screen readers; flex layout hides it. */
+.cn-nav-name:has(.cn-brand-label), .cn-site-name:has(.cn-brand-label) { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 2px; min-width: 0; }
+.cn-brand-label { display: inline-flex; align-items: center; max-width: 100%; padding: 1px 8px; border-radius: var(--cn-radius-pill); font-family: var(--cn-font-body); font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: 0; color: color-mix(in srgb, var(--cn-accent) 60%, var(--cn-text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+.cn-nav .cn-brand-label { color: var(--cn-accent-on-dark); }
 .cn-nav-group { display: flex; flex-direction: column; gap: 1px; }
 .cn-nav-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; padding: 0 2px 3px 8px; }
 .cn-nav-label { margin: 0; font-family: var(--cn-font-body); font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--cn-nav-muted); }

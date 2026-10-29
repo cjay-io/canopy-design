@@ -87,7 +87,7 @@ These hold in every app. They are what keeps three apps looking like one family.
 
 ## Make Canopy yours: accent, mark and name
 
-An app is allowed exactly four choices. Everything else (surfaces, text colors, radii, type, spacing, the dark sidebar) is shared, and every tint you see is derived from the accent, so one well-chosen color is the whole job.
+An app is allowed exactly four choices, plus an optional stage label. Everything else (surfaces, text colors, radii, type, spacing, the dark sidebar) is shared, and every tint you see is derived from the accent, so one well-chosen color is the whole job.
 
 | Choice | Where | What it is |
 | --- | --- | --- |
@@ -95,6 +95,7 @@ An app is allowed exactly four choices. Everything else (surfaces, text colors, 
 | `glyph` | `brand.ts` | One letter or a short glyph for the mark tile, or an inline SVG mark. Leave it out to get a check mark. |
 | `tilt` | `brand.ts` | Leave it out and the tile leans at Canopy's -7 degrees. Set `false` to sit it straight, for a more formal app. |
 | `name` | `brand.ts` | The app's name as it appears next to the mark, usually lowercase. |
+| `label` | `brand.ts` | Optional. A short stage label, such as "Early access", drawn as a small pill after the name in the sidebar and the site header. Leave it out for none, and take it off once the stage is over. |
 
 ### 1. Pick a hue that fits the app
 
