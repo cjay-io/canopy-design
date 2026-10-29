@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type NodeViewProps } from '@tiptap/react';
+import { EditorContent, Extension, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEditorState, type Editor, type NodeViewProps } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
@@ -144,7 +144,28 @@ const MarkdownTable = Table.extend({
 const Cell = TableCell.extend({ content: 'paragraph' });
 const HeaderCell = TableHeader.extend({ content: 'paragraph' });
 
-const extensions = (resolver: ResolverBox) => [
+/**
+ * Enter sends, for a message box. Inside a list or a code block Enter keeps
+ * its usual job (a new item, a new line), and Mod+Enter sends from anywhere.
+ */
+const submitOnEnter = (submit: { current: (() => void) | undefined }) =>
+  Extension.create({
+    name: 'submitOnEnter',
+    priority: 1000,
+    addKeyboardShortcuts() {
+      const send = () => {
+        if (!submit.current) return false;
+        submit.current();
+        return true;
+      };
+      return {
+        Enter: () => (this.editor.isActive('listItem') || this.editor.isActive('taskItem') || this.editor.isActive('codeBlock') ? false : send()),
+        'Mod-Enter': send,
+      };
+    },
+  });
+
+const extensions = (resolver: ResolverBox, submit?: { current: (() => void) | undefined }) => [
   StarterKit.configure({
     // Markdown has no underline, so offering it would write what the text cannot keep.
     underline: false,
@@ -159,6 +180,7 @@ const extensions = (resolver: ResolverBox) => [
   HeaderCell,
   Cell,
   Markdown,
+  ...(submit ? [submitOnEnter(submit)] : []),
 ];
 
 interface LooseNode {
@@ -207,6 +229,9 @@ interface Tool {
 
 const inTable = (e: Editor) => e.isActive('table');
 
+/** What `tools="basic"` keeps: enough for a chat message. */
+const BASIC = new Set(['Bold', 'Italic', 'Inline code', 'Bulleted list', 'Numbered list']);
+
 const TOOLS: Tool[] = [
   { label: 'Bold', icon: 'bold', active: (e) => e.isActive('bold'), run: (e) => e.chain().focus().toggleBold().run() },
   { label: 'Italic', icon: 'italic', active: (e) => e.isActive('italic'), run: (e) => e.chain().focus().toggleItalic().run() },
@@ -228,14 +253,14 @@ const TOOLS: Tool[] = [
   { label: 'Delete table', icon: 'tableRemove', shown: inTable, run: (e) => e.chain().focus().deleteTable().run() },
 ];
 
-function Toolbar({ editor, disabled, attach }: { editor: Editor; disabled?: boolean; attach?: ReactNode }) {
+function Toolbar({ editor, disabled, attach, tools }: { editor: Editor; disabled?: boolean; attach?: ReactNode; tools: Tool[] }) {
   const state = useEditorState({
     editor,
-    selector: ({ editor: e }) => TOOLS.map((t) => ({ active: t.active?.(e) ?? false, shown: t.shown?.(e) ?? true })),
+    selector: ({ editor: e }) => tools.map((t) => ({ active: t.active?.(e) ?? false, shown: t.shown?.(e) ?? true })),
   });
   return (
     <div className="cn-rt-bar" role="toolbar" aria-label="Formatting">
-      {TOOLS.map((tool, i) =>
+      {tools.map((tool, i) =>
         state[i]!.shown ? (
           <IconButton
             key={tool.label}
@@ -281,8 +306,29 @@ export interface RichTextFieldProps {
   accept?: string;
   /** Turns a picture's `src` into an address to show; see `ImageResolver`. */
   resolveImage?: ImageResolver;
+  /** `basic` keeps bold, italic, inline code and the lists: a chat message's worth. */
+  tools?: 'full' | 'basic';
+  /** How many lines tall the text starts. */
+  rows?: number;
+  /** How many lines it grows to before it scrolls. */
+  maxRows?: number;
+  /**
+   * Makes Enter send, as in a chat: Shift+Enter breaks the line, Enter in a
+   * list or code block keeps its usual job, and Mod+Enter always sends.
+   */
+  onSubmit?: () => void;
+  /**
+   * Sees pasted text before it goes in. Return true to take it, such as to
+   * keep a long paste as a file instead; the text then stays out.
+   */
+  onPasteText?: (text: string) => boolean;
+  /** Keeps the label for assistive technology only, where the place says what the field is for. */
+  hideLabel?: boolean;
   className?: string;
 }
+
+/** The content's height, in lines of `.cn-prose` text plus its padding. */
+const lines = (n: number) => `calc(${n} * 1.55em + 20px)`;
 
 /**
  * Formatted text for people who never write Markdown: a formatting bar,
@@ -291,7 +337,27 @@ export interface RichTextFieldProps {
  * in and out is Markdown, so an app stores plain text and an assistant
  * reads it as it is.
  */
-export function RichTextField({ label, hint, error, value, onChange, placeholder, disabled, required, onFiles, onFilesError, accept, resolveImage, className }: RichTextFieldProps) {
+export function RichTextField({
+  label,
+  hint,
+  error,
+  value,
+  onChange,
+  placeholder,
+  disabled,
+  required,
+  onFiles,
+  onFilesError,
+  accept,
+  resolveImage,
+  tools = 'full',
+  rows,
+  maxRows,
+  onSubmit,
+  onPasteText,
+  hideLabel,
+  className,
+}: RichTextFieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = hint || error ? `${id}-hint` : undefined;
@@ -305,6 +371,12 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
   const resolver = useResolverBox(resolveImage);
   const onFilesErrorRef = useRef(onFilesError);
   onFilesErrorRef.current = onFilesError;
+  const onSubmitRef = useRef(onSubmit);
+  onSubmitRef.current = onSubmit;
+  const onPasteTextRef = useRef(onPasteText);
+  onPasteTextRef.current = onPasteText;
+  // Whether Enter sends is fixed when the editor is made, so a field that may send says so from the start.
+  const [submits] = useState(() => onSubmit !== undefined);
 
   const take = async (editor: Editor, files: File[]) => {
     const handle = onFilesRef.current;
@@ -335,11 +407,12 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
     ...(error ? { 'aria-invalid': 'true' } : {}),
     ...(required && { 'aria-required': 'true' }),
     ...(placeholder && { 'aria-placeholder': placeholder }),
+    ...(rows && { style: `min-height: ${lines(rows)}` }),
     class: 'cn-rt-content cn-prose',
   });
 
   const editor = useEditor({
-    extensions: extensions(resolver),
+    extensions: extensions(resolver, submits ? onSubmitRef : undefined),
     content: value,
     contentType: 'markdown',
     editable: !disabled,
@@ -353,7 +426,13 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
       attributes: attrs(),
       handlePaste: (_view, event) => {
         const files = pastedFiles(event.clipboardData);
-        if (!files.length || !onFilesRef.current) return false;
+        if (!files.length) {
+          const text = event.clipboardData?.getData('text/plain') ?? '';
+          if (!text || !onPasteTextRef.current?.(text)) return false;
+          event.preventDefault();
+          return true;
+        }
+        if (!onFilesRef.current) return false;
         event.preventDefault();
         void take(editor, files);
         return true;
@@ -377,7 +456,7 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
     editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: attrs() } });
     // attrs() reads only the props listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor, disabled, error, required, placeholder, hintId, labelId]);
+  }, [editor, disabled, error, required, placeholder, hintId, labelId, rows]);
 
   useEffect(() => {
     if (editor.isDestroyed || value === said.current) return;
@@ -410,12 +489,12 @@ export function RichTextField({ label, hint, error, value, onChange, placeholder
 
   return (
     <div className={cx('cn-field', className)} data-invalid={error ? 'true' : undefined}>
-      <span className="cn-label" id={labelId} onClick={() => editor.commands.focus()}>
+      <span className={hideLabel ? 'cn-visually-hidden' : 'cn-label'} id={labelId} onClick={() => editor.commands.focus()}>
         {label}
       </span>
       <div className="cn-rt" data-disabled={disabled ? 'true' : undefined}>
-        <Toolbar editor={editor} disabled={disabled} attach={attach} />
-        <div className="cn-rt-body">
+        <Toolbar editor={editor} disabled={disabled} attach={attach} tools={tools === 'basic' ? TOOLS.filter((t) => BASIC.has(t.label)) : TOOLS} />
+        <div className="cn-rt-body" style={maxRows ? { maxHeight: lines(maxRows), overflowY: 'auto' } : undefined}>
           {empty && placeholder ? (
             <p className="cn-rt-placeholder" aria-hidden="true">
               {placeholder}
