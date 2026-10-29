@@ -234,6 +234,16 @@ describe('RichTextField for a chat', () => {
     expect(onSubmit).toHaveBeenCalled();
   });
 
+  it('sends on Enter once the app hands over onSubmit after the field first draws', async () => {
+    const onSubmit = vi.fn();
+    await render(<Message initial="hello" seen={() => {}} />);
+    await render(<Message initial="hello" seen={() => {}} onSubmit={onSubmit} />);
+    await toEnd();
+    await key('Enter');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(box().querySelectorAll('p')).toHaveLength(1);
+  });
+
   it('keeps Enter as a new paragraph without onSubmit', async () => {
     await render(<Message initial="hello" seen={() => {}} />);
     await toEnd();

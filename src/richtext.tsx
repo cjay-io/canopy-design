@@ -165,7 +165,7 @@ const submitOnEnter = (submit: { current: (() => void) | undefined }) =>
     },
   });
 
-const extensions = (resolver: ResolverBox, submit?: { current: (() => void) | undefined }) => [
+const extensions = (resolver: ResolverBox, submit: { current: (() => void) | undefined } = { current: undefined }) => [
   StarterKit.configure({
     // Markdown has no underline, so offering it would write what the text cannot keep.
     underline: false,
@@ -180,7 +180,8 @@ const extensions = (resolver: ResolverBox, submit?: { current: (() => void) | un
   HeaderCell,
   Cell,
   Markdown,
-  ...(submit ? [submitOnEnter(submit)] : []),
+  // Always there, and idle while the field has no onSubmit, so one given later still sends.
+  submitOnEnter(submit),
 ];
 
 interface LooseNode {
@@ -375,8 +376,6 @@ export function RichTextField({
   onSubmitRef.current = onSubmit;
   const onPasteTextRef = useRef(onPasteText);
   onPasteTextRef.current = onPasteText;
-  // Whether Enter sends is fixed when the editor is made, so a field that may send says so from the start.
-  const [submits] = useState(() => onSubmit !== undefined);
 
   const take = async (editor: Editor, files: File[]) => {
     const handle = onFilesRef.current;
@@ -412,7 +411,7 @@ export function RichTextField({
   });
 
   const editor = useEditor({
-    extensions: extensions(resolver, submits ? onSubmitRef : undefined),
+    extensions: extensions(resolver, onSubmitRef),
     content: value,
     contentType: 'markdown',
     editable: !disabled,
