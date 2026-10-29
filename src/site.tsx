@@ -114,7 +114,7 @@ function BrandName() {
   return (
     <>
       {name}
-      {label ? <span className="cn-brand-label">{label}</span> : null}
+      {label ? <> <span className="cn-brand-label">{label}</span></> : null}
     </>
   );
 }

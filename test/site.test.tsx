@@ -31,7 +31,7 @@ describe('public site components', () => {
         <SiteHeader />
       </Canopy>,
     );
-    expect(labelled).toContain('resumate<span class="cn-brand-label">Early access</span>');
+    expect(labelled).toContain('resumate <span class="cn-brand-label">Early access</span>');
     expect(render(<SiteHeader />)).not.toContain('cn-brand-label');
   });
 

@@ -128,7 +128,7 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
       <Mark size="md" />
       <span className="cn-nav-name">
         {name}
-        {stage ? <span className="cn-brand-label">{stage}</span> : null}
+        {stage ? <> <span className="cn-brand-label">{stage}</span></> : null}
       </span>
     </>
   );

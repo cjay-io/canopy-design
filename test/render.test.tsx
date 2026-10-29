@@ -44,7 +44,7 @@ describe('components', () => {
       </Sidebar>
     );
     const html = renderToStaticMarkup(<Canopy brand={{ ...brand, label: 'Early access' }}>{nav}</Canopy>);
-    expect(html).toContain('<span class="cn-nav-name">resumate<span class="cn-brand-label">Early access</span></span>');
+    expect(html).toContain('<span class="cn-nav-name">resumate <span class="cn-brand-label">Early access</span></span>');
     expect(html).toContain('aria-label="Main"');
     expect(renderToStaticMarkup(<Canopy brand={brand}>{nav}</Canopy>)).not.toContain('cn-brand-label');
   });
