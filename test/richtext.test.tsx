@@ -2,6 +2,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Editor } from '@tiptap/react';
 import { AttachedFiles, RichText, RichTextField, formatBytes, safeImageUrl, type ImageResolver, type InlineImage } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -153,6 +154,120 @@ describe('RichTextField', () => {
     await settle();
     expect(onFilesError).toHaveBeenCalledWith(failure);
     expect(seen.mock.calls.flat().join('')).not.toContain('![');
+  });
+});
+
+function Message({ initial = '', seen, ...props }: { initial?: string; seen: (md: string) => void } & Partial<React.ComponentProps<typeof RichTextField>>) {
+  const [v, setV] = useState(initial);
+  return (
+    <RichTextField
+      label="Your message"
+      value={v}
+      onChange={(md) => {
+        setV(md);
+        seen(md);
+      }}
+      {...props}
+    />
+  );
+}
+
+const box = () => host.querySelector('[role="textbox"]') as HTMLElement;
+const key = async (k: string, opts: KeyboardEventInit = {}) => {
+  const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opts });
+  await act(async () => void box().dispatchEvent(e));
+  return e;
+};
+const pasteText = async (text: string) => {
+  const data = { getData: (t: string) => (t === 'text/plain' ? text : ''), items: [], files: [] } as unknown as DataTransfer;
+  const paste = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+  Object.defineProperty(paste, 'clipboardData', { value: data });
+  await act(async () => void box().dispatchEvent(paste));
+  return paste;
+};
+/** Puts the cursor at the end of the text. */
+const toEnd = async () => {
+  const view = (box() as HTMLElement & { editor: Editor }).editor;
+  await act(async () => void view.commands.focus('end'));
+};
+
+describe('RichTextField for a chat', () => {
+  it('keeps only the basic tools with tools="basic"', async () => {
+    await render(<Message seen={() => {}} tools="basic" onFiles={() => {}} />);
+    const labels = [...host.querySelectorAll('[role="toolbar"] button')].map((b) => b.getAttribute('aria-label'));
+    expect(labels).toEqual(['Bold', 'Italic', 'Inline code', 'Bulleted list', 'Numbered list', 'Attach files']);
+  });
+
+  it('sets its height in lines with rows and maxRows', async () => {
+    await render(<Message seen={() => {}} rows={2} maxRows={8} />);
+    expect(box().getAttribute('style')).toContain('min-height: calc(2 * 1.55em + 20px)');
+    const body = host.querySelector('.cn-rt-body') as HTMLElement;
+    expect(body.style.maxHeight).toBe('calc(8 * 1.55em + 20px)');
+    expect(body.style.overflowY).toBe('auto');
+  });
+
+  it('sends on Enter and adds nothing, and Shift+Enter breaks the line instead', async () => {
+    const seen = vi.fn();
+    const onSubmit = vi.fn();
+    await render(<Message initial="hello" seen={seen} onSubmit={onSubmit} />);
+    await toEnd();
+    const enter = await key('Enter');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(seen.mock.calls.every(([md]) => md === 'hello')).toBe(true);
+    expect(box().querySelectorAll('p')).toHaveLength(1);
+    await key('Enter', { shiftKey: true });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(box().querySelector('br')).not.toBeNull();
+  });
+
+  it('makes a new list item on Enter inside a list, and sends on Mod+Enter there', async () => {
+    const seen = vi.fn();
+    const onSubmit = vi.fn();
+    await render(<Message initial="- one" seen={seen} onSubmit={onSubmit} />);
+    await toEnd();
+    await key('Enter');
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(box().querySelectorAll('li')).toHaveLength(2);
+    await key('Enter', { ctrlKey: true });
+    await key('Enter', { metaKey: true });
+    expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it('sends on Enter once the app hands over onSubmit after the field first draws', async () => {
+    const onSubmit = vi.fn();
+    await render(<Message initial="hello" seen={() => {}} />);
+    await render(<Message initial="hello" seen={() => {}} onSubmit={onSubmit} />);
+    await toEnd();
+    await key('Enter');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(box().querySelectorAll('p')).toHaveLength(1);
+  });
+
+  it('keeps Enter as a new paragraph without onSubmit', async () => {
+    await render(<Message initial="hello" seen={() => {}} />);
+    await toEnd();
+    await key('Enter');
+    expect(box().querySelectorAll('p')).toHaveLength(2);
+  });
+
+  it('keeps pasted text out when onPasteText takes it, and lets it in when not', async () => {
+    const seen = vi.fn();
+    const onPasteText = vi.fn((t: string) => t.length > 10);
+    await render(<Message seen={seen} onPasteText={onPasteText} />);
+    const long = await pasteText('a very long paste indeed');
+    expect(onPasteText).toHaveBeenCalledWith('a very long paste indeed');
+    expect(long.defaultPrevented).toBe(true);
+    expect(box().textContent).toBe('');
+    await pasteText('short');
+    expect(box().textContent).toBe('short');
+  });
+
+  it('hides the label from sight with hideLabel and stays named by it', async () => {
+    await render(<Message seen={() => {}} hideLabel />);
+    const label = host.querySelector(`#${CSS.escape(box().getAttribute('aria-labelledby')!)}`)!;
+    expect(label.textContent).toBe('Your message');
+    expect(label.className).toBe('cn-visually-hidden');
   });
 });
 

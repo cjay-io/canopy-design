@@ -117,3 +117,51 @@ export const Attached: Story = {
     );
   },
 };
+
+/** A chat's message box: the basic tools, two lines that grow to eight, Enter sends, and a long paste kept as a file. */
+function ChatBox() {
+  const [text, setText] = useState('');
+  const [files, setFiles] = useState<AttachedFile[]>([]);
+  const [sent, setSent] = useState<string[]>([]);
+  const send = () => {
+    if (!text.trim() && !files.length) return;
+    setSent((now) => [...now, text || `(${files.length} file${files.length === 1 ? '' : 's'})`]);
+    setText('');
+    setFiles([]);
+  };
+  const onPasteText = (pasted: string) => {
+    if (pasted.length < 400) return false;
+    setFiles((now) => [...now, { key: String(Date.now()), name: `Pasted text, ${pasted.split('\n').length} lines`, size: new Blob([pasted]).size }]);
+    return true;
+  };
+  return (
+    <Stack gap={3}>
+      {sent.map((m, i) => (
+        <RichText key={i} value={m} />
+      ))}
+      <RichTextField
+        label="Your message"
+        hideLabel
+        tools="basic"
+        rows={2}
+        maxRows={8}
+        placeholder="Type, and press Enter to send. Paste something long to see it kept as a file."
+        value={text}
+        onChange={setText}
+        onSubmit={send}
+        onPasteText={onPasteText}
+        onFiles={(picked) => setFiles((now) => [...now, ...picked.map((f, i) => ({ key: `${Date.now()}-${i}`, name: f.name, size: f.size }))])}
+      />
+      <AttachedFiles files={files} onRemove={(key) => setFiles((now) => now.filter((f) => f.key !== key))} />
+    </Stack>
+  );
+}
+
+export const ChatMessage: Story = {
+  args: { label: 'Your message', value: '', onChange: () => {}, tools: 'basic', rows: 2, maxRows: 8, hideLabel: true },
+  render: () => (
+    <div style={{ maxWidth: 380 }}>
+      <ChatBox />
+    </div>
+  ),
+};
