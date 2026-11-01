@@ -18,25 +18,29 @@ The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Cano
 
 ## Use it in an app
 
-Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps build it with their own Vite and TypeScript, so there is no package registry and no build step here. It needs React 19.
+Canopy ships as TypeScript source, published to GitHub Packages as `@cjay-io/canopy`. Apps build it with their own Vite and TypeScript, so there is no build step here. It needs React 19.
 
-1. Add it, pinned to a tag:
+1. Point the `@cjay-io` scope at GitHub Packages. Add an `.npmrc` next to the app's `package.json`:
 
    ```
-   pnpm add "@cjaymartin/canopy@git+https://github.com/cjay-io/canopy-design.git#v0.1.0"
+   @cjay-io:registry=https://npm.pkg.github.com
+   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
    ```
 
-   The repo is private. In GitHub Actions, give git a token that can read it before `pnpm install`:
+2. Add it, pinned to a version. Apps import it as `@cjaymartin/canopy`, so install it under that name:
 
-   ```yaml
-   - run: git config --global url."https://x-access-token:${{ secrets.CANOPY_READ_TOKEN }}@github.com/cjay-io/canopy-design".insteadOf "https://github.com/cjay-io/canopy-design"
+   ```
+   pnpm add "@cjaymartin/canopy@npm:@cjay-io/canopy@0.1.0"
    ```
 
-   `CANOPY_READ_TOKEN` is a fine-grained token with read access to the contents of `cjay-io/canopy-design` only. Make it with **Resource owner** set to `cjay-io`; a token owned by a person cannot read an organization repo.
+   The package is private to the cjay-io org. Nothing needs a token secret:
 
-2. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
+   - **On your machine:** let the GitHub CLI read packages once with `gh auth refresh -h github.com -s read:packages`. Then run `export NODE_AUTH_TOKEN=$(gh auth token)` before `pnpm install`.
+   - **In GitHub Actions:** give the job `permissions: packages: read`, and set `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` on the install step. The built-in token can read the package once the app's repo has been granted access. To grant it, open the [package settings](https://github.com/orgs/cjay-io/packages/npm/canopy/settings). Under **Manage Actions access**, click **Add repository**, pick the app and choose the **Read** role. Do this once per app.
 
-3. Import the CSS once, define the brand in one file, and wrap the app:
+3. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
+
+4. Import the CSS once, define the brand in one file, and wrap the app:
 
    ```tsx
    // src/brand.ts: the only place the app's look is decided
@@ -69,7 +73,7 @@ Canopy ships as TypeScript source from this repo, pinned to a release tag. Apps 
    }
    ```
 
-4. Add a test that keeps the accent readable (see [Check it](#4-check-it)).
+5. Add a test that keeps the accent readable (see [Check it](#4-check-it)).
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
@@ -391,6 +395,12 @@ One-time setup:
 
 ### Release
 
-Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`. Apps move to the new version by changing the tag in their dependency.
+Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
+
+```
+git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
+```
+
+Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes the package to GitHub Packages with the workflow's own token. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.
