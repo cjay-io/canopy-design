@@ -76,6 +76,38 @@ export const Type: Story = {
   ),
 };
 
+export const Radius: Story = {
+  render: () => (
+    <div style={grid}>
+      {Object.entries(tokens.radius).map(([k, v]) => (
+        <div key={k} style={{ display: 'grid', gap: 6 }}>
+          <div style={{ height: 56, borderRadius: `var(--cn-radius-${k})`, background: 'var(--cn-surface-sunk)', border: '1px solid var(--cn-border)' }} />
+          <div style={{ fontSize: 12 }}>
+            <strong>{k}</strong>
+            <br />
+            <code className="cn-muted">--cn-radius-{k} · {v}</code>
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+export const Spacing: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 8 }}>
+      {Object.entries(tokens.space).map(([k, v]) => (
+        <div key={k} style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', gap: 12, fontSize: 12 }}>
+          <span>
+            <strong>{k}</strong> <code className="cn-muted">--cn-space-{k} · {v}</code>
+          </span>
+          <div style={{ height: 12, width: `var(--cn-space-${k})`, background: 'var(--cn-accent)', borderRadius: 3 }} />
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const Icons: Story = {
   render: () => (
     <div style={{ ...grid, gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}>
