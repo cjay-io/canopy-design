@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
-  AccountMenu, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, TabBar, TabBarItem, Tabs,
+  AccountMenu, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, SyncAvatar, TabBar, TabBarItem, Tabs,
   TextField, Switch, useBrand,
 } from '../src/index.js';
 
@@ -85,6 +85,19 @@ export const SidebarWithBrandLabel: Story = {
       <WithLabel>
         <SideNav />
       </WithLabel>
+    </div>
+  ),
+};
+
+export const SyncStates: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+      {(['synced', 'syncing', 'offline', 'signin'] as const).map((sync) => (
+        <figure key={sync} style={{ margin: 0, display: 'grid', justifyItems: 'center', gap: 8 }}>
+          <SyncAvatar name="Ada Lovelace" sync={sync} size={40} />
+          <figcaption style={{ fontSize: 12 }}><code>{sync}</code></figcaption>
+        </figure>
+      ))}
     </div>
   ),
 };
