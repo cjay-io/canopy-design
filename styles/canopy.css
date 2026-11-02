@@ -225,6 +225,8 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-signin-who { display: grid; line-height: 1.3; }
 .cn-signin-who span { color: var(--cn-text-muted); font-size: 13px; }
 .cn-signin-small { margin: 4px 0 0; color: var(--cn-text-muted); font-size: 13px; text-align: center; }
+.cn-btn-provider { width: 100%; justify-content: center; gap: 10px; font-weight: 500; }
+.cn-provider-mark { flex: none; width: 18px; height: 18px; }
 
 /* Segmented switch: one track, the picked part raised */
 .cn-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--cn-radius-control); background: var(--cn-surface-sunk); }

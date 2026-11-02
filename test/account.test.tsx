@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AccountMenu, Canopy, Kbd, Segmented, Select, SignInScreen, Toast, initialsOf, maskEmail, nameFromEmail } from '../src/index.js';
+import { AccountMenu, Canopy, ProviderButton, Kbd, Segmented, Select, SignInScreen, Toast, initialsOf, maskEmail, nameFromEmail } from '../src/index.js';
 
 const brand = { name: 'notes', accent: '#5B3BE0', glyph: 'N' };
 const noop = () => {};
@@ -100,5 +100,17 @@ describe('controls', () => {
     expect(html).toContain('class="cn-select"');
     expect(html).toContain('role="status"');
     expect(html).toContain('<kbd class="cn-kbd">K</kbd>');
+  });
+});
+
+describe('ProviderButton', () => {
+  it('is a real button named "Continue with" the provider, with its mark hidden from readers', () => {
+    const html = renderToStaticMarkup(<ProviderButton provider="linkedin" />);
+    expect(html).toMatch(/^<button type="button" class="cn-btn cn-btn-provider">/);
+    expect(html).toContain('Continue with LinkedIn');
+    expect(html).toContain('aria-hidden="true"');
+  });
+  it('takes its own label', () => {
+    expect(renderToStaticMarkup(<ProviderButton provider="google">Sign up with Google</ProviderButton>)).toContain('Sign up with Google</button>');
   });
 });

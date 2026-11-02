@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
   AppShell, Avatar, Badge, Button, Check, Chip, Chips, Divider, IconButton, List, Mark, NavGroup, NavItem,
-  Notice, PageHeader, ProgressRing, Row, Sidebar, SignInScreen, SplitScreen, Tag, TextAreaField, Tile, Tiles, useBrand,
+  Notice, PageHeader, ProgressRing, ProviderButton, Row, Sidebar, SignInScreen, SplitScreen, Tag, TextAreaField, TextField, Tile, Tiles, useBrand,
 } from '../src/index.js';
 
 const meta = { title: 'Screens', parameters: { page: true } } satisfies Meta;
@@ -121,10 +121,32 @@ export const SignIn: Story = {
         <h2 className="cn-display cn-h1">Welcome back</h2>
         <p className="cn-muted" style={{ margin: '6px 0 0' }}>Pick up where you left off.</p>
       </div>
-      <Button variant="primary">Continue with Google</Button>
-      <Divider>or use another way</Divider>
-      <Button block icon="mail">Email me a sign-in link</Button>
-      <Button block icon="key">Use a passkey</Button>
+      <div className="cn-signin">
+        <TextField label="Email" type="email" autoComplete="email" placeholder="Your email address" />
+        <Button variant="primary">Continue</Button>
+        <Divider>or</Divider>
+        <ProviderButton provider="google" />
+        <ProviderButton provider="linkedin" />
+      </div>
+    </SplitScreen>
+  ),
+};
+
+export const SignInBounced: Story = {
+  name: 'Sign in, provider did not finish',
+  render: () => (
+    <SplitScreen hero={<Hero />}>
+      <div>
+        <h2 className="cn-display cn-h1">Sign in</h2>
+      </div>
+      <div className="cn-signin">
+        <Notice tone="accent">LinkedIn didn't finish signing you in. Confirm your email to carry on.</Notice>
+        <TextField label="Email" type="email" placeholder="Your email address" error="Enter an email address." />
+        <Button variant="primary">Continue</Button>
+        <Divider>or</Divider>
+        <ProviderButton provider="google" />
+        <ProviderButton provider="linkedin" />
+      </div>
     </SplitScreen>
   ),
 };

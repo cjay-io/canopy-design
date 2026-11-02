@@ -208,6 +208,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | Component | Use it for |
 | --- | --- |
 | `Button` | `primary` (one per view), `secondary` (default), `dark`, `quiet`, `danger`; `size="sm"`; `icon`; `block`. |
+| `ProviderButton` | Sign in with another company's account: `provider` is `google` or `linkedin`. Full width, outlined, the company's own mark beside a centred "Continue with …" label. Goes under the email sign-in, after an "or" `Divider`. The marks are the one place Canopy shows another company's logo, because their sign-in rules require it. |
 | `IconButton` | An icon-only button. `label` is required and becomes its accessible name and tooltip. |
 | `Menu` | A button that opens a list of actions. `iconOnly` gives the "More" button for rows. |
 | `ReorderButtons` | Up, down and optional delete for an item in an ordered list, without dragging. |

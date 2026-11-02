@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button, IconButton, iconNames } from '../src/index.js';
+import { Button, IconButton, ProviderButton, iconNames } from '../src/index.js';
 
 const meta = {
   title: 'Controls/Button',
@@ -56,6 +56,18 @@ export const IconButtons: Story = {
       <IconButton icon="more" label="More actions" />
       <IconButton icon="sliders" label="View options" />
       <IconButton icon="close" label="Close" />
+    </div>
+  ),
+};
+
+export const ProviderButtons: Story = {
+  name: 'Provider buttons',
+  render: () => (
+    <div style={{ display: 'grid', gap: 12, width: 360 }}>
+      <ProviderButton provider="google" />
+      <ProviderButton provider="linkedin" />
+      <ProviderButton provider="google">Sign up with Google</ProviderButton>
+      <ProviderButton provider="linkedin" disabled>Continue with LinkedIn</ProviderButton>
     </div>
   ),
 };
