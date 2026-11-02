@@ -1,6 +1,6 @@
 # Canopy charter
 
-This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Proposed** need CJay's sign-off; everything else describes how Canopy already works.
+This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Decided** were signed off by CJay on 2026-11-02; **Proposed** still needs sign-off. Everything else describes how Canopy already works.
 
 ## What Canopy is
 
@@ -25,7 +25,7 @@ It started as the shared system for cjay.io apps (Tickoff and Tailorleaf Resume)
 
 ## Package name and scope
 
-**Proposed:** publish as `@canopy-design/react` on the public npm registry, with sibling packages `@canopy-design/rich-text`, `@canopy-design/blocks` and `@canopy-design/icons`.
+**Decided:** publish as `@canopy-design/react` on the public npm registry, with sibling packages `@canopy-design/rich-text`, `@canopy-design/blocks` and `@canopy-design/icons`.
 
 Checked on 2026-11-02 against registry.npmjs.org:
 
@@ -50,7 +50,7 @@ The `license` field in `package.json` stays `UNLICENSED` and no LICENSE file is 
 
 ## Theming
 
-**Proposed:** open theming to every token, and keep today's brand (accent, mark glyph, tilt, name, label) as the default preset.
+**Decided:** open theming to every token, and keep today's brand (accent, mark glyph, tilt, name, label) as the default preset.
 
 - **For outside users:** a theme can change fonts, the neutral palette, status colors, radius, spacing density, shadows and motion, through a layered token set (primitive ramps, semantic roles, component tokens) and a `createTheme()` helper.
 - **For cjay.io apps:** the rule in `CLAUDE.md` still holds. An app changes only its accent, mark and name, so Tickoff and Tailorleaf keep looking like one family.
@@ -60,7 +60,7 @@ This is Phase 2 of the roadmap.
 
 ## Behavior primitives
 
-**Proposed:** build the hard interactive pieces (combobox, date picker, menus, popover positioning, focus management) on React Aria's hooks (`react-aria`), not by hand. They are unstyled, so Canopy's look stays its own, and they bring tested keyboard and screen-reader behavior across browsers. Simple components (Button, Card, Badge) stay plain React. Existing hand-written overlays move over one at a time when they are touched.
+**Decided:** build the hard interactive pieces (combobox, date picker, menus, popover positioning, focus management) on React Aria's hooks (`react-aria`), not by hand. They are unstyled, so Canopy's look stays its own, and they bring tested keyboard and screen-reader behavior across browsers. Simple components (Button, Card, Badge) stay plain React. Existing hand-written overlays move over one at a time when they are touched.
 
 ## Support policy
 
