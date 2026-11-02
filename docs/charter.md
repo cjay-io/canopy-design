@@ -1,6 +1,6 @@
 # Canopy charter
 
-This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Decided** were signed off by CJay on 2026-11-02; **Proposed** still needs sign-off. Everything else describes how Canopy already works.
+This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Decided** were signed off by CJay on 2026-11-02; Nothing is still pending. Everything else describes how Canopy already works.
 
 ## What Canopy is
 
@@ -44,9 +44,9 @@ Until then the package stays `@cjay-io/canopy` on GitHub Packages, and the apps 
 
 ## License
 
-**Proposed:** MIT. It is the license used by MUI, Radix, Chakra, Mantine and React Aria, so companies can adopt Canopy without a legal review. The fonts (Bricolage Grotesque and Figtree) are under the SIL Open Font License and are loaded from Google Fonts, not bundled, so they add no terms.
+**Decided:** MIT. It is the license used by MUI, Radix, Chakra, Mantine and React Aria, so companies can adopt Canopy without a legal review. The fonts (Bricolage Grotesque and Figtree) are under the SIL Open Font License and are loaded from Google Fonts, not bundled, so they add no terms.
 
-The `license` field in `package.json` stays `UNLICENSED` and no LICENSE file is added until this is signed off.
+`LICENSE` holds the MIT text and `package.json` says `"license": "MIT"`. The package is still published only to the private GitHub Packages registry until the `@canopy-design` npm org exists.
 
 ## Theming
 

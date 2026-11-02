@@ -2,7 +2,7 @@
   "name": "@cjay-io/canopy",
   "version": "0.1.0",
   "description": "Canopy, the shared design system: tokens, CSS and React components.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.3.0",
   "engines": {
