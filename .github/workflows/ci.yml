@@ -27,5 +27,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm check:pack
       - run: pnpm demo:build
       - run: pnpm storybook:build

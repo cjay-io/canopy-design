@@ -18,7 +18,7 @@ The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Cano
 
 ## Use it in an app
 
-Canopy ships as TypeScript source, published to GitHub Packages as `@cjay-io/canopy`. Apps build it with their own Vite and TypeScript, so there is no build step here. It needs React 19.
+Canopy ships as compiled ES modules with type declarations, published to GitHub Packages as `@cjay-io/canopy`. Any React 19 app can use it, with or without TypeScript or Vite. Every module starts with `'use client'`, so React Server Component frameworks such as the Next.js App Router treat Canopy as client code.
 
 1. Point the `@cjay-io` scope at GitHub Packages. Add an `.npmrc` next to the app's `package.json`:
 
@@ -376,8 +376,11 @@ pnpm demo        # every component, with a brand switcher and ?theme=dark, ?scre
 pnpm storybook   # every component as stories, with brand and theme in the toolbar
 pnpm test
 pnpm typecheck
-pnpm build       # type-checks the published source on its own
+pnpm build       # compiles src/ to dist/: ES modules, .d.ts files, the CSS and tokens
+pnpm check:pack  # packs the tarball, installs it in an empty project and renders from it
 ```
+
+The package publishes only `dist/`. Stories, tests and the demo import `src/` directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc` and then adds `'use client'` and copies the CSS and `tokens.json`. `scripts/pack-check.mjs` is what CI uses to prove the published package works for someone outside this repo: plain Node renders from it, and its types resolve under `NodeNext`.
 
 ### Live samples
 
