@@ -87,7 +87,9 @@ These hold in every app. They are what keeps three apps looking like one family.
 4. **Keep it accessible as drawn.** Real buttons, links and inputs. Every icon-only control gets a `label`. Text reads at 4.5:1 in both themes: the Storybook Accessibility panel flags problems, and Canopy's own tests check its tokens.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
-7. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
+7. **Confirm destructive actions by holding.** Use `HoldButton` instead of an "Are you sure?" dialog: press and hold to confirm, let go to cancel. Set `confirmStyle="dialog"` on `Canopy` (or `confirm="dialog"` on one button) to fall back to the classic dialog. An `UndoCard` comes after a confirmed action as a safety net, never instead of confirming.
+8. **Tilt means chosen, done or yours.** The current nav tile, checked boxes, a hovered or current row's `LeadTile` and a `CountTile` tilt like the mark (`--cn-tilt`). Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
+9. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
 
 ## Make Canopy yours: accent, mark and name
 
@@ -177,7 +179,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 
 | Component | Use it for |
 | --- | --- |
-| `Canopy` | The root of every screen. Takes `brand` and an optional `theme`. Sets `--cn-accent`. |
+| `Canopy` | The root of every screen. Takes `brand`, an optional `theme` and an optional `confirmStyle` (`hold`, the default, or `dialog`). Sets `--cn-accent`. |
 | `AppShell` | The app frame: `nav` (a `Sidebar`), the white work panel, and an optional `aside` details panel. |
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
@@ -221,6 +223,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `SearchField` | A search box with the magnifier and an optional clear button. |
 | `Select` | A bare native select in the control shape, for toolbars. Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
+| `TriSwitch` | A setting with a real middle choice (Off, Weekly, Daily). A radio group: the arrow keys move it, and the thumb tile tilts a little more at each step. |
 | `CheckboxField` | A check with a visible label, for forms and settings. |
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |
@@ -236,6 +239,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | Component | Use it for |
 | --- | --- |
 | `List`, `Row` | Dense rows with a lead (often a `Check`), title, meta line, hover actions and a trail. |
+| `LeadTile` | A colored tile with one or two letters or an icon, for a row's lead. It tilts when the row is hovered, focused or current. |
+| `CountTile` | A tilted accent tile with a count, for a `PageHeader` badge. Give it a `label` such as "5 projects". |
 | `Tag` | A category label, colored from the tag palette. |
 | `Badge` | A count or status in the accent tint, such as "12 open". |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
@@ -259,6 +264,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
 | `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
+| `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
+| `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
@@ -365,6 +372,8 @@ The tokens an app reads most:
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. |
 | `--cn-radius-*` | shell 18, panel 14, control 12, nav 10, check 7, pill. |
+| `--cn-tilt` | The tilt for what is chosen, done or yours. Follows `--cn-mark-tilt` (-7deg), so `tilt: false` straightens it. |
+| `--cn-ease-snap`, `--cn-hold-duration`, `--cn-undo-duration` | Motion for the signature moments: a springy settle, 1200ms to hold, 7000ms to undo. |
 
 ## Work on Canopy itself
 

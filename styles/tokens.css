@@ -48,6 +48,11 @@
 
   --cn-mark-tilt: -7deg;
 
+  /* Motion for Canopy's signature moments: a tile settling with a small overshoot, how long a destructive action is held, and how long an undo card waits. */
+  --cn-ease-snap: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --cn-hold-duration: 1200ms;
+  --cn-undo-duration: 7000ms;
+
   /* Scheme inputs for the accent tints below. */
   --cn-soft-mix: 14%;
   --cn-soft-base: #FFFFFF;
@@ -114,4 +119,6 @@
   --cn-accent-on-dark: color-mix(in srgb, var(--cn-accent) 50%, #FFFFFF);
   --cn-accent-active: color-mix(in srgb, var(--cn-accent) 38%, var(--cn-nav));
   --cn-accent-avatar: color-mix(in srgb, var(--cn-accent) 75%, var(--cn-nav));
+  /* What is chosen, done or yours tilts like the mark. It follows the mark tilt, so a brand with tilt false straightens everything. */
+  --cn-tilt: var(--cn-mark-tilt);
 }

@@ -34,3 +34,13 @@ describe('tokens.css matches tokens.json', () => {
     expect(root).toContain(`--cn-accent: ${tokens.accent.default};`);
   });
 });
+
+describe('character tokens', () => {
+  const all = css;
+  it.each(Object.entries(tokens.motion))('motion %s', (name, value) => {
+    expect(all).toContain(`--cn-${kebab(name)}: ${value};`);
+  });
+  it('tilt follows the mark tilt, so a formal brand straightens everything', () => {
+    expect(all).toContain('--cn-tilt: var(--cn-mark-tilt);');
+  });
+});

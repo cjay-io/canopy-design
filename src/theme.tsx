@@ -26,8 +26,24 @@ export function useBrand(): AppBrand {
   return useContext(BrandContext);
 }
 
+/** How Canopy asks before a destructive action: a press-and-hold, or the classic "Are you sure?" dialog. */
+export type ConfirmStyle = 'hold' | 'dialog';
+
+const ConfirmStyleContext = createContext<ConfirmStyle>('hold');
+
+/** The confirm style set on the nearest Canopy root: 'hold' unless the app or the person chose 'dialog'. */
+export function useConfirmStyle(): ConfirmStyle {
+  return useContext(ConfirmStyleContext);
+}
+
 export interface CanopyProps {
   brand: AppBrand;
+  /**
+   * How HoldButtons ask before acting. Leave it out for a press-and-hold. Pass 'dialog' to ask with
+   * the classic "Are you sure?" dialog everywhere instead, for example when a person turns holding
+   * off in their settings because it is hard for them.
+   */
+  confirmStyle?: ConfirmStyle;
   /** Forces a theme for this subtree. Leave it out to follow the system setting. */
   theme?: 'light' | 'dark';
   className?: string;
@@ -36,16 +52,18 @@ export interface CanopyProps {
 }
 
 /** Root of every Canopy screen. Sets the accent once; every tint follows from it. A brand with tilt false also zeroes the mark tilt. */
-export function Canopy({ brand, theme, className, style, children }: CanopyProps) {
+export function Canopy({ brand, theme, confirmStyle = 'hold', className, style, children }: CanopyProps) {
   return (
     <BrandContext.Provider value={brand}>
-      <div
-        className={cx('cn-root', className)}
-        data-theme={theme}
-        style={{ '--cn-accent': brand.accent, ...(brand.tilt === false ? { '--cn-mark-tilt': '0deg' } : {}), ...style } as CSSProperties}
-      >
-        {children}
-      </div>
+      <ConfirmStyleContext.Provider value={confirmStyle}>
+        <div
+          className={cx('cn-root', className)}
+          data-theme={theme}
+          style={{ '--cn-accent': brand.accent, ...(brand.tilt === false ? { '--cn-mark-tilt': '0deg' } : {}), ...style } as CSSProperties}
+        >
+          {children}
+        </div>
+      </ConfirmStyleContext.Provider>
     </BrandContext.Provider>
   );
 }

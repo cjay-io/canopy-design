@@ -4,6 +4,7 @@ export * from './controls.js';
 export * from './layout.js';
 export * from './forms.js';
 export * from './overlays.js';
+export * from './character.js';
 export * from './data.js';
 export * from './richtext.js';
 export * from './account.js';

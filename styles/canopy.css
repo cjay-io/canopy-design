@@ -654,3 +654,60 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-attached-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cn-attached-size { color: var(--cn-text-muted); white-space: nowrap; }
 .cn-attached .cn-attached-remove { width: 26px; height: 26px; border-radius: 7px; }
+
+/* Character: what is chosen, done or yours tilts like the mark. --cn-tilt follows the brand's mark tilt, so a brand with tilt off straightens all of it. */
+.cn-nav-icon { transition: transform 220ms var(--cn-ease-snap); }
+.cn-nav-item[aria-current="page"] .cn-nav-icon { transform: rotate(var(--cn-tilt)); }
+.cn-check input { transition: transform 220ms var(--cn-ease-snap), background 120ms; }
+.cn-check input:checked { transform: rotate(var(--cn-tilt)); }
+.cn-tile-value { font-family: var(--cn-font-display); font-weight: 700; letter-spacing: -0.02em; }
+
+/* The aside is the top card of a small deck: a second card peeks out behind it. */
+.cn-shell { isolation: isolate; }
+.cn-shell-aside { position: relative; }
+.cn-shell-aside::before { content: ''; position: absolute; inset: 6px -4px -4px 6px; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--cn-accent) 22%, var(--cn-surface)); transform: rotate(calc(var(--cn-tilt) * -0.35)); pointer-events: none; }
+@media (max-width: 720px) { .cn-shell-aside::before { content: none; } }
+
+/* Tiles */
+.cn-lead-tile { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--cn-lead, var(--cn-accent)) 78%, #000000); color: #FFFFFF; font: 800 13px/1 var(--cn-font-display); letter-spacing: -0.02em; transition: transform 220ms var(--cn-ease-snap); }
+.cn-lead-tile svg { width: 15px; height: 15px; }
+.cn-row:hover .cn-lead-tile, .cn-row[aria-selected="true"] .cn-lead-tile, .cn-row[aria-current] .cn-lead-tile, .cn-row:focus-within .cn-lead-tile { transform: rotate(var(--cn-tilt)); }
+.cn-count-tile { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 9px; background: var(--cn-accent); color: var(--cn-on-accent); font: 800 15px/1 var(--cn-font-display); letter-spacing: -0.02em; transform: rotate(var(--cn-tilt)); vertical-align: middle; }
+
+/* Hold to confirm: the fill sweeps across while held; letting go early springs it back. */
+.cn-hold { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 8px; border: 1.5px solid var(--cn-danger); border-radius: var(--cn-radius-control); background: transparent; color: var(--cn-danger); font: inherit; font-weight: 600; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.cn-hold:disabled { cursor: not-allowed; opacity: 0.55; }
+.cn-hold-fill { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--cn-danger) 18%, var(--cn-surface)); transform: scaleX(0); transform-origin: left; transition: transform 260ms var(--cn-ease-snap); }
+.cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(1); transition: transform var(--cn-hold-duration) linear; }
+.cn-hold-icon { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--cn-danger); color: var(--cn-surface); transition: transform 220ms var(--cn-ease-snap); }
+.cn-hold:hover:not(:disabled) .cn-hold-icon { transform: rotate(var(--cn-tilt)); }
+.cn-hold[data-holding="true"] .cn-hold-icon { transform: rotate(calc(var(--cn-tilt) * 2)); }
+
+/* Undo card: a tilted tile on the Undo button drains as the time runs out, and stops while paused. */
+@property --cn-undo-left { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+.cn-undo .cn-undo-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px 0 6px; border: 0; border-radius: var(--cn-radius-control); background: var(--cn-nav-raised); color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; }
+.cn-undo .cn-undo-btn:hover { background: color-mix(in srgb, var(--cn-accent-on-dark) 22%, var(--cn-nav-raised)); }
+.cn-undo-timer { width: 18px; height: 18px; border-radius: 6px; transform: rotate(var(--cn-tilt)); background: conic-gradient(var(--cn-accent-on-dark) var(--cn-undo-left), transparent 0) , color-mix(in srgb, var(--cn-accent-on-dark) 25%, transparent); animation: cn-undo-drain var(--cn-undo-duration) linear forwards; }
+.cn-undo[data-paused="true"] .cn-undo-timer { animation-play-state: paused; }
+@keyframes cn-undo-drain { to { --cn-undo-left: 0%; } }
+
+/* Three-way switch: the thumb is a tile that tilts a little more at each step; the track fills partway for the middle. */
+.cn-tri { display: inline-flex; align-items: center; gap: 10px; }
+.cn-tri-track { position: relative; display: inline-grid; grid-template-columns: repeat(3, 1fr); width: 78px; height: 28px; padding: 0; border-radius: 9px; background: var(--cn-text-faint); transition: background 160ms; }
+.cn-tri-track[data-at="1"] { background: linear-gradient(90deg, var(--cn-accent) 50%, var(--cn-text-faint) 50%); }
+.cn-tri-track[data-at="2"] { background: var(--cn-accent); }
+.cn-tri-track > button { position: relative; z-index: 1; margin: 0; padding: 0; border: 0; border-radius: 9px; background: transparent; cursor: pointer; }
+.cn-tri-track > button:focus-visible { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-tri-thumb { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 7px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); pointer-events: none; transition: transform 240ms var(--cn-ease-snap); }
+.cn-tri-track[data-at="1"] .cn-tri-thumb { transform: translateX(25px) rotate(calc(var(--cn-tilt) * 0.5)); }
+.cn-tri-track[data-at="2"] .cn-tri-thumb { transform: translateX(50px) rotate(var(--cn-tilt)); }
+.cn-tri-labels { display: inline-flex; gap: 8px; font-size: 12.5px; color: var(--cn-text-muted); }
+.cn-tri-labels > span { cursor: pointer; }
+.cn-tri-labels > [data-on="true"] { color: var(--cn-text); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb { transition: none; }
+  .cn-hold-fill, .cn-hold[data-holding="true"] .cn-hold-fill { transition: none; }
+  .cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(0.5); }
+  .cn-undo-timer { animation: none; }
+}
