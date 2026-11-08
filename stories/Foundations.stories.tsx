@@ -133,6 +133,30 @@ export const MarkAndAvatar: Story = {
   ),
 };
 
+/** Tilt and motion: what is chosen, done or yours tilts like the mark (--cn-tilt follows --cn-mark-tilt, so a brand with tilt off straightens it all). */
+export const TiltAndMotion: Story = {
+  name: 'Tilt and motion',
+  render: () => {
+    const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    return (
+      <div style={{ display: 'grid', gap: 16, maxWidth: 560 }}>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center', fontSize: 12 }}>
+          <Mark size="md" />
+          <span style={{ width: 28, height: 28, borderRadius: 9, background: 'var(--cn-accent)', transform: 'rotate(var(--cn-tilt))' }} />
+          <span>
+            <strong>tilt</strong> <code className="cn-muted">--cn-tilt · {tokens.markTilt} (follows the mark)</code>
+          </span>
+        </div>
+        {Object.entries(tokens.motion).map(([k, v]) => (
+          <div key={k} style={{ fontSize: 12 }}>
+            <strong>{k}</strong> <code className="cn-muted">--cn-{kebab(k)} · {v}</code>
+          </div>
+        ))}
+      </div>
+    );
+  },
+};
+
 /** Try an accent before committing to it: every tint, the contrast checks, and real components in both themes. */
 export const AccentTryout: Story = {
   name: 'Accent tryout',
