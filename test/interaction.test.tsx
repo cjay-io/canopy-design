@@ -157,6 +157,16 @@ describe('BottomSheet', () => {
     pointer(grab, 'pointerup', 260);
     expect(closed).toBe(1);
   });
+  it('does not start a drag from the Close button, so its click still lands', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const close = host.querySelector('.cn-sheet-head button[aria-label="Close"]')!;
+    pointer(close, 'pointerdown', 100);
+    pointer(close, 'pointermove', 260);
+    pointer(close, 'pointerup', 260);
+    expect(closed).toBe(0);
+    expect((host.querySelector('.cn-sheet-body') as HTMLElement).style.transform).toBe('');
+  });
 });
 
 describe('StickyActionBar', () => {

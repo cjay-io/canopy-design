@@ -308,6 +308,9 @@ export function BottomSheet({ open, onClose, title, hideTitle, footer, children,
   };
   const handle = {
     onPointerDown: (e: ReactPointerEvent) => {
+      // A press on Close (or any control in the head) is a click, not a drag: capturing the
+      // pointer here would send its click to the head instead.
+      if ((e.target as Element).closest('button, a, input, select, textarea')) return;
       drag.current = { from: e.clientY, by: 0 };
       (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     },
