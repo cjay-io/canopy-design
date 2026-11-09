@@ -140,8 +140,18 @@ describe('BottomSheet', () => {
     render(<Sheet onClose={() => closed++} />);
     click(host.querySelector('.cn-sheet-content p'));
     expect(closed).toBe(0);
-    click(host.querySelector('dialog.cn-sheet'));
+    const dialog = host.querySelector('dialog.cn-sheet')!;
+    pointer(dialog, 'pointerdown', 0);
+    click(dialog);
     expect(closed).toBe(1);
+  });
+
+  it('ignores a click on the veil when the press began inside the sheet', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    pointer(host.querySelector('.cn-sheet-content p')!, 'pointerdown', 0);
+    click(host.querySelector('dialog.cn-sheet'));
+    expect(closed).toBe(0);
   });
 
   it('closes when dragged down by its handle, and springs back from a short drag', () => {

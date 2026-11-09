@@ -303,6 +303,9 @@ export function BottomSheet({ open, onClose, title, hideTitle, footer, children,
   const titleId = useId();
   const body = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: number; by: number } | null>(null);
+  // Where the last press began: a text selection dragged from the body onto the veil ends
+  // with a click on the dialog itself, which must not count as a tap on the veil.
+  const pressedVeil = useRef(false);
   const move = (by: number) => {
     if (body.current) body.current.style.transform = by > 0 ? `translateY(${by}px)` : '';
   };
@@ -339,9 +342,12 @@ export function BottomSheet({ open, onClose, title, hideTitle, footer, children,
       className={cx('cn-sheet', className)}
       aria-labelledby={titleId}
       onClose={onClose}
+      onPointerDown={(e) => {
+        pressedVeil.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
         // A click on the veil lands on the dialog itself, outside its body.
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && pressedVeil.current) onClose();
       }}
     >
       <div ref={body} className="cn-sheet-body">
