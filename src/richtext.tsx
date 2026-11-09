@@ -451,7 +451,8 @@ export function RichTextField({
 
   useEffect(() => {
     if (editor.isDestroyed) return;
-    editor.setEditable(!disabled);
+    // Never emit an update here: it would report the old words back to the app while it clears the box after a send.
+    editor.setEditable(!disabled, false);
     editor.setOptions({ editorProps: { ...editor.options.editorProps, attributes: attrs() } });
     // attrs() reads only the props listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps

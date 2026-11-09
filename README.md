@@ -220,6 +220,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | Component | Use it for |
 | --- | --- |
 | `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. They forward refs. |
+| `ColorField` | A color picked from a swatch or typed as a hex code, with `label`, `hint` and `error` like `TextField`. Both inputs show the same color; check the typed code with `isHex` before you use it. |
 | `SearchField` | A search box with the magnifier and an optional clear button. |
 | `Select` | A bare native select in the control shape, for toolbars. Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
@@ -357,6 +358,8 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 - `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
 - `styles/canopy.css`: the component classes (`cn-*`). It imports the tokens.
+
+Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for small capitals, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
 
 The tokens an app reads most:
 

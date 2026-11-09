@@ -1,6 +1,6 @@
 # Canopy charter
 
-This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Decided** were signed off by CJay on 2026-11-02; Nothing is still pending. Everything else describes how Canopy already works.
+This charter says what Canopy is for people outside cjay.io, before it is open-sourced. It is Phase 0 of the roadmap ("Canopy: roadmap to a complete, open-source design system", CANDES-20). Lines marked **Decided** were signed off by CJay on 2026-11-02, and no decision is still open. Everything else describes how Canopy already works.
 
 ## What Canopy is
 

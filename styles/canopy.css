@@ -17,6 +17,8 @@
 .cn-h3 { font-family: var(--cn-font-body); font-size: 13px; font-weight: 700; letter-spacing: 0; }
 .cn-muted { color: var(--cn-text-muted); }
 .cn-soft { color: var(--cn-text-soft); }
+/* Small text for hints and notes beside fields, in place of inline font sizes. Add cn-muted to quiet it. */
+.cn-small { font-size: 12.5px; line-height: 1.4; }
 .cn-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--cn-text-muted); }
 
 /* Shell: dark sidebar card, white work panel, optional details panel */
@@ -155,6 +157,15 @@
 .cn-input:focus { outline: none; border-color: var(--cn-accent); box-shadow: 0 0 0 3px var(--cn-accent-soft); }
 .cn-field[data-invalid="true"] .cn-input, .cn-field[data-invalid="true"] .cn-select { border-color: var(--cn-danger); }
 .cn-field .cn-select { width: 100%; min-height: 42px; }
+.cn-color { display: flex; align-items: center; gap: 8px; }
+.cn-color-swatch { flex: none; inline-size: 42px; block-size: 42px; padding: 4px; border: 1px solid var(--cn-border); border-radius: var(--cn-radius-control); background: var(--cn-surface); cursor: pointer; }
+.cn-color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.cn-color-swatch::-webkit-color-swatch { border: 0; border-radius: 8px; }
+.cn-color-swatch::-moz-color-swatch { border: 0; border-radius: 8px; }
+.cn-color-swatch:focus-visible { outline: none; border-color: var(--cn-accent); box-shadow: 0 0 0 3px var(--cn-accent-soft); }
+.cn-color-swatch:disabled { cursor: not-allowed; opacity: 0.55; }
+.cn-color-hex { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.cn-field[data-invalid="true"] .cn-color-swatch { border-color: var(--cn-danger); }
 textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 
 /* Notices */

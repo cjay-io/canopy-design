@@ -191,6 +191,60 @@ const toEnd = async () => {
   await act(async () => void view.commands.focus('end'));
 };
 
+function Sending({ seen }: { seen: (md: string) => void }) {
+  const [v, setV] = useState('hello there');
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <RichTextField
+        label="Message"
+        value={v}
+        disabled={busy}
+        onChange={(md) => {
+          setV(md);
+          seen(md);
+        }}
+      />
+      <button type="button" data-testid="send" onClick={() => setBusy(true)}>
+        send
+      </button>
+      <button
+        type="button"
+        data-testid="sent"
+        onClick={() => {
+          // The send worked: clear the box and enable it again in one render.
+          setV('');
+          setBusy(false);
+        }}
+      >
+        sent
+      </button>
+    </>
+  );
+}
+
+describe('RichTextField while sending', () => {
+  it('never reports the value when disabled is toggled', async () => {
+    const seen = vi.fn();
+    await render(<Sending seen={seen} />);
+    await act(async () => (host.querySelector('[data-testid="send"]') as HTMLButtonElement).click());
+    await settle();
+    expect(seen).not.toHaveBeenCalled();
+  });
+
+  it('stays empty when the app clears the value and enables the field in one render', async () => {
+    const seen = vi.fn();
+    await render(<Sending seen={seen} />);
+    await act(async () => (host.querySelector('[data-testid="send"]') as HTMLButtonElement).click());
+    await settle();
+    await act(async () => (host.querySelector('[data-testid="sent"]') as HTMLButtonElement).click());
+    await settle();
+    await settle();
+    expect(host.querySelector('[role="textbox"]')?.textContent).toBe('');
+    expect(seen).not.toHaveBeenCalledWith('hello there');
+  });
+});
+
 describe('RichTextField for a chat', () => {
   it('keeps only the basic tools with tools="basic"', async () => {
     await render(<Message seen={() => {}} tools="basic" onFiles={() => {}} />);

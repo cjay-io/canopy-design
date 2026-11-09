@@ -536,6 +536,67 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
   );
 });
 
+export interface ColorFieldProps extends FieldOwnProps {
+  /** A #RRGGBB code, or whatever the person has typed so far. */
+  value: string;
+  /** Hears every change: a picked color, or the text in the hex box (a code typed without # gets one). */
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+  className?: string;
+}
+
+const HEX6 = /^#?[0-9a-fA-F]{6}$/;
+
+/**
+ * A color picked from a swatch or typed as a hex code, laid out like TextField.
+ * Both inputs show the same color; a half-typed code stays in the box and leaves the swatch where it was.
+ */
+export function ColorField({ label, hint, error, value, onChange, disabled, required, name, className }: ColorFieldProps) {
+  const { id, hintId } = useField(hint, error);
+  // The swatch holds on to the last whole code, so typing never makes it jump to black.
+  const whole = HEX6.test(value) ? (value.startsWith('#') ? value : `#${value}`) : null;
+  const [last, setLast] = useState(whole ?? '#000000');
+  useEffect(() => {
+    if (whole) setLast(whole);
+  }, [whole]);
+  const shown = (whole ?? last).toLowerCase();
+  return (
+    <FieldFrame id={id} hintId={hintId} label={label} hint={hint} error={error}>
+      <div className={cx('cn-color', className)}>
+        <input
+          type="color"
+          className="cn-color-swatch"
+          aria-label={`${label} picker`}
+          value={shown}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
+        <input
+          type="text"
+          id={id}
+          name={name}
+          className="cn-input cn-color-hex"
+          value={value}
+          placeholder="#RRGGBB"
+          maxLength={7}
+          spellCheck={false}
+          autoComplete="off"
+          disabled={disabled}
+          required={required}
+          aria-describedby={hintId}
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => {
+            const typed = e.target.value.trim();
+            onChange(/^[0-9a-fA-F]{6}$/.test(typed) ? `#${typed}` : typed);
+          }}
+        />
+      </div>
+    </FieldFrame>
+  );
+}
+
 /* Dialog */
 
 export interface DialogProps {

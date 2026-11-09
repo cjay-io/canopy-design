@@ -72,6 +72,8 @@ export const Type: Story = {
       <p className="cn-soft" style={{ margin: 0 }}>Soft text for secondary lines.</p>
       <p className="cn-muted" style={{ margin: 0 }}>Muted text for metadata.</p>
       <span className="cn-eyebrow">Eyebrow</span>
+      <p className="cn-small" style={{ margin: 0 }}>Small text, 12.5px, for notes beside fields.</p>
+      <p className="cn-small cn-muted" style={{ margin: 0 }}>Small muted text for hints.</p>
     </div>
   ),
 };
