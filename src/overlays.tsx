@@ -312,6 +312,7 @@ export function BottomSheet({ open, onClose, title, hideTitle, footer, children,
       // pointer here would send its click to the head instead.
       if ((e.target as Element).closest('button, a, input, select, textarea')) return;
       drag.current = { from: e.clientY, by: 0 };
+      if (body.current) body.current.dataset.dragging = '';
       (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     },
     onPointerMove: (e: ReactPointerEvent) => {
@@ -322,11 +323,13 @@ export function BottomSheet({ open, onClose, title, hideTitle, footer, children,
     onPointerUp: () => {
       const by = drag.current?.by ?? 0;
       drag.current = null;
+      if (body.current) delete body.current.dataset.dragging;
       move(0);
       if (by >= SHEET_CLOSE_DRAG) onClose();
     },
     onPointerCancel: () => {
       drag.current = null;
+      if (body.current) delete body.current.dataset.dragging;
       move(0);
     },
   };

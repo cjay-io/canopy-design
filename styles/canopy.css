@@ -390,11 +390,11 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 @keyframes cn-from-left { from { transform: translateX(-16px); } }
 @keyframes cn-from-right { from { transform: translateX(16px); } }
 
-/* Confirm dialog */
 /* Bottom sheet: a centred dialog on wide screens, docked to the bottom edge on a phone */
 .cn-sheet { border: 0; padding: 0; background: transparent; color: var(--cn-text); width: min(520px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); overflow: visible; }
 .cn-sheet::backdrop { background: rgba(12, 15, 17, 0.45); backdrop-filter: blur(2px); }
 .cn-sheet-body { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); background: var(--cn-surface); border-radius: var(--cn-radius-shell); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); transition: transform 160ms ease-out; touch-action: none; }
+.cn-sheet-body[data-dragging] { transition: none; }
 .cn-sheet-grab { display: none; }
 .cn-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 0; }
 .cn-sheet-head .cn-h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -422,6 +422,7 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 /* Above the tab bar, which floats over the bottom edge. */
 body:has(.cn-tabbar) .cn-actionbar { bottom: calc(68px + var(--cn-space-4) + env(safe-area-inset-bottom)); padding-bottom: 10px; border: 1px solid var(--cn-border); border-radius: var(--cn-radius-panel); }
 
+/* Confirm dialog */
 .cn-dialog-sm { width: min(420px, calc(100vw - 32px)); }
 .cn-confirm-text { color: var(--cn-text-soft); }
 .cn-confirm-text > p { margin: 0; }
@@ -764,6 +765,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(68px + var(--cn-space-4) + env
 @media (max-width: 720px), (pointer: coarse) {
   :where(.cn-btn-sm, .cn-icon-btn, .cn-chip, .cn-seg > button) { position: relative; }
   .cn-btn-sm::after, .cn-icon-btn::after, .cn-chip::after, .cn-seg > button::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  .cn-seg > button::after { width: 100%; }
   .cn-check input, .cn-check input:checked, .cn-check input:disabled { inset: -12.5px; border: 12.5px solid transparent; border-radius: calc(var(--cn-radius-check) + 12.5px); background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--cn-ring, var(--cn-ring-idle)); }
   .cn-check input:checked { box-shadow: inset 0 0 0 2px var(--cn-accent); }
   .cn-switch input, .cn-switch input:checked, .cn-switch input:disabled { inset: -11px -4px; border: solid transparent; border-width: 11px 4px; background-clip: padding-box; }
