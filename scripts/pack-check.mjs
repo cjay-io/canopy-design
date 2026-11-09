@@ -2,11 +2,12 @@
 // into an empty project with npm, then renders components with plain Node
 // (no TypeScript, no bundler) and checks the CSS and tokens resolve.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'canopy-pack-'));
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
@@ -19,6 +20,14 @@ try {
 
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'canopy-pack-check', private: true, type: 'module' }));
   run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', tarball, 'react@19', 'react-dom@19'], work);
+
+  // React Server Component frameworks need the directive on every module, nested ones included.
+  const installed = join(work, 'node_modules', pkg.name, 'dist');
+  const modules = readdirSync(installed, { recursive: true }).filter((f) => f.endsWith('.js'));
+  const bare = modules.filter((f) => !readFileSync(join(installed, f), 'utf8').startsWith("'use client';"));
+  if (!modules.length) throw new Error('No modules in dist/');
+  if (bare.length) throw new Error(`Modules without 'use client':\n${bare.join('\n')}`);
+  console.log(`'use client' leads all ${modules.length} modules`);
 
   writeFileSync(
     join(work, 'check.mjs'),
