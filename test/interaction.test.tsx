@@ -2,7 +2,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Disclosure, SidePanel } from '../src/index.js';
+import { BottomSheet, Disclosure, SidePanel, StickyActionBar } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -107,5 +107,65 @@ describe('SidePanel', () => {
     act(() => elsewhere.focus());
     escape(elsewhere);
     expect(host.querySelector('.cn-sidepanel')).not.toBeNull();
+  });
+});
+
+describe('BottomSheet', () => {
+  function Sheet({ onClose }: { onClose: () => void }) {
+    return (
+      <BottomSheet open onClose={onClose} title="Add a job" footer={<button type="button">Add</button>}>
+        <p>Paste the posting.</p>
+      </BottomSheet>
+    );
+  }
+  const pointer = (el: Element, type: string, y: number) =>
+    act(() => {
+      el.dispatchEvent(new PointerEvent(type, { clientY: y, bubbles: true, pointerId: 1 }));
+    });
+
+  it('shows its title, body and footer, and closes from Close', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const sheet = host.querySelector('dialog.cn-sheet')!;
+    expect(sheet.querySelector('h2')!.textContent).toBe('Add a job');
+    expect(sheet.querySelector('.cn-sheet-foot')!.textContent).toBe('Add');
+    click(sheet.querySelector('button[aria-label="Close"]'));
+    expect(closed).toBe(1);
+  });
+
+  it('closes on a tap on the veil but not inside', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    click(host.querySelector('.cn-sheet-content p'));
+    expect(closed).toBe(0);
+    click(host.querySelector('dialog.cn-sheet'));
+    expect(closed).toBe(1);
+  });
+
+  it('closes when dragged down by its handle, and springs back from a short drag', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const grab = host.querySelector('.cn-sheet-grab')!;
+    pointer(grab, 'pointerdown', 100);
+    pointer(grab, 'pointermove', 130);
+    pointer(grab, 'pointerup', 130);
+    expect(closed).toBe(0);
+    pointer(grab, 'pointerdown', 100);
+    pointer(grab, 'pointermove', 260);
+    pointer(grab, 'pointerup', 260);
+    expect(closed).toBe(1);
+  });
+});
+
+describe('StickyActionBar', () => {
+  it('is a labelled region holding its buttons', () => {
+    render(
+      <StickyActionBar label="Send this resume">
+        <button type="button">Download</button>
+      </StickyActionBar>,
+    );
+    const bar = host.querySelector('section.cn-actionbar')!;
+    expect(bar.getAttribute('aria-label')).toBe('Send this resume');
+    expect(bar.textContent).toBe('Download');
   });
 });

@@ -189,6 +189,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
+| `BottomSheet` | A modal for one short task (add an item, pick how to send). Docked to the bottom edge on a phone with a grab handle, centred like a dialog above 720px. `footer` stays put while the body scrolls. Closes on Close, Escape, a tap on the veil, or a drag down. |
+| `StickyActionBar` | A page's main actions (one to three buttons) kept at the bottom of the screen while it scrolls, such as Download and Share under a document on a phone. Sits above a `TabBar` when one shows. |
 | `SidePanel`, `SidePanelLayout` | A panel docked on the right of the page, beside its content, that is pulled out and pushed back (an assistant beside an editor). Not modal. Floats below 1100px, covers a phone screen, and leaves a pull tab while closed. Opening moves focus into it, closing puts it back on the tab, and Escape closes it. |
 | `Disclosure` | A row that opens to show more under it. Several make an accordion: pass `open` and `onOpenChange` to keep one open. `size="sm"` for a dense list inside another. |
 
@@ -352,7 +354,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Row actions show without hover on touch screens.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens.
 
 ## Tokens
 

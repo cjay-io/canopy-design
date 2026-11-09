@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
-  AccountMenu, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, SyncAvatar, TabBar, TabBarItem, Tabs,
+  AccountMenu, BottomSheet, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, StickyActionBar, SyncAvatar, TabBar, TabBarItem, Tabs,
   TextField, Switch, useBrand,
 } from '../src/index.js';
 
@@ -116,6 +116,73 @@ export const Drawers: Story = {
           <TextField label="Title" defaultValue="Send the invoice" />
           <Button variant="primary" onClick={() => setSide(null)}>Done</Button>
         </Drawer>
+      </div>
+    );
+  },
+};
+
+export const BottomSheets: Story = {
+  name: 'Bottom sheets',
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: function Render() {
+    const [which, setWhich] = useState<'short' | 'long' | 'bare' | null>(null);
+    const close = () => setWhich(null);
+    return (
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Button onClick={() => setWhich('short')}>Open a sheet with a footer</Button>
+        <Button onClick={() => setWhich('long')}>Open a long sheet</Button>
+        <Button onClick={() => setWhich('bare')}>Open a sheet with a hidden title</Button>
+        <BottomSheet
+          open={which === 'short'}
+          onClose={close}
+          title="Add a task"
+          footer={
+            <>
+              <Button onClick={close}>Cancel</Button>
+              <Button variant="primary" onClick={close}>Add task</Button>
+            </>
+          }
+        >
+          <TextField label="Task" placeholder="Send the invoice" />
+        </BottomSheet>
+        <BottomSheet open={which === 'long'} onClose={close} title="Pick a list" footer={<Button variant="primary" onClick={close}>Move</Button>}>
+          <Stack gap={2}>
+            {['Inbox', 'This week', 'Errands', 'Home', 'Work', 'Reading', 'Someday', 'Gifts', 'Travel', 'Garden', 'Car', 'Taxes'].map((name) => (
+              <Switch key={name} label={name} />
+            ))}
+          </Stack>
+        </BottomSheet>
+        <BottomSheet open={which === 'bare'} onClose={close} title="Share" hideTitle>
+          <p style={{ margin: 0 }}>A sheet can hide its title when the content says what it is. The title still names it for screen readers.</p>
+          <Button variant="primary" onClick={close}>Copy the link</Button>
+        </BottomSheet>
+      </div>
+    );
+  },
+};
+
+export const ActionBar: Story = {
+  name: 'Sticky action bar',
+  parameters: { page: true, viewport: { defaultViewport: 'mobile1' } },
+  render: function Render() {
+    const [tabs, setTabs] = useState(false);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: tabs ? 96 : 0 }}>
+        <Switch label="Show the tab bar" checked={tabs} onChange={(e) => setTabs(e.currentTarget.checked)} />
+        {Array.from({ length: 14 }, (_, i) => (
+          <p key={i} style={{ margin: 0 }}>Line {i + 1} of a long document. The bar stays at the bottom while this scrolls.</p>
+        ))}
+        <StickyActionBar label="Send this document">
+          <Button icon="link">Share link</Button>
+          <Button variant="primary" icon="download">Download</Button>
+        </StickyActionBar>
+        {tabs ? (
+          <TabBar>
+            <TabBarItem href="#" icon="inbox" current>Inbox</TabBarItem>
+            <TabBarItem href="#" icon="calendar">Upcoming</TabBarItem>
+            <TabBarItem href="#" icon="menu">More</TabBarItem>
+          </TabBar>
+        ) : null}
       </div>
     );
   },
