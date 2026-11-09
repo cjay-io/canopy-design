@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TextAreaField, TextField } from '../src/index.js';
+import { useState } from 'react';
+import { ColorField, TextAreaField, TextField, isHex } from '../src/index.js';
 
 const meta = {
   title: 'Controls/Text fields',
@@ -20,6 +21,22 @@ export const States: Story = {
       <TextField label="Company" error="Add a company name" />
       <TextField label="Locked" disabled defaultValue="Can't change this" />
       <TextAreaField label="Notes" hint="Only you see this." defaultValue="A longer note goes here." />
+    </div>
+  ),
+};
+
+function ColorPicker({ initial, hint, disabled }: { initial: string; hint?: string; disabled?: boolean }) {
+  const [hex, setHex] = useState(initial);
+  return <ColorField label="Your own color" hint={hint} value={hex} onChange={setHex} disabled={disabled} error={isHex(hex) ? undefined : 'Use six hex digits, such as #1F64B5.'} />;
+}
+
+/** A swatch and a hex box that stay in step. Type a code, or pick one from the swatch. */
+export const Color: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', maxWidth: 720 }}>
+      <ColorPicker initial="#4E7D1E" hint="Pick from the swatch or type a hex code." />
+      <ColorPicker initial="#1F6" />
+      <ColorPicker initial="#6B4FD8" disabled />
     </div>
   ),
 };
