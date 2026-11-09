@@ -2,7 +2,9 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BottomSheet, Disclosure, SidePanel, StickyActionBar } from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BottomSheet, Disclosure, NavItem, NavList, SidePanel, Sidebar, StickyActionBar } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -167,5 +169,66 @@ describe('StickyActionBar', () => {
     const bar = host.querySelector('section.cn-actionbar')!;
     expect(bar.getAttribute('aria-label')).toBe('Send this resume');
     expect(bar.textContent).toBe('Download');
+  });
+});
+
+describe('Sidebar on a phone', () => {
+  const menu = () => {
+    render(
+      <>
+        <Sidebar collapsible>
+          <NavList>
+            <NavItem href="#/jobs">Jobs</NavItem>
+          </NavList>
+          <button type="button" className="cn-nav-item">
+            Sign out
+          </button>
+        </Sidebar>
+        <p id="page">Page</p>
+      </>,
+    );
+    const nav = host.querySelector('nav')!;
+    const toggle = host.querySelector('.cn-nav-toggle')!;
+    click(toggle);
+    expect(nav.getAttribute('data-open')).toBe('true');
+    return { nav, toggle };
+  };
+  const pointerDown = (el: Element) => act(() => void el.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+
+  it('closes on Escape and gives focus back to the menu button', () => {
+    const { nav, toggle } = menu();
+    escape(host.querySelector('.cn-nav-item')!);
+    expect(nav.getAttribute('data-open')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('closes on a tap outside it but not on a tap inside', () => {
+    const { nav } = menu();
+    pointerDown(host.querySelector('.cn-nav-body')!);
+    expect(nav.getAttribute('data-open')).toBe('true');
+    pointerDown(host.querySelector('#page')!);
+    expect(nav.getAttribute('data-open')).toBe('false');
+  });
+
+  it('closes when an item is chosen, link or button', () => {
+    const { nav, toggle } = menu();
+    click(host.querySelector('button.cn-nav-item'));
+    expect(nav.getAttribute('data-open')).toBe('false');
+    click(toggle);
+    click(host.querySelector('a.cn-nav-item'));
+    expect(nav.getAttribute('data-open')).toBe('false');
+  });
+});
+
+describe('Touch targets', () => {
+  const css = readFileSync(join(process.cwd(), 'styles/canopy.css'), 'utf8');
+  const block = css.match(/\/\* Touch targets[\s\S]*?\n\}\n/)?.[0] ?? '';
+
+  it('has a phone and touch block that gives every compact control a 44px hit area', () => {
+    expect(block).toMatch(/@media \(max-width: 720px\), \(pointer: coarse\)/);
+    for (const sel of ['.cn-btn-sm', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
+      expect(block, sel).toContain(sel);
+    }
+    expect(block).toMatch(/44px/);
   });
 });

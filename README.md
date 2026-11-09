@@ -184,7 +184,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
-| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones. |
+| `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
@@ -354,7 +354,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen.
 
 ## Tokens
 

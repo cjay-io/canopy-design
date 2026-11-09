@@ -75,8 +75,11 @@
   .cn-nav[data-collapsible] .cn-nav-toggle { display: inline-grid; }
   .cn-nav[data-collapsible] { padding: 10px; gap: 0; }
   .cn-nav[data-collapsible][data-open="false"] .cn-nav-panel { display: none; }
-  .cn-nav[data-collapsible][data-open="true"] .cn-nav-panel { margin-top: 12px; }
+  /* The open menu floats over the page under the brand bar instead of pushing the page down. */
+  .cn-nav[data-collapsible] { position: relative; z-index: 35; }
+  .cn-nav[data-collapsible][data-open="true"] .cn-nav-panel { position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: calc(100dvh - 96px); overflow-y: auto; padding: 12px 10px; border-radius: var(--cn-radius-shell); background: var(--cn-nav); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32); }
 }
+
 
 /* Mark: the tilted tile that carries each app's accent and glyph */
 .cn-mark { flex: none; display: grid; place-items: center; background: var(--cn-accent); color: var(--cn-on-accent); transform: rotate(var(--cn-mark-tilt)); font-family: var(--cn-font-display); font-weight: 800; }
@@ -753,4 +756,17 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(68px + var(--cn-space-4) + env
   .cn-hold-fill, .cn-hold[data-holding="true"] .cn-hold-fill { transition: none; }
   .cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(0.5); }
   .cn-undo-timer { animation: none; }
+}
+
+/* Touch targets: on a phone or a touch screen every compact control gets a hit area of at least 44 x 44px.
+   Buttons and chips grow an invisible ::after box, so they keep their compact look. Check and switch grow
+   their input with a transparent border and paint only the padding box. Tabs and nav items just get taller. */
+@media (max-width: 720px), (pointer: coarse) {
+  :where(.cn-btn-sm, .cn-icon-btn, .cn-chip, .cn-seg > button) { position: relative; }
+  .cn-btn-sm::after, .cn-icon-btn::after, .cn-chip::after, .cn-seg > button::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  .cn-check input, .cn-check input:checked, .cn-check input:disabled { inset: -12.5px; border: 12.5px solid transparent; border-radius: calc(var(--cn-radius-check) + 12.5px); background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--cn-ring, var(--cn-ring-idle)); }
+  .cn-check input:checked { box-shadow: inset 0 0 0 2px var(--cn-accent); }
+  .cn-switch input, .cn-switch input:checked, .cn-switch input:disabled { inset: -11px -4px; border: solid transparent; border-width: 11px 4px; background-clip: padding-box; }
+  .cn-tab { min-height: 44px; }
+  .cn-nav-item { min-height: 44px; }
 }

@@ -110,7 +110,8 @@ export interface SidebarProps {
   footer?: ReactNode;
   /**
    * On narrow screens (720px and under), shows only the mark, the name and a menu
-   * button, and opens the rest under them. Following a link inside closes it.
+   * button, and opens the rest as a panel floating over the page. Choosing an item,
+   * Escape or a tap outside closes it.
    */
   collapsible?: boolean;
   id?: string;
@@ -123,6 +124,27 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
   const { name, label: stage } = useBrand();
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  // The open phone menu floats over the page, so it closes like a popover: Escape (focus back on the
+  // menu button) or a tap anywhere outside it.
+  useEffect(() => {
+    if (!collapsible || !open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onDown = (e: Event) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [collapsible, open]);
   const brand = (
     <>
       <Mark size="md" />
@@ -135,11 +157,12 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
   return (
     <nav
       id={id}
+      ref={navRef}
       className={cx('cn-nav', className)}
       aria-label={label}
       data-collapsible={collapsible || undefined}
       data-open={collapsible ? open : undefined}
-      onClick={collapsible ? (e) => (e.target as Element).closest('a[href]') && setOpen(false) : undefined}
+      onClick={collapsible ? (e) => (e.target as Element).closest('a[href], button.cn-nav-item') && setOpen(false) : undefined}
     >
       <div className="cn-nav-brand">
         {brandHref ? (
@@ -151,7 +174,7 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
         )}
         {brandActions}
         {collapsible ? (
-          <button type="button" className="cn-icon-btn cn-nav-toggle" aria-expanded={open} aria-controls={panel} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
+          <button ref={toggleRef} type="button" className="cn-icon-btn cn-nav-toggle" aria-expanded={open} aria-controls={panel} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
             <Icon name={open ? 'close' : 'menu'} size={16} />
           </button>
         ) : null}

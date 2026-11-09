@@ -290,6 +290,26 @@ export const CollapsibleWithCallout: Story = {
   ),
 };
 
+export const PhoneMenu: Story = {
+  name: 'Sidebar menu on a phone',
+  parameters: { page: true, viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <div style={{ display: 'grid', gap: 6, padding: 6 }}>
+      <Sidebar brandHref="#" collapsible>
+        <NavGroup label="Work">
+          <NavItem href="#" icon="file" current>Documents</NavItem>
+          <NavItem href="#" icon="comment">Assistant</NavItem>
+          <NavItem href="#" icon="download">Exports</NavItem>
+        </NavGroup>
+      </Sidebar>
+      <main style={{ background: 'var(--cn-surface)', borderRadius: 'var(--cn-radius-shell)', padding: 16 }}>
+        <h1 className="cn-display cn-h1" style={{ marginTop: 0 }}>Documents</h1>
+        <p>Open the menu: it floats over this page instead of pushing it down. Escape, a tap here or choosing an item closes it.</p>
+      </main>
+    </div>
+  ),
+};
+
 export const PhoneTabBar: Story = {
   name: 'Tab bar',
   parameters: { page: true, viewport: { defaultViewport: 'mobile1' } },
