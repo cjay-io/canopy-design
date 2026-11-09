@@ -1,0 +1,124 @@
+/* Canopy tokens. Shape matches tokens.json; test/tokens.test.ts keeps them in step. */
+:root, .cn-root[data-theme="light"] {
+  --cn-font-display: 'Bricolage Grotesque', 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --cn-font-body: 'Figtree', 'Figtree Variable', system-ui, sans-serif;
+
+  --cn-accent: #1A7F53;
+
+  --cn-ground: #EFEEEA;
+  --cn-surface: #FFFFFF;
+  --cn-surface-sunk: #F3F2EF;
+  --cn-surface-hover: #F6F5F2;
+  --cn-line: #F0EFEB;
+  --cn-border: #E2E1DC;
+  --cn-text: #16191B;
+  --cn-text-soft: #444D51;
+  --cn-text-muted: #60696D;
+  --cn-text-faint: #9AA2A5;
+  --cn-ring-idle: #B4BBBE;
+  --cn-danger: #B23A0E;
+  --cn-focus: #B4541F;
+  --cn-nav: #15191C;
+  --cn-nav-raised: #22282C;
+  --cn-nav-text: #D9DEE0;
+  --cn-nav-muted: #8A9498;
+
+  --cn-tag-blue: #2B6CB0;
+  --cn-tag-amber: #B7791F;
+  --cn-tag-violet: #6B4FD8;
+  --cn-tag-rose: #C2457A;
+  --cn-tag-teal: #2F8F83;
+  --cn-tag-orange: #C2410C;
+
+  --cn-radius-shell: 18px;
+  --cn-radius-panel: 14px;
+  --cn-radius-control: 12px;
+  --cn-radius-nav: 10px;
+  --cn-radius-check: 7px;
+  --cn-radius-pill: 999px;
+
+  --cn-space-1: 4px;
+  --cn-space-2: 6px;
+  --cn-space-3: 8px;
+  --cn-space-4: 10px;
+  --cn-space-5: 12px;
+  --cn-space-6: 16px;
+  --cn-space-7: 24px;
+  --cn-space-8: 32px;
+
+  --cn-mark-tilt: -7deg;
+
+  /* Motion for Canopy's signature moments: a tile settling with a small overshoot, how long a destructive action is held, and how long an undo card waits. */
+  --cn-ease-snap: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --cn-hold-duration: 1200ms;
+  --cn-undo-duration: 7000ms;
+
+  /* Scheme inputs for the accent tints below. */
+  --cn-soft-mix: 14%;
+  --cn-soft-base: #FFFFFF;
+  --cn-ink-mix: 75%;
+  --cn-ink-base: #000000;
+  --cn-on-accent: #FFFFFF;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cn-ground: #0C0F11;
+    --cn-surface: #171B1E;
+    --cn-surface-sunk: #1F2427;
+    --cn-surface-hover: #1C2124;
+    --cn-line: #242A2E;
+    --cn-border: #2E3539;
+    --cn-text: #E9ECED;
+    --cn-text-soft: #C3CACD;
+    --cn-text-muted: #9AA4A8;
+    --cn-text-faint: #6F797D;
+    --cn-ring-idle: #5A6468;
+    --cn-danger: #F08A63;
+    --cn-focus: #F0A46E;
+    --cn-nav: #101315;
+    --cn-nav-raised: #1E2427;
+    --cn-soft-mix: 22%;
+    --cn-soft-base: #171B1E;
+    --cn-ink-mix: 50%;
+    --cn-ink-base: #FFFFFF;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"], .cn-root[data-theme="dark"] {
+  --cn-ground: #0C0F11;
+  --cn-surface: #171B1E;
+  --cn-surface-sunk: #1F2427;
+  --cn-surface-hover: #1C2124;
+  --cn-line: #242A2E;
+  --cn-border: #2E3539;
+  --cn-text: #E9ECED;
+  --cn-text-soft: #C3CACD;
+  --cn-text-muted: #9AA4A8;
+  --cn-text-faint: #6F797D;
+  --cn-ring-idle: #5A6468;
+  --cn-danger: #F08A63;
+  --cn-focus: #F0A46E;
+  --cn-nav: #101315;
+  --cn-nav-raised: #1E2427;
+  --cn-soft-mix: 22%;
+  --cn-soft-base: #171B1E;
+  --cn-ink-mix: 50%;
+  --cn-ink-base: #FFFFFF;
+  color-scheme: dark;
+}
+
+/* Every accent tint comes from --cn-accent. They are declared on .cn-root too, so an
+   app that sets --cn-accent there gets tints of its own color, not the default's. */
+:root, .cn-root {
+  --cn-accent-soft: color-mix(in srgb, var(--cn-accent) var(--cn-soft-mix), var(--cn-soft-base));
+  --cn-accent-ink: color-mix(in srgb, var(--cn-accent) var(--cn-ink-mix), var(--cn-ink-base));
+  --cn-accent-on-dark: color-mix(in srgb, var(--cn-accent) 50%, #FFFFFF);
+  --cn-accent-active: color-mix(in srgb, var(--cn-accent) 38%, var(--cn-nav));
+  --cn-accent-avatar: color-mix(in srgb, var(--cn-accent) 75%, var(--cn-nav));
+  /* What is chosen, done or yours tilts like the mark. It follows the mark tilt, so a brand with tilt false straightens everything. */
+  --cn-tilt: var(--cn-mark-tilt);
+}
