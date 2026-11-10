@@ -251,4 +251,8 @@ describe('Touch targets', () => {
     }
     expect(block).toMatch(/44px/);
   });
+
+  it('draws the buttons in a sticky action bar 44px tall there', () => {
+    expect(block).toMatch(/\.cn-actionbar \.cn-btn \{ min-height: 44px; \}/);
+  });
 });

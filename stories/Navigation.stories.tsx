@@ -163,7 +163,11 @@ export const BottomSheets: Story = {
 
 export const ActionBar: Story = {
   name: 'Sticky action bar',
-  parameters: { page: true, viewport: { defaultViewport: 'mobile1' } },
+  parameters: {
+    page: true,
+    viewport: { defaultViewport: 'mobile1' },
+    docs: { description: { story: "A page's main actions. Below 720px and on touch screens its buttons are drawn 44px tall." } },
+  },
   render: function Render() {
     const [tabs, setTabs] = useState(false);
     return (

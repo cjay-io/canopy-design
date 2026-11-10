@@ -761,7 +761,8 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 
 /* Touch targets: on a phone or a touch screen every compact control gets a hit area of at least 44 x 44px.
    Buttons and chips grow an invisible ::after box, so they keep their compact look. Check and switch grow
-   their input with a transparent border and paint only the padding box. Tabs and nav items just get taller. */
+   their input with a transparent border and paint only the padding box. Tabs, nav items and the buttons in a
+   sticky action bar just get taller, since those are a page's main actions. */
 @media (max-width: 720px), (pointer: coarse) {
   :where(.cn-btn-sm, .cn-icon-btn, .cn-chip, .cn-seg > button) { position: relative; }
   .cn-btn-sm::after, .cn-icon-btn::after, .cn-chip::after, .cn-seg > button::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
@@ -771,4 +772,5 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-switch input, .cn-switch input:checked, .cn-switch input:disabled { inset: -11px -4px; border: solid transparent; border-width: 11px 4px; background-clip: padding-box; }
   .cn-tab { min-height: 44px; }
   .cn-nav-item { min-height: 44px; }
+  .cn-actionbar .cn-btn { min-height: 44px; }
 }
