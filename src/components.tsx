@@ -25,12 +25,12 @@ export interface MarkProps {
   className?: string;
 }
 
-/** The tilted accent tile. Shows the app's glyph (a letter or an inline SVG), or a check when it has none. */
+/** The tilted accent tile (a rounded square, or a hexagon when the brand's shape is 'hexagon'). Shows the app's glyph (a letter or an inline SVG), or a check when it has none. */
 export function Mark({ size = 'md', className }: MarkProps) {
-  const { glyph } = useBrand();
+  const { glyph, shape } = useBrand();
   const px = { sm: 12, md: 16, lg: 22 }[size];
   return (
-    <span className={cx('cn-mark', `cn-mark-${size}`, className)} aria-hidden="true">
+    <span className={cx('cn-mark', `cn-mark-${size}`, className)} data-shape={shape === 'hexagon' ? 'hexagon' : undefined} aria-hidden="true">
       {glyph ?? <Icon name="check" size={px} weight={3.4} />}
     </span>
   );

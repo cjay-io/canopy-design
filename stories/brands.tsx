@@ -18,10 +18,23 @@ const bubble = (
   </svg>
 );
 
+// A hexagon tile (shape: 'hexagon') with a drawn mark: a thumbprint whorl in straight strokes.
+const whorl = (
+  <svg viewBox="0.8 1.4 26.4 26.4" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="7.59,19.00 7.59,10.20 14.00,5.80 20.41,10.20 20.41,19.00 14.00,23.40" />
+      <polyline points="9.76,11.55 14.00,8.50 18.24,11.55 18.24,17.65 14.00,20.70 9.76,17.65" />
+      <polyline points="14.00,18.00 11.92,16.30 11.92,12.90 14.00,11.20 16.08,12.90 16.08,16.30" />
+      <polyline points="13.40,14.40 14.60,15.20" />
+    </g>
+  </svg>
+);
+
 export const BRANDS: Record<string, AppBrand> = {
   tailorleaf: { name: 'tailorleaf', accent: '#4E7D1E', glyph: stitchedLeaf },
   tickoff: { name: 'tickoff', accent: '#1A7F53' },
   supportress: { name: 'supportress', accent: '#7A2E8E', glyph: bubble, tilt: false },
+  agentthumbs: { name: 'Agent Thumbs', accent: '#1F5BD6', glyph: whorl, shape: 'hexagon' },
   notes: { name: '[Notes app]', accent: '#5B3BE0', glyph: 'N' },
   budget: { name: '[Budget app]', accent: '#C2531A', glyph: 'B' },
 };
