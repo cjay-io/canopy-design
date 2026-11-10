@@ -2,7 +2,9 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Disclosure, SidePanel } from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BottomSheet, Disclosure, NavItem, NavList, SidePanel, Sidebar, StickyActionBar } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -107,5 +109,146 @@ describe('SidePanel', () => {
     act(() => elsewhere.focus());
     escape(elsewhere);
     expect(host.querySelector('.cn-sidepanel')).not.toBeNull();
+  });
+});
+
+describe('BottomSheet', () => {
+  function Sheet({ onClose }: { onClose: () => void }) {
+    return (
+      <BottomSheet open onClose={onClose} title="Add a job" footer={<button type="button">Add</button>}>
+        <p>Paste the posting.</p>
+      </BottomSheet>
+    );
+  }
+  const pointer = (el: Element, type: string, y: number) =>
+    act(() => {
+      el.dispatchEvent(new PointerEvent(type, { clientY: y, bubbles: true, pointerId: 1 }));
+    });
+
+  it('shows its title, body and footer, and closes from Close', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const sheet = host.querySelector('dialog.cn-sheet')!;
+    expect(sheet.querySelector('h2')!.textContent).toBe('Add a job');
+    expect(sheet.querySelector('.cn-sheet-foot')!.textContent).toBe('Add');
+    click(sheet.querySelector('button[aria-label="Close"]'));
+    expect(closed).toBe(1);
+  });
+
+  it('closes on a tap on the veil but not inside', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    click(host.querySelector('.cn-sheet-content p'));
+    expect(closed).toBe(0);
+    const dialog = host.querySelector('dialog.cn-sheet')!;
+    pointer(dialog, 'pointerdown', 0);
+    click(dialog);
+    expect(closed).toBe(1);
+  });
+
+  it('ignores a click on the veil when the press began inside the sheet', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    pointer(host.querySelector('.cn-sheet-content p')!, 'pointerdown', 0);
+    click(host.querySelector('dialog.cn-sheet'));
+    expect(closed).toBe(0);
+  });
+
+  it('closes when dragged down by its handle, and springs back from a short drag', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const grab = host.querySelector('.cn-sheet-grab')!;
+    pointer(grab, 'pointerdown', 100);
+    pointer(grab, 'pointermove', 130);
+    pointer(grab, 'pointerup', 130);
+    expect(closed).toBe(0);
+    pointer(grab, 'pointerdown', 100);
+    pointer(grab, 'pointermove', 260);
+    pointer(grab, 'pointerup', 260);
+    expect(closed).toBe(1);
+  });
+  it('does not start a drag from the Close button, so its click still lands', () => {
+    let closed = 0;
+    render(<Sheet onClose={() => closed++} />);
+    const close = host.querySelector('.cn-sheet-head button[aria-label="Close"]')!;
+    pointer(close, 'pointerdown', 100);
+    pointer(close, 'pointermove', 260);
+    pointer(close, 'pointerup', 260);
+    expect(closed).toBe(0);
+    expect((host.querySelector('.cn-sheet-body') as HTMLElement).style.transform).toBe('');
+  });
+});
+
+describe('StickyActionBar', () => {
+  it('is a labelled region holding its buttons', () => {
+    render(
+      <StickyActionBar label="Send this resume">
+        <button type="button">Download</button>
+      </StickyActionBar>,
+    );
+    const bar = host.querySelector('section.cn-actionbar')!;
+    expect(bar.getAttribute('aria-label')).toBe('Send this resume');
+    expect(bar.textContent).toBe('Download');
+  });
+});
+
+describe('Sidebar on a phone', () => {
+  const menu = () => {
+    render(
+      <>
+        <Sidebar collapsible>
+          <NavList>
+            <NavItem href="#/jobs">Jobs</NavItem>
+          </NavList>
+          <button type="button" className="cn-nav-item">
+            Sign out
+          </button>
+        </Sidebar>
+        <p id="page">Page</p>
+      </>,
+    );
+    const nav = host.querySelector('nav')!;
+    const toggle = host.querySelector('.cn-nav-toggle')!;
+    click(toggle);
+    expect(nav.getAttribute('data-open')).toBe('true');
+    return { nav, toggle };
+  };
+  const pointerDown = (el: Element) => act(() => void el.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+
+  it('closes on Escape and gives focus back to the menu button', () => {
+    const { nav, toggle } = menu();
+    escape(host.querySelector('.cn-nav-item')!);
+    expect(nav.getAttribute('data-open')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('closes on a tap outside it but not on a tap inside', () => {
+    const { nav } = menu();
+    pointerDown(host.querySelector('.cn-nav-body')!);
+    expect(nav.getAttribute('data-open')).toBe('true');
+    pointerDown(host.querySelector('#page')!);
+    expect(nav.getAttribute('data-open')).toBe('false');
+  });
+
+  it('closes when an item is chosen, link or button', () => {
+    const { nav, toggle } = menu();
+    click(host.querySelector('button.cn-nav-item'));
+    expect(nav.getAttribute('data-open')).toBe('false');
+    click(toggle);
+    click(host.querySelector('a.cn-nav-item'));
+    expect(nav.getAttribute('data-open')).toBe('false');
+  });
+});
+
+describe('Touch targets', () => {
+  const css = readFileSync(join(process.cwd(), 'styles/canopy.css'), 'utf8');
+  const block = css.match(/\/\* Touch targets[\s\S]*?\n\}\n/)?.[0] ?? '';
+
+  it('has a phone and touch block that gives every compact control a 44px hit area', () => {
+    expect(block).toMatch(/@media \(max-width: 720px\), \(pointer: coarse\)/);
+    for (const sel of ['.cn-btn-sm', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
+      expect(block, sel).toContain(sel);
+    }
+    expect(block).toMatch(/44px/);
   });
 });
