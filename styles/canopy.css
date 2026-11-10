@@ -86,6 +86,8 @@
 .cn-mark-md { width: 28px; height: 28px; border-radius: 9px; font-size: 15px; }
 .cn-mark-lg { width: 40px; height: 40px; border-radius: 12px; font-size: 21px; }
 .cn-mark > svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+/* A hexagon brand masks the tile to MARK_HEXAGON_PATH (src/theme.tsx); keep the two the same. */
+.cn-mark[data-shape="hexagon"] { border-radius: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M12.09 1.90 Q14.00 0.80 15.91 1.90 L23.53 6.30 Q25.43 7.40 25.43 9.60 L25.43 18.40 Q25.43 20.60 23.53 21.70 L15.91 26.10 Q14.00 27.20 12.09 26.10 L4.47 21.70 Q2.57 20.60 2.57 18.40 L2.57 9.60 Q2.57 7.40 4.47 6.30 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M12.09 1.90 Q14.00 0.80 15.91 1.90 L23.53 6.30 Q25.43 7.40 25.43 9.60 L25.43 18.40 Q25.43 20.60 23.53 21.70 L15.91 26.10 Q14.00 27.20 12.09 26.10 L4.47 21.70 Q2.57 20.60 2.57 18.40 L2.57 9.60 Q2.57 7.40 4.47 6.30 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 
 /* Avatar */
 .cn-avatar { flex: none; display: grid; place-items: center; background: var(--cn-accent-avatar); color: #FFFFFF; font-weight: 800; width: 30px; height: 30px; border-radius: 10px; font-size: 11.5px; }

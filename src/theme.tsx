@@ -1,7 +1,7 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
 import { cx } from './cx.js';
 
-/** What an app changes about Canopy: its accent color, its mark, its name, and whether the mark tilts. */
+/** What an app changes about Canopy: its accent color, its mark, its name, whether the mark tilts, and the shape of its tile. */
 export interface AppBrand {
   name: string;
   accent: string;
@@ -14,11 +14,28 @@ export interface AppBrand {
   /** Whether the mark tile leans at Canopy's tilt. Leave it out for the tilt; false sits it straight, for a more formal app. */
   tilt?: boolean;
   /**
+   * The shape of the mark tile. Leave it out for Canopy's rounded square; 'hexagon' draws a
+   * rounded, pointy-top hexagon (MARK_HEXAGON_PATH) that tilts the same way.
+   */
+  shape?: MarkShape;
+  /**
    * A short stage label drawn as a small pill after the name in the sidebar and
    * the site header, such as "Early access" during a launch. Leave it out for none.
    */
   label?: string;
 }
+
+/** The mark tile's outline: Canopy's rounded square, or a rounded pointy-top hexagon. */
+export type MarkShape = 'square' | 'hexagon';
+
+/**
+ * The hexagon tile's outline on a 28 x 28 viewBox, straight (the tile tilts it): a regular pointy-top
+ * hexagon of radius 13.2 around (14 14), each corner rounded over 2.2 units of its edges. Draw an app icon
+ * for a hexagon brand from this path so it matches the Mark: fill it with the accent, rotate it by
+ * the mark tilt around (14 14), and put the glyph on it.
+ */
+export const MARK_HEXAGON_PATH =
+  'M12.09 1.90 Q14.00 0.80 15.91 1.90 L23.53 6.30 Q25.43 7.40 25.43 9.60 L25.43 18.40 Q25.43 20.60 23.53 21.70 L15.91 26.10 Q14.00 27.20 12.09 26.10 L4.47 21.70 Q2.57 20.60 2.57 18.40 L2.57 9.60 Q2.57 7.40 4.47 6.30 Z';
 
 const BrandContext = createContext<AppBrand>({ name: 'App', accent: '#1A7F53' });
 

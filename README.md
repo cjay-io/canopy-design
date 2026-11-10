@@ -1,6 +1,6 @@
 # Canopy
 
-Canopy is the shared design system for cjay.io apps such as Tickoff and Tailorleaf Resume. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only four things: its accent color, the mark in the tile, whether that tile tilts, and its name. Every tint is worked out from the one accent.
+Canopy is the shared design system for cjay.io apps such as Tickoff and Tailorleaf Resume. Every app uses the same shell: a dark sidebar card, a white work panel, rounded-square checks, quiet row actions, chips, and Bricolage Grotesque with Figtree. Each app changes only five things: its accent color, the mark in the tile, whether that tile tilts, the tile's shape (a rounded square or a rounded hexagon), and its name. Every tint is worked out from the one accent.
 
 This README is written for the people and agents building apps on Canopy. Read it top to bottom once; after that, the [component catalog](#component-catalog) and the [rules](#rules-for-building-on-canopy) are the parts you come back to. Every component also has a live story at https://canopy-design.cjay.io.
 
@@ -93,13 +93,14 @@ These hold in every app. They are what keeps three apps looking like one family.
 
 ## Make Canopy yours: accent, mark and name
 
-An app is allowed exactly four choices, plus an optional stage label. Everything else (surfaces, text colors, radii, type, spacing, the dark sidebar) is shared, and every tint you see is derived from the accent, so one well-chosen color is the whole job.
+An app is allowed exactly five choices, plus an optional stage label. Everything else (surfaces, text colors, radii, type, spacing, the dark sidebar) is shared, and every tint you see is derived from the accent, so one well-chosen color is the whole job.
 
 | Choice | Where | What it is |
 | --- | --- | --- |
 | `accent` | `brand.ts` | One `#RRGGBB` color. Canopy derives the soft tint, the ink on that tint, the on-dark tint for the sidebar, the active nav item and the avatar from it, in light and dark. |
 | `glyph` | `brand.ts` | One letter or a short glyph for the mark tile, or an inline SVG mark. Leave it out to get a check mark. |
 | `tilt` | `brand.ts` | Leave it out and the tile leans at Canopy's -7 degrees. Set `false` to sit it straight, for a more formal app. |
+| `shape` | `brand.ts` | Leave it out for Canopy's rounded square tile. Set `'hexagon'` for a rounded, pointy-top hexagon that tilts the same way. Every `Mark` follows it. |
 | `name` | `brand.ts` | The app's name as it appears next to the mark, usually lowercase. |
 | `label` | `brand.ts` | Optional. A short stage label, such as "Early access", drawn as a small pill after the name in the sidebar and the site header. Leave it out for none, and take it off once the stage is over. |
 
@@ -151,11 +152,12 @@ it('keeps the accent readable', () => {
 - The glyph is one character in Bricolage Grotesque at 800 weight on the accent tile. Use the app's initial or a simple symbol. Avoid letters that read as a different letter when tilted (such as `l` or `I`).
 - An app with a drawn mark passes an inline `<svg>` instead: a square `viewBox`, shapes in `currentColor` (the tile paints it white), with `aria-hidden`. The tile sizes it, so one SVG serves the sidebar, the sign-in hero and the favicon. Keep it to one or two solid shapes; it is 20px in the sidebar.
 - Keep the name short (one word fits the sidebar best). Lowercase matches the family, but it is the app's call.
-- The app icon (favicon, home-screen icon) should be the mark: the glyph on the accent tile, tilted -7 degrees (or straight when `tilt` is `false`), with a 9/28 corner radius.
+- The app icon (favicon, home-screen icon) should be the mark: the glyph on the accent tile, tilted -7 degrees (or straight when `tilt` is `false`), with a 9/28 corner radius. For a `shape: 'hexagon'` brand, draw the tile from `MARK_HEXAGON_PATH` (a 28 x 28 viewBox) instead, rotated around (14 14), so the icon matches the `Mark` exactly.
+- A hexagon tile is narrower than the square, so keep a drawn glyph a little smaller and centered. The solid-shapes rule still holds: if a glyph is drawn in strokes, make them at least 2.4 units wide on a 28-unit `viewBox`, or they drop below 1px on the small mark and the favicon.
 
 ### Slight tweaks that are allowed
 
-Within the four choices, these adjustments are fine and need no change to Canopy:
+Within the five choices, these adjustments are fine and need no change to Canopy:
 
 - **Category colors.** Give lists, projects or labels colors from the tag palette (`<Tag color="var(--cn-tag-violet)">`, `<NavItem hue={tokens.color.tag.teal}>`). They are tuned to read on every surface. Do not invent new ones in the app.
 - **Ring colors on checks.** `Check`'s `ring` prop takes a category or priority color.
