@@ -2,7 +2,7 @@
 
 Canopy is a design system shared by several apps. Keep it app-neutral: no app names, copy or features in components. App-specific UI belongs in the app.
 
-Each app may change only its accent, mark glyph, mark tilt and tile shape, and name. Do not add per-app tokens. If an app needs something new, add it here so every app gets it.
+Each app may change only its accent, mark glyph and name. Do not add per-app tokens. If an app needs something new, add it here so every app gets it.
 
 Never use another product's name, logo, colors, illustrations or interface text.
 

@@ -27,6 +27,8 @@ describe('mark shape (CANDES-30)', () => {
     expect(MARK_HEXAGON_PATH).toMatch(/^M[\d. QLZ]+Z$/);
     const rule = css.match(/\.cn-mark\[data-shape="hexagon"\]\s*\{[^}]*\}/)?.[0] ?? '';
     expect(rule).toContain('mask');
-    expect(rule).toContain(`d='${MARK_HEXAGON_PATH}'`);
+    // Both copies: -webkit-mask and mask.
+    expect(rule.split(`d='${MARK_HEXAGON_PATH}'`).length - 1).toBe(2);
+    expect(rule.match(/d='[^']*'/g)).toHaveLength(2);
   });
 });

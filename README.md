@@ -153,7 +153,7 @@ it('keeps the accent readable', () => {
 - An app with a drawn mark passes an inline `<svg>` instead: a square `viewBox`, shapes in `currentColor` (the tile paints it white), with `aria-hidden`. The tile sizes it, so one SVG serves the sidebar, the sign-in hero and the favicon. Keep it to one or two solid shapes; it is 20px in the sidebar.
 - Keep the name short (one word fits the sidebar best). Lowercase matches the family, but it is the app's call.
 - The app icon (favicon, home-screen icon) should be the mark: the glyph on the accent tile, tilted -7 degrees (or straight when `tilt` is `false`), with a 9/28 corner radius. For a `shape: 'hexagon'` brand, draw the tile from `MARK_HEXAGON_PATH` (a 28 x 28 viewBox) instead, rotated around (14 14), so the icon matches the `Mark` exactly.
-- A hexagon tile is narrower than the square, so keep a drawn glyph a little smaller and centered; strokes in `currentColor` with `fill="none"` work as well as solid shapes.
+- A hexagon tile is narrower than the square, so keep a drawn glyph a little smaller and centered. The solid-shapes rule still holds: if a glyph is drawn in strokes, make them at least 2.4 units wide on a 28-unit `viewBox`, or they drop below 1px on the small mark and the favicon.
 
 ### Slight tweaks that are allowed
 

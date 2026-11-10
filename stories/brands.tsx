@@ -8,7 +8,7 @@ const stitchedLeaf = (
       fillRule="evenodd"
       d="M5.2 22.6 C 4.2 13.2, 10.6 5.6, 23.4 4.6 C 23.8 16.6, 16.4 23.6, 5.2 22.6 Z M8.6 19.6 l2.4 -2.4 l1.2 1.2 l-2.4 2.4 Z M12.4 15.8 l2.4 -2.4 l1.2 1.2 l-2.4 2.4 Z M16.2 12 l2.4 -2.4 l1.2 1.2 l-2.4 2.4 Z"
     />
-    <path d="M5 23 L 2.4 25.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M5 23 L 2.4 25.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
   </svg>
 );
 // A drawn mark: a speech bubble with a crenellated top, in currentColor so the tile paints it.
@@ -18,14 +18,13 @@ const bubble = (
   </svg>
 );
 
-// A hexagon tile (shape: 'hexagon') with a drawn mark: a thumbprint whorl in straight strokes.
+// A hexagon tile (shape: 'hexagon') with a drawn mark: a thumbprint whorl in two straight strokes,
+// 2.4 units wide so they stay above 1px on the small mark (README, "solid shapes").
 const whorl = (
   <svg viewBox="0.8 1.4 26.4 26.4" aria-hidden="true">
-    <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="7.59,19.00 7.59,10.20 14.00,5.80 20.41,10.20 20.41,19.00 14.00,23.40" />
-      <polyline points="9.76,11.55 14.00,8.50 18.24,11.55 18.24,17.65 14.00,20.70 9.76,17.65" />
       <polyline points="14.00,18.00 11.92,16.30 11.92,12.90 14.00,11.20 16.08,12.90 16.08,16.30" />
-      <polyline points="13.40,14.40 14.60,15.20" />
     </g>
   </svg>
 );
