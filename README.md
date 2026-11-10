@@ -354,7 +354,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there.
 
 ## Tokens
 
