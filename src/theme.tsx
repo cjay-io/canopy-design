@@ -29,13 +29,15 @@ export interface AppBrand {
 export type MarkShape = 'square' | 'hexagon';
 
 /**
- * The hexagon tile's outline on a 28 x 28 viewBox, straight (the tile tilts it): a regular pointy-top
- * hexagon of radius 13.2 around (14 14), each corner rounded over 2.2 units of its edges. Draw an app icon
+ * The hexagon tile's outline on a 28 x 28 viewBox, straight (the tile tilts it): a pointy-top hexagon
+ * with its points at y 0.8 and 27.2 and its sides at x 3.95 and 24.05, each corner rounded over 2.2
+ * units of its edges. It is deliberately about 12% narrower than a regular hexagon: that is the
+ * outline chosen for the first hexagon brand, and it sits closer around a drawn glyph. Draw an app icon
  * for a hexagon brand from this path so it matches the Mark: fill it with the accent, rotate it by
  * the mark tilt around (14 14), and put the glyph on it.
  */
 export const MARK_HEXAGON_PATH =
-  'M12.09 1.90 Q14.00 0.80 15.91 1.90 L23.53 6.30 Q25.43 7.40 25.43 9.60 L25.43 18.40 Q25.43 20.60 23.53 21.70 L15.91 26.10 Q14.00 27.20 12.09 26.10 L4.47 21.70 Q2.57 20.60 2.57 18.40 L2.57 9.60 Q2.57 7.40 4.47 6.30 Z';
+  'M12.16 2.01 Q14.00 0.80 15.84 2.01 L22.21 6.19 Q24.05 7.40 24.05 9.60 L24.05 18.40 Q24.05 20.60 22.21 21.81 L15.84 25.99 Q14.00 27.20 12.16 25.99 L5.79 21.81 Q3.95 20.60 3.95 18.40 L3.95 9.60 Q3.95 7.40 5.79 6.19 Z';
 
 const BrandContext = createContext<AppBrand>({ name: 'App', accent: '#1A7F53' });
 
