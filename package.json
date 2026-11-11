@@ -1,6 +1,6 @@
 {
   "name": "@cjay-io/canopy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Canopy, the shared design system: tokens, CSS and React components.",
   "license": "MIT",
   "type": "module",
