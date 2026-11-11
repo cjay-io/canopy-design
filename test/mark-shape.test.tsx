@@ -31,4 +31,14 @@ describe('mark shape (CANDES-30)', () => {
     expect(rule.split(`d='${MARK_HEXAGON_PATH}'`).length - 1).toBe(2);
     expect(rule.match(/d='[^']*'/g)).toHaveLength(2);
   });
+
+  it('keeps the chosen narrower outline: sides at x 3.95 and 24.05, points at y 0.8 and 27.2 (CANDES-31)', () => {
+    const nums = MARK_HEXAGON_PATH.match(/[\d.]+ [\d.]+/g)!.map((p) => p.split(' ').map(Number));
+    const xs = nums.map(([x]) => x);
+    const ys = nums.map(([, y]) => y);
+    expect(Math.min(...xs)).toBe(3.95);
+    expect(Math.max(...xs)).toBe(24.05);
+    expect(Math.min(...ys)).toBe(0.8);
+    expect(Math.max(...ys)).toBe(27.2);
+  });
 });
