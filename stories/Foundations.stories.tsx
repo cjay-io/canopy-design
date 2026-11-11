@@ -72,6 +72,8 @@ export const Type: Story = {
       <p className="cn-soft" style={{ margin: 0 }}>Soft text for secondary lines.</p>
       <p className="cn-muted" style={{ margin: 0 }}>Muted text for metadata.</p>
       <span className="cn-eyebrow">Eyebrow</span>
+      <p className="cn-small" style={{ margin: 0 }}>Small text, 12.5px, for notes beside fields.</p>
+      <p className="cn-small cn-muted" style={{ margin: 0 }}>Small muted text for hints.</p>
     </div>
   ),
 };
@@ -121,16 +123,32 @@ export const Icons: Story = {
   ),
 };
 
+/** The mark in the toolbar brand's tile at each size, then both tile shapes a brand can choose (shape: 'square' or 'hexagon'). */
 export const MarkAndAvatar: Story = {
   name: 'Mark and avatar',
-  render: () => (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-      <Mark size="sm" />
-      <Mark size="md" />
-      <Mark size="lg" />
-      <Avatar initials="CJ" />
-    </div>
-  ),
+  render: function Render() {
+    const brand = useBrand();
+    return (
+      <div style={{ display: 'grid', gap: 16 }}>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+          <Mark size="sm" />
+          <Mark size="md" />
+          <Mark size="lg" />
+          <Avatar initials="CJ" />
+        </div>
+        <div style={{ display: 'flex', gap: 24, alignItems: 'center', fontSize: 12 }}>
+          {(['square', 'hexagon'] as const).map((shape) => (
+            <Canopy key={shape} brand={{ ...brand, shape }} style={{ display: 'flex', gap: 12, alignItems: 'center', background: 'transparent' }}>
+              <Mark size="sm" />
+              <Mark size="md" />
+              <Mark size="lg" />
+              <code className="cn-muted">shape: '{shape}'</code>
+            </Canopy>
+          ))}
+        </div>
+      </div>
+    );
+  },
 };
 
 /** Tilt and motion: what is chosen, done or yours tilts like the mark (--cn-tilt follows --cn-mark-tilt, so a brand with tilt off straightens it all). */

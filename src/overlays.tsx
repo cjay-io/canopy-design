@@ -7,6 +7,7 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import type { MenuItem } from './account.js';
@@ -271,6 +272,111 @@ export function Drawer({ open, onClose, title, hideTitle, side = 'left', tone = 
         {children}
       </div>
     </dialog>
+  );
+}
+
+/* Bottom sheet */
+
+export interface BottomSheetProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** Hide the title visually, keeping it as the sheet's name. */
+  hideTitle?: boolean;
+  /** Kept at the bottom while the body scrolls, such as the sheet's main button. */
+  footer?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+/** How far down, in CSS pixels, a drag on the handle must go to close the sheet. */
+const SHEET_CLOSE_DRAG = 80;
+
+/**
+ * A modal panel that rises from the bottom edge on a phone, for one short task such as
+ * adding an item or picking how to send something. Above 720px it is a centred dialog.
+ * Built on <dialog>, so focus stays inside and Escape closes it; a tap on the veil closes
+ * it too, and so does dragging the handle or the title down.
+ */
+export function BottomSheet({ open, onClose, title, hideTitle, footer, children, className }: BottomSheetProps) {
+  const ref = useModal(open);
+  const titleId = useId();
+  const body = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ from: number; by: number } | null>(null);
+  // Where the last press began: a text selection dragged from the body onto the veil ends
+  // with a click on the dialog itself, which must not count as a tap on the veil.
+  const pressedVeil = useRef(false);
+  const move = (by: number) => {
+    if (body.current) body.current.style.transform = by > 0 ? `translateY(${by}px)` : '';
+  };
+  const handle = {
+    onPointerDown: (e: ReactPointerEvent) => {
+      // A press on Close (or any control in the head) is a click, not a drag: capturing the
+      // pointer here would send its click to the head instead.
+      if ((e.target as Element).closest('button, a, input, select, textarea')) return;
+      drag.current = { from: e.clientY, by: 0 };
+      if (body.current) body.current.dataset.dragging = '';
+      (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    },
+    onPointerMove: (e: ReactPointerEvent) => {
+      if (!drag.current) return;
+      drag.current.by = e.clientY - drag.current.from;
+      move(drag.current.by);
+    },
+    onPointerUp: () => {
+      const by = drag.current?.by ?? 0;
+      drag.current = null;
+      if (body.current) delete body.current.dataset.dragging;
+      move(0);
+      if (by >= SHEET_CLOSE_DRAG) onClose();
+    },
+    onPointerCancel: () => {
+      drag.current = null;
+      if (body.current) delete body.current.dataset.dragging;
+      move(0);
+    },
+  };
+  return (
+    <dialog
+      ref={ref}
+      className={cx('cn-sheet', className)}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onPointerDown={(e) => {
+        pressedVeil.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        // A click on the veil lands on the dialog itself, outside its body.
+        if (e.target === e.currentTarget && pressedVeil.current) onClose();
+      }}
+    >
+      <div ref={body} className="cn-sheet-body">
+        <div className="cn-sheet-grab" aria-hidden="true" {...handle} />
+        <div className={cx('cn-sheet-head', hideTitle && 'cn-sheet-head-bare')} {...handle}>
+          <h2 id={titleId} className={hideTitle ? 'cn-visually-hidden' : 'cn-display cn-h2'}>
+            {title}
+          </h2>
+          <IconButton icon="close" label="Close" onClick={onClose} />
+        </div>
+        <div className="cn-sheet-content">{children}</div>
+        {footer ? <div className="cn-sheet-foot">{footer}</div> : null}
+      </div>
+    </dialog>
+  );
+}
+
+/* Sticky action bar */
+
+/**
+ * The page's main actions, kept at the bottom of the screen while the page scrolls, such as
+ * Download and Share under a document on a phone. It sits above a TabBar when one shows and
+ * clears the phone's home indicator. Put one to three buttons in it; they share the width.
+ */
+export function StickyActionBar({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={cx('cn-actionbar', className)} aria-label={label}>
+      {children}
+    </section>
   );
 }
 

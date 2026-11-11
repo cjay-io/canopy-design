@@ -118,16 +118,25 @@ export const Attached: Story = {
   },
 };
 
-/** A chat's message box: the basic tools, two lines that grow to eight, Enter sends, and a long paste kept as a file. */
+/**
+ * A chat's message box: the basic tools, two lines that grow to eight, Enter sends, and a long paste kept as a file.
+ * The box is disabled while the message sends, then cleared and enabled again in one render.
+ */
 function ChatBox() {
   const [text, setText] = useState('');
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const [sent, setSent] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
   const send = () => {
-    if (!text.trim() && !files.length) return;
-    setSent((now) => [...now, text || `(${files.length} file${files.length === 1 ? '' : 's'})`]);
-    setText('');
-    setFiles([]);
+    if (sending || (!text.trim() && !files.length)) return;
+    setSending(true);
+    // Stands in for the network: the box stays disabled until the message is sent.
+    setTimeout(() => {
+      setSent((now) => [...now, text || `(${files.length} file${files.length === 1 ? '' : 's'})`]);
+      setText('');
+      setFiles([]);
+      setSending(false);
+    }, 600);
   };
   const onPasteText = (pasted: string) => {
     if (pasted.length < 400) return false;
@@ -148,6 +157,7 @@ function ChatBox() {
         placeholder="Type, and press Enter to send. Paste something long to see it kept as a file."
         value={text}
         onChange={setText}
+        disabled={sending}
         onSubmit={send}
         onPasteText={onPasteText}
         onFiles={(picked) => setFiles((now) => [...now, ...picked.map((f, i) => ({ key: `${Date.now()}-${i}`, name: f.name, size: f.size }))])}

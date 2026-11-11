@@ -4,15 +4,17 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 
 rmSync(dist, { recursive: true, force: true });
 execFileSync(join(root, 'node_modules/.bin/tsc'), ['-p', join(root, 'tsconfig.build.json')], { stdio: 'inherit' });
 
 const directive = "'use client';\n";
-for (const file of readdirSync(dist)) {
+// Nested modules too: tsc writes subfolders when src/ has them.
+for (const file of readdirSync(dist, { recursive: true })) {
   if (!file.endsWith('.js')) continue;
   const path = join(dist, file);
   const code = readFileSync(path, 'utf8');

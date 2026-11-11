@@ -25,12 +25,12 @@ export interface MarkProps {
   className?: string;
 }
 
-/** The tilted accent tile. Shows the app's glyph (a letter or an inline SVG), or a check when it has none. */
+/** The tilted accent tile (a rounded square, or a hexagon when the brand's shape is 'hexagon'). Shows the app's glyph (a letter or an inline SVG), or a check when it has none. */
 export function Mark({ size = 'md', className }: MarkProps) {
-  const { glyph } = useBrand();
+  const { glyph, shape } = useBrand();
   const px = { sm: 12, md: 16, lg: 22 }[size];
   return (
-    <span className={cx('cn-mark', `cn-mark-${size}`, className)} aria-hidden="true">
+    <span className={cx('cn-mark', `cn-mark-${size}`, className)} data-shape={shape === 'hexagon' ? 'hexagon' : undefined} aria-hidden="true">
       {glyph ?? <Icon name="check" size={px} weight={3.4} />}
     </span>
   );
@@ -110,7 +110,8 @@ export interface SidebarProps {
   footer?: ReactNode;
   /**
    * On narrow screens (720px and under), shows only the mark, the name and a menu
-   * button, and opens the rest under them. Following a link inside closes it.
+   * button, and opens the rest as a panel floating over the page. Choosing an item,
+   * Escape or a tap outside closes it.
    */
   collapsible?: boolean;
   id?: string;
@@ -123,6 +124,27 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
   const { name, label: stage } = useBrand();
   const [open, setOpen] = useState(false);
   const panel = useId();
+  const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  // The open phone menu floats over the page, so it closes like a popover: Escape (focus back on the
+  // menu button) or a tap anywhere outside it.
+  useEffect(() => {
+    if (!collapsible || !open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onDown = (e: Event) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
+  }, [collapsible, open]);
   const brand = (
     <>
       <Mark size="md" />
@@ -135,11 +157,12 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
   return (
     <nav
       id={id}
+      ref={navRef}
       className={cx('cn-nav', className)}
       aria-label={label}
       data-collapsible={collapsible || undefined}
       data-open={collapsible ? open : undefined}
-      onClick={collapsible ? (e) => (e.target as Element).closest('a[href]') && setOpen(false) : undefined}
+      onClick={collapsible ? (e) => (e.target as Element).closest('a[href], button.cn-nav-item') && setOpen(false) : undefined}
     >
       <div className="cn-nav-brand">
         {brandHref ? (
@@ -151,7 +174,7 @@ export function Sidebar({ label = 'Main', brandActions, brandHref, top, footer, 
         )}
         {brandActions}
         {collapsible ? (
-          <button type="button" className="cn-icon-btn cn-nav-toggle" aria-expanded={open} aria-controls={panel} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
+          <button ref={toggleRef} type="button" className="cn-icon-btn cn-nav-toggle" aria-expanded={open} aria-controls={panel} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
             <Icon name={open ? 'close' : 'menu'} size={16} />
           </button>
         ) : null}
@@ -535,6 +558,67 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
     </FieldFrame>
   );
 });
+
+export interface ColorFieldProps extends FieldOwnProps {
+  /** A #RRGGBB code, or whatever the person has typed so far. */
+  value: string;
+  /** Hears every change: a picked color, or the text in the hex box (a code typed without # gets one). */
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+  className?: string;
+}
+
+const HEX6 = /^#?[0-9a-fA-F]{6}$/;
+
+/**
+ * A color picked from a swatch or typed as a hex code, laid out like TextField.
+ * Both inputs show the same color; a half-typed code stays in the box and leaves the swatch where it was.
+ */
+export function ColorField({ label, hint, error, value, onChange, disabled, required, name, className }: ColorFieldProps) {
+  const { id, hintId } = useField(hint, error);
+  // The swatch holds on to the last whole code, so typing never makes it jump to black.
+  const whole = HEX6.test(value) ? (value.startsWith('#') ? value : `#${value}`) : null;
+  const [last, setLast] = useState(whole ?? '#000000');
+  useEffect(() => {
+    if (whole) setLast(whole);
+  }, [whole]);
+  const shown = (whole ?? last).toLowerCase();
+  return (
+    <FieldFrame id={id} hintId={hintId} label={label} hint={hint} error={error}>
+      <div className={cx('cn-color', className)}>
+        <input
+          type="color"
+          className="cn-color-swatch"
+          aria-label={`${label} picker`}
+          value={shown}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
+        <input
+          type="text"
+          id={id}
+          name={name}
+          className="cn-input cn-color-hex"
+          value={value}
+          placeholder="#RRGGBB"
+          maxLength={7}
+          spellCheck={false}
+          autoComplete="off"
+          disabled={disabled}
+          required={required}
+          aria-describedby={hintId}
+          aria-invalid={error ? true : undefined}
+          onChange={(e) => {
+            const typed = e.target.value.trim();
+            onChange(/^[0-9a-fA-F]{6}$/.test(typed) ? `#${typed}` : typed);
+          }}
+        />
+      </div>
+    </FieldFrame>
+  );
+}
 
 /* Dialog */
 

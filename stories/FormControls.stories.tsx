@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { CheckboxField, CopyField, FileButton, RadioGroup, SaveStatus, SearchField, Segmented, Select, SelectField, Stack, Switch, type SaveState } from '../src/index.js';
+import { Button, Check, CheckboxField, Chip, Chips, CopyField, FileButton, IconButton, RadioGroup, SaveStatus, SearchField, Segmented, Select, SelectField, Stack, Switch, Tabs, type SaveState } from '../src/index.js';
 
 const meta = { title: 'Controls/Switches, radios and more fields' } satisfies Meta;
 export default meta;
@@ -97,4 +97,36 @@ export const Saving: Story = {
       ))}
     </Stack>
   ),
+};
+
+export const TouchTargets: Story = {
+  name: 'Touch targets on a phone',
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: function Render() {
+    const [show, setShow] = useState(true);
+    const [view, setView] = useState<'list' | 'board'>('list');
+    const [tab, setTab] = useState<'open' | 'done'>('open');
+    const [chip, setChip] = useState('All');
+    return (
+      <Stack gap={6} className={show ? 'story-hit' : undefined} style={{ maxWidth: 360 }}>
+        {/* Story only: outlines each control's 44px hit area. */}
+        <style>{`.story-hit .cn-btn-sm::after, .story-hit .cn-icon-btn::after, .story-hit .cn-chip::after, .story-hit .cn-seg > button::after { outline: 1px dashed color-mix(in srgb, var(--cn-accent) 70%, transparent); }
+.story-hit .cn-check input, .story-hit .cn-switch input, .story-hit .cn-tab, .story-hit .cn-nav-item { outline: 1px dashed color-mix(in srgb, var(--cn-accent) 70%, transparent); outline-offset: 0; }`}</style>
+        <Switch label="Show hit areas" checked={show} onChange={(e) => setShow(e.currentTarget.checked)} />
+        <p style={{ margin: 0, fontSize: 13 }}>Under 720px, or on any touch screen, each compact control can be tapped anywhere in a 44 x 44px box while it keeps its size on screen.</p>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <Button size="sm">Small button</Button>
+          <IconButton icon="edit" label="Edit" />
+          <IconButton icon="more" label="More actions" />
+          <Check label="Done" defaultChecked />
+        </div>
+        <Chips label="Filter">
+          {['All', 'Open', 'Done'].map((f) => <Chip key={f} pressed={chip === f} onPressedChange={() => setChip(f)}>{f}</Chip>)}
+        </Chips>
+        <Segmented label="Layout" value={view} onChange={setView} options={[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }]} />
+        <CheckboxField label="Email me a weekly summary" />
+        <Tabs label="Tasks" value={tab} onChange={setTab} tabs={[{ value: 'open', label: 'Open', content: null }, { value: 'done', label: 'Done', content: null }]} />
+      </Stack>
+    );
+  },
 };
