@@ -286,6 +286,8 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `Hero` | The dark opening card with the page's one `h1`: `eyebrow`, `title`, `lead`, `actions`, `note`, and an optional `visual` beside the words. |
 | `SiteSection` | A titled band with an `id` to link to: `eyebrow`, `title`, `lead`; `tone="sunk"` for the grey surface, `align="center"` for pricing and closing calls to action. |
 | `FeatureGrid`, `Feature` | Features as cards: an icon tile, a title, an optional `tag` (such as the plan that has it) and a line or two. |
+| `SiteShowcase` | Words beside a picture of the product: `eyebrow`, an h3 `title`, a line or two, `points` with checks, and a `visual`. `reverse` puts the picture on the left, to alternate down a page; on a phone the words come first. Stack several in a `SiteSection` to tell a story. |
+| `Screenshot` | A real screenshot, framed (rounded, hairline, soft shadow): `src`, required `alt`, `width` and `height`, an optional `darkSrc` shown when the visitor's system is dark, a `caption`, and `loading` (`eager` for the hero's). |
 | `PlanCard` | One plan: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge and `badge`. Put plans in a `Grid`. |
 | `SiteFooter` | The mark and a `note`, then `groups` of links. |
 | `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Adds `size="lg"` for heroes. |

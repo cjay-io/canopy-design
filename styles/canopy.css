@@ -612,6 +612,29 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-site-footer-group a { color: var(--cn-text-soft); text-decoration: none; }
 :where(.cn-root) .cn-site-footer-group a:hover { color: var(--cn-text); text-decoration: underline; }
 
+/* A framed screenshot of the product, and words beside one (SiteShowcase) */
+.cn-shot { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cn-shot picture { display: block; }
+.cn-shot-img { display: block; width: 100%; height: auto; border-radius: var(--cn-radius-panel); border: 1px solid var(--cn-border); background: var(--cn-ground); box-shadow: 0 28px 60px -36px var(--cn-nav); }
+.cn-hero .cn-shot-img { border-color: var(--cn-nav-raised); box-shadow: 0 28px 60px -30px #000000; }
+.cn-shot-caption { font-size: 13px; line-height: 1.45; color: var(--cn-text-muted); text-align: center; }
+.cn-hero .cn-shot-caption { color: var(--cn-nav-muted); }
+.cn-showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 48px; align-items: center; }
+.cn-showcase[data-reverse="true"] { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.cn-showcase[data-reverse="true"] .cn-showcase-words { order: 2; }
+.cn-showcase-words { display: flex; flex-direction: column; gap: 12px; }
+.cn-showcase-title { margin: 0; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.12; }
+.cn-showcase-body { color: var(--cn-text-soft); font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 10px; }
+.cn-showcase-body > p { margin: 0; }
+.cn-showcase-points { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cn-showcase-points li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.cn-showcase-points svg { flex: none; margin-top: 3px; color: var(--cn-accent-ink); }
+.cn-showcase-visual { min-width: 0; }
+@media (max-width: 900px) {
+  .cn-showcase, .cn-showcase[data-reverse="true"] { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .cn-showcase[data-reverse="true"] .cn-showcase-words { order: 0; }
+}
+
 /* Disclosure: a row that opens to show more under it. Several in a column make an accordion. */
 .cn-disclosure { border-bottom: 1px solid var(--cn-line); }
 .cn-disclosure-head { display: flex; align-items: center; gap: 6px; border-radius: 10px; }
