@@ -282,3 +282,87 @@ export function SiteFooter({ homeHref = '/', note, groups = [] }: SiteFooterProp
     </footer>
   );
 }
+
+export interface ScreenshotProps {
+  /** The picture, for the light theme (or both, with no darkSrc). */
+  src: string;
+  /** What the picture shows, for people who cannot see it. Required: a screenshot is never decoration. */
+  alt: string;
+  /**
+   * The same screen taken in the dark theme. Shown when the visitor's system is
+   * dark (a picture source with a prefers-color-scheme media query), so it
+   * follows the system setting, not a theme forced on the page.
+   */
+  darkSrc?: string;
+  /** The picture's size in pixels, so the page keeps its place while it loads. */
+  width?: number;
+  height?: number;
+  /** A line under the picture. */
+  caption?: ReactNode;
+  /** eager for the first screen's picture; lazy (the default) for the rest. */
+  loading?: 'eager' | 'lazy';
+}
+
+/**
+ * A real screenshot of the product, framed: rounded, a hairline edge and a soft
+ * shadow, with an optional dark-theme copy and a caption. For the hero's
+ * visual and for SiteShowcase.
+ */
+export function Screenshot({ src, alt, darkSrc, width, height, caption, loading = 'lazy' }: ScreenshotProps) {
+  const img = <img className="cn-shot-img" src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />;
+  return (
+    <figure className="cn-shot">
+      {darkSrc ? (
+        <picture>
+          <source srcSet={darkSrc} media="(prefers-color-scheme: dark)" />
+          {img}
+        </picture>
+      ) : (
+        img
+      )}
+      {caption ? <figcaption className="cn-shot-caption">{caption}</figcaption> : null}
+    </figure>
+  );
+}
+
+export interface SiteShowcaseProps {
+  /** A short line above the title, such as a step or a time of day. */
+  eyebrow?: ReactNode;
+  /** The showcase's heading, an h3 under its SiteSection's h2. */
+  title: ReactNode;
+  /** A sentence or two. */
+  children?: ReactNode;
+  /** Short points under the words, each with a check. */
+  points?: ReactNode[];
+  /** What the words are about, usually a Screenshot. */
+  visual: ReactNode;
+  /** Puts the picture on the left on wide screens, to alternate down a page. The words always come first on a phone. */
+  reverse?: boolean;
+}
+
+/**
+ * Words beside a picture of the product: one step of a story or one feature
+ * shown properly. Stack several in a SiteSection, alternating with reverse.
+ */
+export function SiteShowcase({ eyebrow, title, children, points = [], visual, reverse }: SiteShowcaseProps) {
+  return (
+    <div className="cn-showcase" data-reverse={reverse ? 'true' : undefined}>
+      <div className="cn-showcase-words">
+        {eyebrow ? <p className="cn-site-eyebrow">{eyebrow}</p> : null}
+        <h3 className="cn-display cn-showcase-title">{title}</h3>
+        {children ? <div className="cn-showcase-body">{children}</div> : null}
+        {points.length ? (
+          <ul className="cn-showcase-points">
+            {points.map((p, i) => (
+              <li key={i}>
+                <Icon name="check" size={15} weight={2.6} />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <div className="cn-showcase-visual">{visual}</div>
+    </div>
+  );
+}

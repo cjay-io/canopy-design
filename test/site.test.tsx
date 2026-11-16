@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ButtonLink, Canopy, Feature, FeatureGrid, Hero, PlanCard, SiteFooter, SiteHeader, SitePage, SiteSection } from '../src/index.js';
+import { ButtonLink, Canopy, Feature, FeatureGrid, Hero, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase } from '../src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 const render = (node: React.ReactNode) => renderToStaticMarkup(<Canopy brand={brand}>{node}</Canopy>);
@@ -100,5 +100,31 @@ describe('public site components', () => {
     expect(html).toContain('<footer class="cn-site-footer">');
     expect(html).toContain('Made with care');
     expect(html).toContain('href="/p"');
+  });
+
+  it('frames a screenshot with its alt text, size, a dark copy for dark systems and a caption', () => {
+    const html = render(<Screenshot src="/inbox.png" darkSrc="/inbox-dark.png" width={1280} height={800} alt="The inbox" caption="Nine tickets open" />);
+    expect(html).toContain('<figure class="cn-shot"><picture><source srcSet="/inbox-dark.png" media="(prefers-color-scheme: dark)"/>');
+    expect(html).toContain('alt="The inbox"');
+    expect(html).toContain('width="1280" height="800" loading="lazy"');
+    expect(html).toContain('<figcaption class="cn-shot-caption">Nine tickets open</figcaption>');
+    const plain = render(<Screenshot src="/a.png" alt="A" loading="eager" />);
+    expect(plain).not.toContain('<picture>');
+    expect(plain).toContain('loading="eager"');
+    expect(plain).not.toContain('figcaption');
+  });
+
+  it('puts words beside a picture, with an h3, points and an optional reverse', () => {
+    const html = render(
+      <SiteShowcase eyebrow="Step 1" title="Do the thing" points={['Fast']} visual={<span>pic</span>} reverse>
+        <p>Words.</p>
+      </SiteShowcase>,
+    );
+    expect(html).toContain('<div class="cn-showcase" data-reverse="true">');
+    expect(html).toContain('<h3 class="cn-display cn-showcase-title">Do the thing</h3>');
+    expect(html).toContain('<p class="cn-site-eyebrow">Step 1</p>');
+    expect(html).toContain('<ul class="cn-showcase-points"><li>');
+    expect(html).toContain('<div class="cn-showcase-visual"><span>pic</span></div>');
+    expect(render(<SiteShowcase title="T" visual={null} />)).not.toContain('data-reverse');
   });
 });

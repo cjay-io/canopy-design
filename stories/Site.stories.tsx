@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ButtonLink, Canopy, useBrand, Feature, FeatureGrid, Grid, Hero, Panel, PlanCard, SiteFooter, SiteHeader, SitePage, SiteSection, Stack } from '../src/index.js';
+import { ButtonLink, Canopy, useBrand, Feature, FeatureGrid, Grid, Hero, Panel, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase, Stack } from '../src/index.js';
 
 const meta = { title: 'Public site' } satisfies Meta;
 export default meta;
@@ -92,7 +92,7 @@ export const HeroWithVisual: Story = {
         <Panel>
           <Stack gap={3}>
             <strong>A picture of the product</strong>
-            <span className="cn-muted">Use real components, not a screenshot.</span>
+            <span className="cn-muted">Real components, or a Screenshot of the product (see below).</span>
           </Stack>
         </Panel>
       }
@@ -145,5 +145,61 @@ export const FullPage: Story = {
       <SiteSection id="features" eyebrow="What it does" title="Features">{features}</SiteSection>
       <SiteSection id="pricing" tone="sunk" align="center" title="Pricing">{plans}</SiteSection>
     </SitePage>
+  ),
+};
+
+// A stand-in for a real screenshot: an app frame of plain blocks, in a light and a dark copy.
+const frame = (ground: string, side: string, panel: string, line: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="${ground}"/><rect x="12" y="12" width="260" height="776" rx="18" fill="${side}"/><rect x="284" y="12" width="984" height="776" rx="18" fill="${panel}"/>${[0, 1, 2, 3, 4, 5, 6]
+      .map((i) => `<rect x="320" y="${120 + i * 84}" width="${600 - (i % 3) * 90}" height="18" rx="9" fill="${line}"/><rect x="320" y="${148 + i * 84}" width="260" height="12" rx="6" fill="${line}" opacity=".5"/>`)
+      .join('')}<rect x="320" y="44" width="300" height="36" rx="10" fill="${line}"/></svg>`,
+  )}`;
+const lightShot = frame('#EFEEEA', '#15191C', '#FFFFFF', '#E3E1DC');
+const darkShot = frame('#0B0D0E', '#101315', '#181C1F', '#2A3034');
+
+/** A framed screenshot. With darkSrc, a visitor whose system is dark sees the dark copy. */
+export const ScreenshotFrame: Story = {
+  name: 'Screenshot',
+  render: () => (
+    <div style={{ maxWidth: 720 }}>
+      <Screenshot src={lightShot} darkSrc={darkShot} width={1280} height={800} alt="The app's main screen, with a list of items." caption="A caption says what to notice." />
+    </div>
+  ),
+};
+
+export const HeroWithScreenshot: Story = {
+  name: 'Hero with a screenshot',
+  render: () => (
+    <Hero
+      title="Say what it does in a few words."
+      lead="A real screenshot of the product beside the words."
+      actions={<ButtonLink href="#" variant="primary" size="lg">Start free</ButtonLink>}
+      visual={<Screenshot src={lightShot} darkSrc={darkShot} width={1280} height={800} alt="The app's main screen." loading="eager" />}
+    />
+  ),
+};
+
+/** Words beside a picture, alternating sides down the page. On a phone the words always come first. */
+export const Showcase: Story = {
+  render: () => (
+    <SiteSection eyebrow="How it works" title="A story told in steps" lead="Each step is a SiteShowcase: an eyebrow, a heading, a line or two, a few points and a picture.">
+      <SiteShowcase
+        eyebrow="Step 1"
+        title="Start with the thing people came for."
+        points={['One short point', 'Another short point']}
+        visual={<Screenshot src={lightShot} darkSrc={darkShot} width={1280} height={800} alt="The app's main screen." />}
+      >
+        <p>One or two sentences on what happens here and why it matters.</p>
+      </SiteShowcase>
+      <SiteShowcase
+        reverse
+        eyebrow="Step 2"
+        title="Then show what comes next."
+        visual={<Screenshot src={lightShot} darkSrc={darkShot} width={1280} height={800} alt="The app's main screen." caption="Captions are optional." />}
+      >
+        <p>The picture moves to the left, so the eye zigzags down the page.</p>
+      </SiteShowcase>
+    </SiteSection>
   ),
 };
