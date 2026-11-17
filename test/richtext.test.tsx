@@ -330,6 +330,8 @@ describe('RichText', () => {
     await render(<RichText label="Message" value={'Hi **there**\n\n<script>alert(1)</script><img src=x onerror=alert(1)>'} />);
     const doc = host.querySelector('[role="document"]')!;
     expect(doc.getAttribute('contenteditable')).toBe('false');
+    // Read-only by role; aria-readonly is not an allowed attribute on a document.
+    expect(doc.hasAttribute('aria-readonly')).toBe(false);
     expect(doc.querySelector('strong')?.textContent).toBe('there');
     expect(doc.querySelector('script')).toBeNull();
     expect(doc.querySelector('[onerror]')).toBeNull();
