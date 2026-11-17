@@ -184,6 +184,11 @@ export interface TabsProps<T extends string> {
  * Tabs over a panel. Tab lands on the picked tab; the arrows, Home and End pick another.
  * For a switch that changes how one view looks rather than what it shows, use Segmented.
  */
+/** The tab button for a value, compared as data so a value with a quote or backslash cannot break a selector. */
+function tabOf(list: HTMLElement | null | undefined, value: string | undefined) {
+  return [...(list?.querySelectorAll<HTMLButtonElement>('[role=tab]') ?? [])].find((t) => t.dataset.value === value);
+}
+
 export function Tabs<T extends string>({ label, value, tabs, onChange, className }: TabsProps<T>) {
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
@@ -192,7 +197,7 @@ export function Tabs<T extends string>({ label, value, tabs, onChange, className
   // a later tab (or moves to one by arrow key) shows which. Only the list scrolls, never the page.
   useEffect(() => {
     const el = list.current;
-    const tab = el?.querySelector<HTMLElement>(`[data-value="${current?.value}"]`);
+    const tab = tabOf(el, current?.value);
     if (!el || !tab || el.scrollWidth <= el.clientWidth) return;
     const left = tab.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
     if (left < el.scrollLeft) el.scrollLeft = left;
@@ -206,7 +211,7 @@ export function Tabs<T extends string>({ label, value, tabs, onChange, className
     e.preventDefault();
     const next = tabs[(to + tabs.length) % tabs.length]!;
     onChange(next.value);
-    requestAnimationFrame(() => list.current?.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus());
+    requestAnimationFrame(() => tabOf(list.current, next.value)?.focus());
   }
   return (
     <div className={cx('cn-tabs', className)}>

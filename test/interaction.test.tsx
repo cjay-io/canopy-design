@@ -285,4 +285,10 @@ describe('Tabs on a narrow screen', () => {
     // Already in sight: left alone.
     expect(list.scrollLeft).toBe(100);
   });
+
+  it('takes any tab value, quotes and backslashes included', () => {
+    const odd = [{ value: 'say "hi"', label: 'Quote', content: 'q' }, { value: 'a\\b', label: 'Slash', content: 's' }];
+    expect(() => act(() => root.render(<Tabs label="Odd" value={'say "hi"'} onChange={() => {}} tabs={odd} />))).not.toThrow();
+    expect(host.querySelector('[aria-selected=true]')?.textContent).toBe('Quote');
+  });
 });
