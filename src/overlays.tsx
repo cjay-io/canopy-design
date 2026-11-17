@@ -188,6 +188,16 @@ export function Tabs<T extends string>({ label, value, tabs, onChange, className
   const base = useId();
   const list = useRef<HTMLDivElement>(null);
   const current = tabs.find((t) => t.value === value) ?? tabs[0];
+  // A tab list wider than the screen scrolls sideways; keep the chosen tab in sight, so a page that opens on
+  // a later tab (or moves to one by arrow key) shows which. Only the list scrolls, never the page.
+  useEffect(() => {
+    const el = list.current;
+    const tab = el?.querySelector<HTMLElement>(`[data-value="${current?.value}"]`);
+    if (!el || !tab || el.scrollWidth <= el.clientWidth) return;
+    const left = tab.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    if (left < el.scrollLeft) el.scrollLeft = left;
+    else if (left + tab.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollLeft = left + tab.offsetWidth - el.clientWidth;
+  }, [current?.value]);
   function onKey(e: KeyboardEvent) {
     const at = tabs.findIndex((t) => t.value === current?.value);
     const to =

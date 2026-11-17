@@ -188,7 +188,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
-| `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. |
+| `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
 | `BottomSheet` | A modal for one short task (add an item, pick how to send). Docked to the bottom edge on a phone with a grab handle, centred like a dialog above 720px. `footer` stays put while the body scrolls. Closes on Close, Escape, a tap on the veil, or a drag down. |
@@ -249,7 +249,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `Tag` | A category label, colored from the tag palette. |
 | `Badge` | A count or status in the accent tint, such as "12 open". |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
-| `Tabs` | Switch between panels of one place, such as settings sections. |
+| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |

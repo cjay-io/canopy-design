@@ -122,15 +122,19 @@ export function AccountMenu({ name, detail, sync, items, variant = 'footer', lab
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-label={`${label}: ${name}, ${words}`}
+        // The footer shows the name and detail, so they name the button (WCAG 2.5.3, label in name): someone
+        // using voice control says what they see. The menu's purpose and the sync state follow, unseen. With the
+        // avatar alone (sheet) nothing is written, so an aria-label names it.
+        aria-label={variant === 'footer' ? undefined : `${label}: ${name}, ${words}`}
         onClick={() => (open ? close() : show('first'))}
         onKeyDown={onButtonKey}
       >
         <SyncAvatar name={name} sync={sync} />
         {variant === 'footer' ? (
-          <span className="cn-account-text" aria-hidden="true">
+          <span className="cn-account-text">
             <span className="cn-account-name">{name}</span>
             <span className="cn-account-detail">{detail ?? words}</span>
+            <span className="cn-visually-hidden">{`, ${label}${detail ? `, ${words}` : ''}`}</span>
           </span>
         ) : null}
       </button>
