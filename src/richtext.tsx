@@ -537,7 +537,8 @@ export function RichText({ value, label, resolveImage, className }: RichTextProp
       editable: false,
       onCreate: ({ editor: made }) => repair(made),
       editorProps: {
-        attributes: { role: 'document', 'aria-readonly': 'true', ...(label && { 'aria-label': label }), class: cx('cn-prose', className) },
+        // A document is read-only by its role: aria-readonly is not allowed on it (axe aria-allowed-attr, critical).
+        attributes: { role: 'document', ...(label && { 'aria-label': label }), class: cx('cn-prose', className) },
       },
     },
     [value],

@@ -57,6 +57,20 @@ export const TabsExample: Story = {
   },
 };
 
+/** More tabs than fit: the list scrolls sideways and keeps the chosen tab in sight, even when the page opens on a late one. */
+export const TabsNarrow: Story = {
+  name: 'Tabs, more than fit',
+  render: function Render() {
+    const names = ['General', 'Billing', 'Members', 'Groups', 'Templates', 'Email', 'Privacy', 'Tokens'];
+    const [tab, setTab] = useState('Templates');
+    return (
+      <div style={{ maxWidth: 340 }}>
+        <Tabs label="Settings" value={tab} onChange={setTab} tabs={names.map((n) => ({ value: n, label: n, content: <p style={{ margin: 0 }}>{n} settings.</p> }))} />
+      </div>
+    );
+  },
+};
+
 function SideNav() {
   return (
     <Sidebar brandHref="#" top={<NavSearch href="#" />}>
