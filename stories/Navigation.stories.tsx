@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import {
-  AccountMenu, BottomSheet, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, Sidebar, Stack, StickyActionBar, SyncAvatar, TabBar, TabBarItem, Tabs,
+  AccountMenu, BottomSheet, Button, Canopy, CommandMenu, NavCallout, Drawer, Icon, IconButton, Kbd, Menu, NavGroup, NavItem, NavList, NavSearch, AppShell, PageHeader, Sidebar, TopBar, TopBarItem, TopBarLabel, Stack, StickyActionBar, SyncAvatar, TabBar, TabBarItem, Tabs,
   TextField, Switch, useBrand,
 } from '../src/index.js';
 
@@ -340,5 +340,71 @@ export const PhoneTabBar: Story = {
         <TabBarItem href="#" icon="menu">More</TabBarItem>
       </TabBar>
     </div>
+  ),
+};
+
+function Bar({ items = ['Overview', 'Projects', 'Reports', 'Settings'], actions = true, current = 0 }: { items?: string[]; actions?: boolean; current?: number }) {
+  return (
+    <TopBar
+      homeHref="#"
+      label="Main"
+      actions={
+        actions ? (
+          <>
+            <a className="cn-btn" href="#">Status</a>
+            <Button><TopBarLabel long="Ask the helper" short="Helper" /></Button>
+            <AccountMenu variant="bar" name="Ada Lovelace" sync="synced" items={[{ id: 'out', label: 'Sign out', onSelect: noop }]} />
+          </>
+        ) : undefined
+      }
+    >
+      {items.map((n, i) => (
+        <TopBarItem key={n} href="#" current={i === current}>{n}</TopBarItem>
+      ))}
+    </TopBar>
+  );
+}
+
+/** Wide: the name shows. Four items, a status link, a helper button and the account button. */
+export const TopBarWide: Story = {
+  name: 'Top bar, wide',
+  parameters: { page: true },
+  render: () => (
+    <AppShell top={<Bar />}>
+      <PageHeader title="Overview" />
+    </AppShell>
+  ),
+};
+
+/** Between 720px and 1100px the name hides (the home link keeps its name) and labels shorten. */
+export const TopBarCompact: Story = {
+  name: 'Top bar, compact (tablet)',
+  parameters: { page: true, viewport: { defaultViewport: 'tablet' } },
+  render: () => (
+    <AppShell top={<Bar />}>
+      <PageHeader title="Overview" />
+    </AppShell>
+  ),
+};
+
+/** Without actions, with a brand label. */
+export const TopBarNoActions: Story = {
+  name: 'Top bar, no actions',
+  parameters: { page: true },
+  render: () => (
+    <AppShell top={<Bar actions={false} />}>
+      <PageHeader title="Overview" />
+    </AppShell>
+  ),
+};
+
+/** A long list never wraps: the nav scrolls sideways and the actions stay in place. */
+export const TopBarLongList: Story = {
+  name: 'Top bar, long list of items',
+  parameters: { page: true, viewport: { defaultViewport: 'tablet' } },
+  render: () => (
+    <AppShell top={<Bar items={['Overview', 'Projects', 'Reports', 'Calendar', 'Messages', 'Files', 'Billing', 'Members', 'Settings']} />}>
+      <PageHeader title="Overview" />
+    </AppShell>
   ),
 };

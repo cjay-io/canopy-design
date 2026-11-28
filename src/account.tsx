@@ -53,8 +53,8 @@ export interface AccountMenuProps {
   detail?: string;
   sync: SyncState;
   items: MenuItem[];
-  /** footer: in the sidebar foot, opening upward. sheet: a phone tab, opening as a bottom sheet. */
-  variant?: 'footer' | 'sheet';
+  /** footer: in the sidebar foot, opening upward. sheet: a phone tab, opening as a bottom sheet. bar: the avatar alone at the end of a `TopBar`, opening downward. */
+  variant?: 'footer' | 'sheet' | 'bar';
   /** The button's accessible name, before the sync state. */
   label?: string;
 }
