@@ -799,3 +799,32 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-nav-item { min-height: 44px; }
   .cn-actionbar .cn-btn { min-height: 44px; }
 }
+
+/* TopBar: one dark row above the work panel. Never wraps; compact between 720px and 1100px. */
+.cn-shell[data-top="true"] { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.cn-shell-column { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--cn-space-4); flex: 1; }
+.cn-shell[data-top="true"] .cn-shell-main { flex: 999 1 500px; }
+.cn-topbar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--cn-space-4); min-height: 56px; padding: 6px 14px; background: var(--cn-nav); color: var(--cn-nav-text); border-radius: var(--cn-radius-shell); font-size: 13.5px; position: relative; z-index: 35; }
+.cn-topbar :focus-visible { outline-color: var(--cn-accent-on-dark); }
+.cn-topbar-home { display: flex; align-items: center; gap: 9px; flex: none; min-height: 44px; padding: 0 6px; border-radius: 10px; color: inherit; text-decoration: none; }
+.cn-topbar-name { font-family: var(--cn-font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: #FFFFFF; white-space: nowrap; }
+.cn-topbar .cn-brand-label { color: var(--cn-accent-on-dark); }
+.cn-topbar-nav { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.cn-topbar-item { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--cn-nav-text); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.cn-topbar-item:hover { background: var(--cn-nav-raised); color: #FFFFFF; }
+.cn-topbar-item[aria-current="page"] { background: var(--cn-accent-active); color: #FFFFFF; font-weight: 700; }
+.cn-topbar-actions { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.cn-topbar-short { display: none; }
+.cn-topbar .cn-btn, .cn-topbar a.cn-btn { min-height: 44px; background: transparent; border-color: var(--cn-nav-muted); color: var(--cn-nav-text); }
+.cn-topbar .cn-btn:hover:not(:disabled) { background: var(--cn-nav-raised); color: #FFFFFF; }
+.cn-topbar .cn-account { flex: none; }
+.cn-topbar .cn-account-button { width: auto; min-height: 44px; min-width: 44px; justify-content: center; }
+.cn-account[data-variant="bar"] .cn-menu { top: calc(100% + 6px); right: 0; left: auto; }
+@media (max-width: 1099px) {
+  .cn-topbar { gap: var(--cn-space-2); padding: 6px 10px; }
+  .cn-topbar-name { display: none; }
+  .cn-topbar-item { padding: 0 10px; }
+  .cn-topbar .cn-btn { padding: 0 10px; }
+  .cn-topbar-long { display: none; }
+  .cn-topbar-short { display: inline; }
+}

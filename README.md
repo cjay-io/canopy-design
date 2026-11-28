@@ -182,13 +182,14 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | Component | Use it for |
 | --- | --- |
 | `Canopy` | The root of every screen. Takes `brand`, an optional `theme` and an optional `confirmStyle` (`hold`, the default, or `dialog`). Sets `--cn-accent`. |
-| `AppShell` | The app frame: `nav` (a `Sidebar`), the white work panel, and an optional `aside` details panel. |
+| `AppShell` | The app frame: `nav` (a `Sidebar`) or `top` (a `TopBar`), the white work panel, and an optional `aside` details panel. |
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
+| `TopBar`, `TopBarItem`, `TopBarLabel` | A one-row dark bar for an app with a few top-level places: the mark and name as the home link, a `nav` of links (`current` sets `aria-current` and the accent tint) and an `actions` area on the right (buttons, a status link, `AccountMenu variant="bar"`). It never wraps. From 720px to 1100px the name hides and `TopBarLabel long="Ask the helper" short="Helper"` shows its short form. Under 720px use a `TabBar`. Buttons in `actions` are drawn quiet and bordered for the dark ground. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
 | `BottomSheet` | A modal for one short task (add an item, pick how to send). Docked to the bottom edge on a phone with a grab handle, centred like a dialog above 720px. `footer` stays put while the body scrolls. Closes on Close, Escape, a tap on the veil, or a drag down. |

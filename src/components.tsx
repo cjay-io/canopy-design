@@ -47,24 +47,97 @@ export function Avatar({ initials, className, style }: { initials: string; class
 /* Layout */
 
 export interface AppShellProps {
-  nav: ReactNode;
+  /** A `Sidebar`, drawn beside the work panel. Leave it out when the app uses `top`. */
+  nav?: ReactNode;
+  /** A `TopBar`, drawn above the work panel in place of a sidebar. Under 720px use a `TabBar` instead. */
+  top?: ReactNode;
   aside?: ReactNode;
   asideLabel?: string;
   children: ReactNode;
 }
 
-/** Dark sidebar card, white work panel and an optional details panel. */
-export function AppShell({ nav, aside, asideLabel = 'Details', children }: AppShellProps) {
-  return (
-    <div className="cn-shell">
-      {nav}
+/** Dark sidebar card (or a top bar), white work panel and an optional details panel. */
+export function AppShell({ nav, top, aside, asideLabel = 'Details', children }: AppShellProps) {
+  const content = (
+    <>
       <main className="cn-shell-main">{children}</main>
       {aside ? (
         <aside className="cn-shell-aside" aria-label={asideLabel}>
           {aside}
         </aside>
       ) : null}
+    </>
+  );
+  if (top) {
+    return (
+      <div className="cn-shell" data-top="true">
+        {top}
+        <div className="cn-shell-column">{content}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="cn-shell">
+      {nav}
+      {content}
     </div>
+  );
+}
+
+export interface TopBarProps {
+  /** The nav's accessible name. */
+  label?: string;
+  /** Where the mark and name lead. */
+  homeHref: string;
+  /** Right-hand area: buttons, a status link, an `AccountMenu variant="bar"`. */
+  actions?: ReactNode;
+  id?: string;
+  className?: string;
+  /** `TopBarItem`s. */
+  children: ReactNode;
+}
+
+/**
+ * A one-row dark bar for an app with a few top-level places: the mark and name as a home link, a nav of
+ * links, and an actions area. It never wraps. Between 720px and 1100px the name hides and `TopBarLabel`s
+ * shorten. Below 720px use a `TabBar`.
+ */
+export function TopBar({ label = 'Main', homeHref, actions, id, className, children }: TopBarProps) {
+  const { name, label: stage } = useBrand();
+  return (
+    <header id={id} className={cx('cn-topbar', className)}>
+      <a className="cn-topbar-home" href={homeHref} aria-label={`${name} home`}>
+        <Mark size="md" />
+        <span className="cn-topbar-name" aria-hidden="true">
+          {name}
+          {stage ? <> <span className="cn-brand-label">{stage}</span></> : null}
+        </span>
+      </a>
+      <nav className="cn-topbar-nav" aria-label={label}>
+        {children}
+      </nav>
+      {actions ? <div className="cn-topbar-actions">{actions}</div> : null}
+    </header>
+  );
+}
+
+export interface TopBarItemProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
+  /** Marks the page you are on: aria-current and the accent tint. */
+  current?: boolean;
+}
+
+export function TopBarItem({ current, className, ...rest }: TopBarItemProps) {
+  return <a className={cx('cn-topbar-item', className)} aria-current={current ? 'page' : undefined} {...rest} />;
+}
+
+/** Text with a long and a short form. The short one shows between 720px and 1100px, such as "Helper" for "Ask the helper". */
+export function TopBarLabel({ long, short }: { long: string; short: string }) {
+  return (
+    <>
+      <span className="cn-topbar-long">{long}</span>
+      <span className="cn-topbar-short">{short}</span>
+    </>
   );
 }
 
