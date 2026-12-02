@@ -66,7 +66,7 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
            }
          >
            <PageHeader title="Master resume" />
-           â€¦
+           …
          </AppShell>
        </Canopy>
      );
@@ -116,7 +116,7 @@ These hold in every app. They are what keeps three apps looking like one family.
 
 1. **Build screens from Canopy components first.** Look in the [catalog](#component-catalog) before writing markup. If two apps would need the same piece, it belongs in Canopy: add it here (with a story) rather than in the app.
 2. **No inline layout styles.** Use `Stack`, `Inline`, `Grid` and `Section` for spacing and grouping. Their `gap` takes Canopy's spacing steps (1 to 8, 4px to 32px), so spacing stays on the scale.
-3. **Colors come from tokens.** Use `var(--cn-â€¦)` custom properties, never hex values, in app CSS. The only hex an app writes is its accent in `brand.ts`. Category colors for tags and nav tiles come from the tag palette (`--cn-tag-blue` and friends, or `tokens.color.tag`).
+3. **Colors come from tokens.** Use `var(--cn-…)` custom properties, never hex values, in app CSS. The only hex an app writes is its accent in `brand.ts`. Category colors for tags and nav tiles come from the tag palette (`--cn-tag-blue` and friends, or `tokens.color.tag`).
 4. **Keep it accessible as drawn.** Real buttons, links and inputs. Every icon-only control gets a `label`. Text reads at 4.5:1 in both themes: the Storybook Accessibility panel flags problems, and Canopy's own tests check its tokens.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
@@ -145,7 +145,7 @@ Start from what the app is for, not from a color you like:
 - **Creative or personal** (notes, journals, hobbies): violets, magentas, warm reds.
 - **Energetic or time-bound** (fitness, deadlines, events): oranges and deep ambers.
 
-Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154Â°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90Â°). Pick a hue at least about 40 degrees away from both on the color wheel.
+Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90°). Pick a hue at least about 40 degrees away from both on the color wheel.
 
 Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
 
@@ -273,7 +273,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
 | `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. For a chat's message box: `tools="basic"` (bold, italic, code, lists), `rows` and `maxRows` (height in lines), `onSubmit` (Enter sends, Shift+Enter breaks the line, Enter in a list still adds an item), `onPasteText` (return true to keep a long paste out, such as to attach it as a file) and `hideLabel`. |
 | `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
-| `SaveStatus` | "Savingâ€¦", "Saved" or "Not saved" next to a title, for pages that save as you type. |
+| `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
 
 ### Content
 
@@ -297,7 +297,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
-| `Kbd` | A key cap, such as the K in âŒ˜K. |
+| `Kbd` | A key cap, such as the K in ⌘K. |
 | `Icon` | Canopy's line icons. `iconNames` lists them; `label` makes one meaningful to screen readers. |
 
 ### Feedback and overlays
@@ -310,7 +310,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
-| `CommandMenu` | The âŒ˜K list of actions and places, filtered as you type. The app decides the shortcut. |
+| `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
 
 ### Public site (`@cjay-io/canopy-blocks`)
@@ -349,7 +349,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 ```tsx
 <PageHeader title="Inbox" badge={<Badge>{open.length} open</Badge>} actions={<Button variant="primary" icon="plus">Add</Button>} />
 <Inline justify="between">
-  <Chips label="Filter">â€¦</Chips>
+  <Chips label="Filter">…</Chips>
   <Segmented label="Layout" value={layout} options={layouts} onChange={setLayout} />
 </Inline>
 {open.length === 0 ? (
@@ -358,7 +358,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
   <Section title="Today" count={today.length} size="sm">
     <List label="Today">
       {today.map((t) => (
-        <Row key={t.id} lead={<Check label={`Complete ${t.title}`} />} title={t.title} meta={<Tag color="var(--cn-tag-blue)">Work</Tag>} actions={<Menu label={`More for ${t.title}`} iconOnly items={â€¦} />} />
+        <Row key={t.id} lead={<Check label={`Complete ${t.title}`} />} title={t.title} meta={<Tag color="var(--cn-tag-blue)">Work</Tag>} actions={<Menu label={`More for ${t.title}`} iconOnly items={…} />} />
       ))}
     </List>
   </Section>
@@ -372,11 +372,11 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 <Tabs label="Settings" value={tab} onChange={setTab} tabs={[
   { value: 'general', label: 'General', content: (
     <Stack gap={6}>
-      <Switch label="Start the week on Monday" checked={monday} onChange={â€¦} />
-      <RadioGroup label="Paper size" value={size} onChange={setSize} options={â€¦} direction="row" />
+      <Switch label="Start the week on Monday" checked={monday} onChange={…} />
+      <RadioGroup label="Paper size" value={size} onChange={setSize} options={…} direction="row" />
     </Stack>
   ) },
-  { value: 'account', label: 'Account', content: <Grid><TextField label="Name" â€¦ /><TextField label="Email" â€¦ /></Grid> },
+  { value: 'account', label: 'Account', content: <Grid><TextField label="Name" … /><TextField label="Email" … /></Grid> },
 ]} />
 ```
 
@@ -453,7 +453,7 @@ It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on i
 One-time setup:
 
 1. Cloudflare Zero Trust is turned on for the account that holds `cjay.io` (any plan, including Free). One-time PIN sign-in is on by default.
-2. An API token with Account â€º Workers Scripts â€º Edit, Account â€º Access: Apps and Policies â€º Edit, and for the `cjay.io` zone: Workers Routes â€º Edit, DNS â€º Edit and Zone â€º Read.
+2. An API token with Account › Workers Scripts › Edit, Account › Access: Apps and Policies › Edit, and for the `cjay.io` zone: Workers Routes › Edit, DNS › Edit and Zone › Read.
 3. Repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ### Release

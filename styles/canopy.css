@@ -276,7 +276,7 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
   .cn-sheet-body { transition: none; }
 }
 
-/* â”€â”€ Base components â”€â”€ */
+/* ── Base components ── */
 
 /* Layout: Stack, Inline, Grid */
 .cn-stack { display: flex; flex-direction: column; gap: var(--cn-gap, var(--cn-space-5)); margin: 0; padding: 0; min-width: 0; }
