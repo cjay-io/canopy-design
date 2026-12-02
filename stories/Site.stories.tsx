@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ButtonLink, Canopy, useBrand, Feature, FeatureGrid, Grid, Hero, Panel, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase, Stack } from '../src/index.js';
+import { Canopy, useBrand, Grid, Panel, Stack } from '../src/index.js';
+import { ButtonLink, Feature, FeatureGrid, Hero, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase } from '../packages/blocks/src/index.js';
 
 const meta = { title: 'Public site' } satisfies Meta;
 export default meta;

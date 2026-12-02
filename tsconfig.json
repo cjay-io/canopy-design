@@ -9,7 +9,20 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@cjay-io/canopy": [
+        "./src/index.ts"
+      ]
+    }
   },
-  "include": ["src", "test", "demo", "stories", ".storybook"]
+  "include": [
+    "src",
+    "test",
+    "demo",
+    "stories",
+    ".storybook",
+    "packages/*/src",
+    "packages/*/test"
+  ]
 }

@@ -1,5 +1,7 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
 import '../styles/canopy.css';
+import '../packages/rich-text/styles/rich-text.css';
+import '../packages/blocks/styles/blocks.css';
 import { Canopy } from '../src/index.js';
 import { BRANDS } from '../stories/brands.js';
 

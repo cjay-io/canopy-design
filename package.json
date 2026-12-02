@@ -1,7 +1,7 @@
 {
   "name": "@cjay-io/canopy",
   "version": "0.3.0",
-  "description": "Canopy, the shared design system: tokens, CSS and React components.",
+  "description": "Canopy core: shared tokens, CSS and React components, without optional editors or marketing blocks.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.3.0",
@@ -34,7 +34,7 @@
     "url": "git+https://github.com/cjay-io/canopy-design.git"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && pnpm -r run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "demo": "vite demo",
@@ -63,14 +63,5 @@
     "typescript": "~5.9.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.4"
-  },
-  "dependencies": {
-    "@tiptap/extension-image": "^3.32.0",
-    "@tiptap/extension-list": "^3.32.0",
-    "@tiptap/extension-table": "^3.32.0",
-    "@tiptap/markdown": "^3.32.0",
-    "@tiptap/pm": "^3.32.0",
-    "@tiptap/react": "^3.32.0",
-    "@tiptap/starter-kit": "^3.32.0"
   }
 }
