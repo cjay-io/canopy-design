@@ -105,13 +105,57 @@ export const SidebarWithBrandLabel: Story = {
 
 export const SyncStates: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
+      <figure style={{ margin: 0, display: 'grid', justifyItems: 'center', gap: 8 }}>
+        <SyncAvatar name="Ada Lovelace" size={40} />
+        <figcaption style={{ fontSize: 12 }}><code>omitted</code></figcaption>
+      </figure>
       {(['synced', 'syncing', 'offline', 'signin'] as const).map((sync) => (
         <figure key={sync} style={{ margin: 0, display: 'grid', justifyItems: 'center', gap: 8 }}>
           <SyncAvatar name="Ada Lovelace" sync={sync} size={40} />
           <figcaption style={{ fontSize: 12 }}><code>{sync}</code></figcaption>
         </figure>
       ))}
+    </div>
+  ),
+};
+
+export const AccountWithoutSync: Story = {
+  name: 'Account menu without sync',
+  parameters: { page: true },
+  render: () => (
+    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', minHeight: 420, padding: 10 }}>
+      <Sidebar
+        brandHref="#"
+        footer={
+          <AccountMenu
+            name="Sam Rivera"
+            detail="Owner"
+            items={[
+              { id: 'settings', label: 'Settings', icon: <Icon name="settings" />, onSelect: noop },
+              { id: 'out', label: 'Sign out', icon: <Icon name="signOut" />, divider: true, onSelect: noop },
+            ]}
+          />
+        }
+      >
+        <NavGroup>
+          <NavItem href="#" icon="inbox" current>Projects</NavItem>
+          <NavItem href="#" icon="user">Members</NavItem>
+        </NavGroup>
+      </Sidebar>
+      <Sidebar
+        brandHref="#"
+        footer={
+          <AccountMenu
+            name="Sam Rivera"
+            items={[{ id: 'out', label: 'Sign out', icon: <Icon name="signOut" />, onSelect: noop }]}
+          />
+        }
+      >
+        <NavGroup>
+          <NavItem href="#" icon="inbox" current>Name only</NavItem>
+        </NavGroup>
+      </Sidebar>
     </div>
   ),
 };

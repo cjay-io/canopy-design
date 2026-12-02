@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AccountMenu, Canopy, Kbd, Segmented, Select, SignInScreen, Toast, initialsOf, maskEmail, nameFromEmail } from '../src/index.js';
+import { AccountMenu, Canopy, Kbd, Segmented, Select, SignInScreen, SyncAvatar, Toast, initialsOf, maskEmail, nameFromEmail } from '../src/index.js';
 
 const brand = { name: 'notes', accent: '#5B3BE0', glyph: 'N' };
 const noop = () => {};
@@ -57,6 +57,51 @@ describe('account components', () => {
   it('names the avatar-only account button with an aria-label', () => {
     const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" variant="sheet" items={[]} />);
     expect(html).toContain('aria-label="Account: Sam Lee, Offline"');
+  });
+
+  it('omits sync ring and status from footer AccountMenu when sync is omitted', () => {
+    const withDetail = renderToStaticMarkup(<AccountMenu name="Sam Lee" detail="Owner" items={[]} />);
+    expect(withDetail).not.toContain('cn-avatar-ring');
+    expect(withDetail).not.toContain('data-sync');
+    expect(withDetail).not.toContain('aria-label="Account');
+    expect(withDetail).not.toContain('undefined');
+    expect(withDetail).not.toContain('Synced');
+    expect(withDetail).toContain('class="cn-avatar"');
+    expect(withDetail).toContain('aria-hidden="true"');
+    expect(withDetail).toContain('<span class="cn-account-name">Sam Lee</span><span class="cn-account-detail">Owner</span><span class="cn-visually-hidden">, Account</span>');
+
+    const nameOnly = renderToStaticMarkup(<AccountMenu name="Sam Lee" items={[]} />);
+    expect(nameOnly).not.toContain('cn-avatar-ring');
+    expect(nameOnly).not.toContain('data-sync');
+    expect(nameOnly).not.toContain('cn-account-detail');
+    expect(nameOnly).not.toContain('undefined');
+    expect(nameOnly).toContain('<span class="cn-account-name">Sam Lee</span><span class="cn-visually-hidden">, Account</span>');
+  });
+
+  it('omits sync status from sheet AccountMenu aria-label when sync is omitted', () => {
+    const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" variant="sheet" items={[]} />);
+    expect(html).toContain('aria-label="Account: Sam Lee"');
+    expect(html).not.toContain('cn-avatar-ring');
+    expect(html).not.toContain('data-sync');
+    expect(html).not.toContain('undefined');
+  });
+
+  it('draws SyncAvatar without a ring when sync is omitted, and preserves all sync states', () => {
+    const plain = renderToStaticMarkup(<SyncAvatar name="Sam Lee" />);
+    expect(plain).not.toContain('cn-avatar-ring');
+    expect(plain).not.toContain('data-sync');
+    expect(plain).not.toContain('cn-avatar-badge');
+    expect(plain).toContain('class="cn-avatar"');
+    expect(plain).toContain('aria-hidden="true"');
+    expect(plain).toContain('>SL<');
+
+    for (const sync of ['synced', 'syncing', 'offline', 'signin'] as const) {
+      const html = renderToStaticMarkup(<SyncAvatar name="Sam Lee" sync={sync} />);
+      expect(html).toContain('class="cn-avatar-ring"');
+      expect(html).toContain(`data-sync="${sync}"`);
+      if (sync === 'signin') expect(html).toContain('class="cn-avatar-badge"');
+      else expect(html).not.toContain('cn-avatar-badge');
+    }
   });
 
   it('offers "Continue as" for a remembered account, in the brand frame', () => {

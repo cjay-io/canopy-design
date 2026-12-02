@@ -54,4 +54,13 @@ describe('TopBar', () => {
     expect(html).toContain('data-variant="bar"');
     expect(html).toContain('aria-label="Account: Ada Lovelace, Synced"');
   });
+
+  it('omits sync ring and status from bar AccountMenu when sync is omitted', () => {
+    const html = render(<AccountMenu variant="bar" name="Ada Lovelace" items={[]} />);
+    expect(html).toContain('data-variant="bar"');
+    expect(html).toContain('aria-label="Account: Ada Lovelace"');
+    expect(html).not.toContain('cn-avatar-ring');
+    expect(html).not.toContain('data-sync');
+    expect(html).not.toContain('undefined');
+  });
 });
