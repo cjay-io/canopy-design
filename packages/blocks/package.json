@@ -1,0 +1,42 @@
+{
+  "version": "0.3.0",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cjay-io/canopy-design.git"
+  },
+  "name": "@cjay-io/canopy-blocks",
+  "description": "Optional Canopy blocks components.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./blocks.css": "./dist/blocks.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build.mjs .",
+    "prepack": "node ../../scripts/build.mjs ."
+  },
+  "peerDependencies": {
+    "@cjay-io/canopy": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

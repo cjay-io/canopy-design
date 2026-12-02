@@ -1,8 +1,5 @@
 import { useId, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
-import { Mark, type ButtonVariant } from './components.js';
-import { cx } from './cx.js';
-import { Icon, type IconName } from './icons.js';
-import { useBrand } from './theme.js';
+import { Mark, type ButtonVariant, cx, Icon, type IconName, useBrand } from '@cjay-io/canopy';
 
 /* Public site: the pieces of a product's own marketing pages. They render on a server with no browser code. */
 

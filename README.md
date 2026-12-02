@@ -66,7 +66,7 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
            }
          >
            <PageHeader title="Master resume" />
-           …
+           â€¦
          </AppShell>
        </Canopy>
      );
@@ -77,13 +77,46 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
+### Packages and the 0.3 migration
+
+The pnpm workspace has three separately built and published packages. The repository root is core; the optional packages live under `packages/`.
+
+| Package | What it provides | CSS import |
+| --- | --- | --- |
+| `@cjay-io/canopy` | Core components, icons, tokens and the brand provider; no Tiptap dependencies | `@cjay-io/canopy/canopy.css` |
+| `@cjay-io/canopy-rich-text` | `RichTextField`, `RichText`, `AttachedFiles`, their types, `formatBytes`, `filesOf` and `safeImageUrl`; owns all seven Tiptap dependencies | `@cjay-io/canopy-rich-text/rich-text.css` |
+| `@cjay-io/canopy-blocks` | All public-site components, including `Screenshot` and `SiteShowcase`, and their types | `@cjay-io/canopy-blocks/blocks.css` |
+
+Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it. These GitHub Packages names remain in use until the public npm scope described in [the charter](docs/charter.md) is available.
+
+**Tickoff and Tailorleaf:** before upgrading, replace any git dependency pinned to a commit or tag with registry packages. A git install cannot install the sibling packages and resolve their workspace peers. Existing git pins keep working at their old commits. For the split release:
+
+```sh
+pnpm add @cjay-io/canopy@0.3.0
+# Add only what the app uses:
+pnpm add @cjay-io/canopy-rich-text@0.3.0 @cjay-io/canopy-blocks@0.3.0
+```
+
+Change all core imports from `@cjaymartin/canopy` to `@cjay-io/canopy`, including CSS and token imports, then remove the old dependency with `pnpm remove @cjaymartin/canopy`. Use the canonical core name for the siblings' peer dependency and keep a single core instance for the brand provider.
+
+```tsx
+import '@cjay-io/canopy/canopy.css';
+import '@cjay-io/canopy-rich-text/rich-text.css';
+import '@cjay-io/canopy-blocks/blocks.css';
+import { Canopy, Button } from '@cjay-io/canopy';
+import { RichTextField, RichText, AttachedFiles, type InlineImage } from '@cjay-io/canopy-rich-text';
+import { Hero, SiteHeader, SiteShowcase, Screenshot } from '@cjay-io/canopy-blocks';
+```
+
+Move rich-text and public-site imports (including types and helpers) out of the old core import; component props are unchanged. Keep one core CSS import, and add the optional CSS wherever those components render. An app using neither optional package needs only core. Grant each app repository Read access to all packages it installs under each package's **Manage Actions access**, using the same registry and token setup above. Publish the split release before updating app dependencies; these commands describe the target release, not packages already available.
+
 ## Rules for building on Canopy
 
 These hold in every app. They are what keeps three apps looking like one family.
 
 1. **Build screens from Canopy components first.** Look in the [catalog](#component-catalog) before writing markup. If two apps would need the same piece, it belongs in Canopy: add it here (with a story) rather than in the app.
 2. **No inline layout styles.** Use `Stack`, `Inline`, `Grid` and `Section` for spacing and grouping. Their `gap` takes Canopy's spacing steps (1 to 8, 4px to 32px), so spacing stays on the scale.
-3. **Colors come from tokens.** Use `var(--cn-…)` custom properties, never hex values, in app CSS. The only hex an app writes is its accent in `brand.ts`. Category colors for tags and nav tiles come from the tag palette (`--cn-tag-blue` and friends, or `tokens.color.tag`).
+3. **Colors come from tokens.** Use `var(--cn-â€¦)` custom properties, never hex values, in app CSS. The only hex an app writes is its accent in `brand.ts`. Category colors for tags and nav tiles come from the tag palette (`--cn-tag-blue` and friends, or `tokens.color.tag`).
 4. **Keep it accessible as drawn.** Real buttons, links and inputs. Every icon-only control gets a `label`. Text reads at 4.5:1 in both themes: the Storybook Accessibility panel flags problems, and Canopy's own tests check its tokens.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
@@ -112,7 +145,7 @@ Start from what the app is for, not from a color you like:
 - **Creative or personal** (notes, journals, hobbies): violets, magentas, warm reds.
 - **Energetic or time-bound** (fitness, deadlines, events): oranges and deep ambers.
 
-Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90°). Pick a hue at least about 40 degrees away from both on the color wheel.
+Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154Â°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90Â°). Pick a hue at least about 40 degrees away from both on the color wheel.
 
 Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
 
@@ -175,7 +208,7 @@ If an app genuinely needs one of these, change Canopy so every app gets it: open
 
 ## Component catalog
 
-Everything is exported from `@cjaymartin/canopy`. Props are typed and documented in the source, and each component's story shows it in use.
+Core entries are exported from `@cjay-io/canopy`; rich text and public-site entries come from the optional packages named below. Props are typed and documented in the source, and each component's story shows it in use.
 
 ### Root and shell
 
@@ -222,6 +255,8 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 
 ### Forms
 
+`RichTextField` and `AttachedFiles` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+
 | Component | Use it for |
 | --- | --- |
 | `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. They forward refs. |
@@ -238,9 +273,11 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
 | `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. For a chat's message box: `tools="basic"` (bold, italic, code, lists), `rows` and `maxRows` (height in lines), `onSubmit` (Enter sends, Shift+Enter breaks the line, Enter in a list still adds an item), `onPasteText` (return true to keep a long paste out, such as to attach it as a file) and `hideLabel`. |
 | `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
-| `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
+| `SaveStatus` | "Savingâ€¦", "Saved" or "Not saved" next to a title, for pages that save as you type. |
 
 ### Content
+
+`RichText` comes from `@cjay-io/canopy-rich-text`; the other entries come from core.
 
 | Component | Use it for |
 | --- | --- |
@@ -260,7 +297,7 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
-| `Kbd` | A key cap, such as the K in ⌘K. |
+| `Kbd` | A key cap, such as the K in âŒ˜K. |
 | `Icon` | Canopy's line icons. `iconNames` lists them; `label` makes one meaningful to screen readers. |
 
 ### Feedback and overlays
@@ -273,10 +310,10 @@ Everything is exported from `@cjaymartin/canopy`. Props are typed and documented
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
-| `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
+| `CommandMenu` | The âŒ˜K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
 
-### Public site
+### Public site (`@cjay-io/canopy-blocks`)
 
 For an app's own marketing pages. They use no browser code, so a static site generator can render them at build time (wrap the page in one `<Canopy>` so the brand reaches every piece).
 
@@ -295,6 +332,8 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### Helpers
 
+`formatBytes`, `filesOf` and `safeImageUrl` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+
 | Export | Use it for |
 | --- | --- |
 | `useBrand()` | Read the app's brand inside a component. |
@@ -310,7 +349,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 ```tsx
 <PageHeader title="Inbox" badge={<Badge>{open.length} open</Badge>} actions={<Button variant="primary" icon="plus">Add</Button>} />
 <Inline justify="between">
-  <Chips label="Filter">…</Chips>
+  <Chips label="Filter">â€¦</Chips>
   <Segmented label="Layout" value={layout} options={layouts} onChange={setLayout} />
 </Inline>
 {open.length === 0 ? (
@@ -319,7 +358,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
   <Section title="Today" count={today.length} size="sm">
     <List label="Today">
       {today.map((t) => (
-        <Row key={t.id} lead={<Check label={`Complete ${t.title}`} />} title={t.title} meta={<Tag color="var(--cn-tag-blue)">Work</Tag>} actions={<Menu label={`More for ${t.title}`} iconOnly items={…} />} />
+        <Row key={t.id} lead={<Check label={`Complete ${t.title}`} />} title={t.title} meta={<Tag color="var(--cn-tag-blue)">Work</Tag>} actions={<Menu label={`More for ${t.title}`} iconOnly items={â€¦} />} />
       ))}
     </List>
   </Section>
@@ -333,11 +372,11 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 <Tabs label="Settings" value={tab} onChange={setTab} tabs={[
   { value: 'general', label: 'General', content: (
     <Stack gap={6}>
-      <Switch label="Start the week on Monday" checked={monday} onChange={…} />
-      <RadioGroup label="Paper size" value={size} onChange={setSize} options={…} direction="row" />
+      <Switch label="Start the week on Monday" checked={monday} onChange={â€¦} />
+      <RadioGroup label="Paper size" value={size} onChange={setSize} options={â€¦} direction="row" />
     </Stack>
   ) },
-  { value: 'account', label: 'Account', content: <Grid><TextField label="Name" … /><TextField label="Email" … /></Grid> },
+  { value: 'account', label: 'Account', content: <Grid><TextField label="Name" â€¦ /><TextField label="Email" â€¦ /></Grid> },
 ]} />
 ```
 
@@ -364,7 +403,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 ## Tokens
 
 - `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
-- `styles/canopy.css`: the component classes (`cn-*`). It imports the tokens.
+- `styles/canopy.css`: core component classes (`cn-*`). It imports the tokens. Optional styles live in `packages/rich-text/styles/rich-text.css` and `packages/blocks/styles/blocks.css`.
 
 Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for small capitals, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
 
@@ -395,11 +434,13 @@ pnpm demo        # every component, with a brand switcher and ?theme=dark, ?scre
 pnpm storybook   # every component as stories, with brand and theme in the toolbar
 pnpm test
 pnpm typecheck
-pnpm build       # compiles src/ to dist/: ES modules, .d.ts files, the CSS and tokens
-pnpm check:pack  # packs the tarball, installs it in an empty project and renders from it
+pnpm build       # builds core, then both optional packages to their own dist/
+pnpm check:pack  # installs tarballs outside the workspace; checks core alone and both siblings
 ```
 
-The package publishes only `dist/`. Stories, tests and the demo import `src/` directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc` and then adds `'use client'` and copies the CSS and `tokens.json`. `scripts/pack-check.mjs` is what CI uses to prove the published package works for someone outside this repo: plain Node renders from it, and its types resolve under `NodeNext`.
+Each package publishes only its own `dist/`, README and license. Stories, tests and the demo import source directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc`, adds `'use client'` and copies each package's CSS (plus the core tokens). `pnpm --filter @cjay-io/canopy-rich-text build` or `pnpm --filter @cjay-io/canopy-blocks build` builds one sibling after core has been built. Each package also rebuilds itself on pack.
+
+`scripts/pack-check.mjs` installs the core tarball alone and rejects any Tiptap in its installed dependency tree, then installs all three tarballs together. It checks server rendering, shared branding, CSS exports, and types under both `NodeNext` and `Bundler`.
 
 ### Live samples
 
@@ -412,17 +453,17 @@ It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on i
 One-time setup:
 
 1. Cloudflare Zero Trust is turned on for the account that holds `cjay.io` (any plan, including Free). One-time PIN sign-in is on by default.
-2. An API token with Account › Workers Scripts › Edit, Account › Access: Apps and Policies › Edit, and for the `cjay.io` zone: Workers Routes › Edit, DNS › Edit and Zone › Read.
+2. An API token with Account â€º Workers Scripts â€º Edit, Account â€º Access: Apps and Policies â€º Edit, and for the `cjay.io` zone: Workers Routes â€º Edit, DNS â€º Edit and Zone â€º Read.
 3. Repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ### Release
 
-Bump `version` in `package.json` on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
+Bump `version` in all three package manifests together on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
 
 ```
 git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
 ```
 
-Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes the package to GitHub Packages with the workflow's own token. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
+Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages separately to GitHub Packages with the workflow's own token. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.

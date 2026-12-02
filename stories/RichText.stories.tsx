@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { AttachedFiles, Button, RichText, RichTextField, Stack, type AttachedFile, type InlineImage } from '../src/index.js';
+import { Button, Stack } from '../src/index.js';
+import { AttachedFiles, RichText, RichTextField, type AttachedFile, type InlineImage } from '../packages/rich-text/src/index.js';
 
 const meta = {
   title: 'Controls/Rich text',

@@ -6,9 +6,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Table, TableCell, TableHeader, TableRow, renderTableToMarkdown } from '@tiptap/extension-table';
 import { Markdown } from '@tiptap/markdown';
 import { TextSelection } from '@tiptap/pm/state';
-import { IconButton } from './components.js';
-import { cx } from './cx.js';
-import { Icon, type IconName } from './icons.js';
+import { IconButton, cx, Icon, type IconName } from '@cjay-io/canopy';
 
 /* Rich text: a field that edits Markdown as formatted text, the same text drawn read-only, and the files waiting to go with it. */
 

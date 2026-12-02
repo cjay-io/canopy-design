@@ -1,71 +1,103 @@
-// Checks the package as a stranger gets it: packs the tarball, installs it
-// into an empty project with npm, then renders components with plain Node
-// (no TypeScript, no bundler) and checks the CSS and tokens resolve.
+// Test registry-shaped tarballs outside the workspace, with no source aliases.
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('..', import.meta.url));
-const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'canopy-pack-'));
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
+const dirs = [root, join(root, 'packages/blocks'), join(root, 'packages/rich-text')];
+const packages = dirs.map((dir) => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')));
+const run = (cmd, args, cwd = work) => execFileSync(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
+const pnpm = (args, cwd) => run(process.execPath, [process.env.npm_execpath, ...args], cwd);
+// Windows cannot exec a .cmd shim directly. Invoke npm's JS entry point there.
+const npm = (args) => process.platform === 'win32'
+  ? run(process.execPath, [join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'), ...args])
+  : run('npm', args);
+const install = (...args) => npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', '--loglevel=error', ...args]);
+const check = (source) => {
+  writeFileSync(join(work, 'check.mjs'), source);
+  process.stdout.write(run(process.execPath, ['check.mjs']));
+};
 
 try {
-  const tarball = run('pnpm', ['pack', '--pack-destination', work], root).trim().split('\n').pop();
-  const files = run('tar', ['-tzf', tarball], work).split('\n').filter(Boolean);
-  const stray = files.filter((f) => !/^package\/(dist\/|package\.json$|README\.md$|LICENSE)/.test(f));
-  if (stray.length) throw new Error(`Unexpected files in the tarball:\n${stray.join('\n')}`);
-
+  assert(packages.every((pkg) => pkg.version === packages[0].version), 'Workspace package versions differ');
+  const tarballs = packages.map((pkg, i) => {
+    process.stdout.write(pnpm(['pack', '--pack-destination', work], dirs[i]));
+    const tarball = join(work, `${pkg.name.replace('@', '').replace('/', '-')}-${pkg.version}.tgz`);
+    const files = run('tar', ['-tzf', tarball]).split(/\r?\n/).filter(Boolean);
+    assert.equal(files.filter((f) => !/^package\/(dist\/|package\.json$|README\.md$|LICENSE$)/.test(f)).length, 0, 'Unexpected tarball files');
+    const packed = JSON.parse(run('tar', ['-xOf', tarball, 'package/package.json']));
+    assert(!JSON.stringify(packed).includes('workspace:'), 'Packed manifest contains workspace links');
+    if (i) assert.equal(packed.peerDependencies[packages[0].name], `^${packages[0].version}`);
+    return tarball;
+  });
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'canopy-pack-check', private: true, type: 'module' }));
-  run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', tarball, 'react@19', 'react-dom@19'], work);
-
-  // React Server Component frameworks need the directive on every module, nested ones included.
-  const installed = join(work, 'node_modules', pkg.name, 'dist');
-  const modules = readdirSync(installed, { recursive: true }).filter((f) => f.endsWith('.js'));
-  const bare = modules.filter((f) => !readFileSync(join(installed, f), 'utf8').startsWith("'use client';"));
-  if (!modules.length) throw new Error('No modules in dist/');
-  if (bare.length) throw new Error(`Modules without 'use client':\n${bare.join('\n')}`);
-  console.log(`'use client' leads all ${modules.length} modules`);
-
-  writeFileSync(
-    join(work, 'check.mjs'),
-    `import { createElement as h } from 'react';
+  install(tarballs[0], 'react@19', 'react-dom@19', '@types/react@19', '@types/react-dom@19');
+  const assertNoTiptap = () => assert(!existsSync(join(work, 'node_modules/@tiptap')), 'Optional editor leaked into install');
+  assertNoTiptap();
+  check(`import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
-import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
-import * as canopy from '${pkg.name}';
-const { Canopy, Button, TextField, Dialog } = canopy;
-const html = renderToString(
-  h(Canopy, { brand: { name: 'Check', accent: '#1A7F53' } },
-    h(Button, null, 'Save'),
-    h(TextField, { label: 'Name' }),
-  ),
-);
-if (!html.includes('Save') || !html.includes('cn-root')) throw new Error('Render failed: ' + html);
-if (typeof Dialog !== 'function') throw new Error('Dialog missing');
-const require = createRequire(import.meta.url);
-for (const sub of ['canopy.css', 'tokens.css', 'tokens.json']) {
-  const path = require.resolve('${pkg.name}/' + sub);
-  if (!readFileSync(path, 'utf8').length) throw new Error(sub + ' is empty');
-}
-console.log('Rendered ' + Object.keys(canopy).length + ' exports from the packed tarball');
-`,
-  );
-  process.stdout.write(run('node', ['check.mjs'], work));
+import * as core from '${packages[0].name}';
+assert(!('RichTextField' in core) && !('Hero' in core));
+const html = renderToString(h(core.Canopy, { brand: { name: 'Pack check', accent: '#1A7F53' } }, h(core.Button, null, 'Save'), h(core.TextField, { label: 'Name' })));
+assert(html.includes('Save') && html.includes('cn-root'));
+console.log('Core alone renders without Tiptap');`);
 
-  writeFileSync(
-    join(work, 'types.ts'),
-    `import { Button, Canopy, type AppBrand } from '${pkg.name}';\nconst brand: AppBrand = { name: 'Check', accent: '#1A7F53' };\nexport const ok = [Button, Canopy, brand];\n`,
-  );
-  writeFileSync(
-    join(work, 'tsconfig.json'),
-    JSON.stringify({ compilerOptions: { module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true, skipLibCheck: false, jsx: 'react-jsx', types: [] }, files: ['types.ts'] }),
-  );
-  run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', '@types/react@19', '@types/react-dom@19'], work);
-  run(join(root, 'node_modules/.bin/tsc'), ['-p', work], work);
-  console.log('Types resolve under NodeNext');
+  install(tarballs[1]);
+  assertNoTiptap();
+  check(`import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
+import { Canopy } from '${packages[0].name}';
+import { Hero, SiteHeader } from '${packages[1].name}';
+const html = renderToString(h(Canopy, { brand: { name: 'Shared brand', accent: '#1A7F53' } }, h(SiteHeader), h(Hero, { title: 'Hello' })));
+assert(html.includes('Shared brand') && html.includes('Hello'));
+console.log('Blocks render with the core brand, without Tiptap');`);
+
+  install(tarballs[2]);
+  check(`import assert from 'node:assert/strict';
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
+import { RichText, RichTextField, AttachedFiles, safeImageUrl } from '${packages[2].name}';
+assert.equal(typeof RichTextField, 'function');
+assert.equal(safeImageUrl('javascript:alert(1)'), null);
+// Tiptap mounts its editor on the client; its existing SSR output is an empty host.
+assert.equal(renderToString(h(RichText, { value: '**Hello**' })), '<div></div>');
+assert(renderToString(h(AttachedFiles, { files: [{ key: '1', name: 'notes.txt', size: 42 }], onRemove() {} })).includes('notes.txt'));
+console.log('Rich text imports and renders on the server');`);
+
+  for (const pkg of packages) {
+    const installed = join(work, 'node_modules', pkg.name, 'dist');
+    const modules = readdirSync(installed, { recursive: true }).filter((f) => f.endsWith('.js'));
+    assert(modules.length > 0, `${pkg.name} has no JS`);
+    for (const file of modules) assert(readFileSync(join(installed, file), 'utf8').startsWith("'use client';"), `${pkg.name}/${file} is missing use client`);
+    const cssExports = Object.keys(pkg.exports).filter((key) => /\.(css|json)$/.test(key));
+    check(`import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const require = createRequire(import.meta.url);
+for (const key of ${JSON.stringify(cssExports)}) assert(readFileSync(require.resolve('${pkg.name}/' + key.slice(2)), 'utf8').length > 0);`);
+  }
+  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, type AppBrand } from '${packages[0].name}';
+import { Hero, type HeroProps } from '${packages[1].name}';
+import { RichTextField, type RichTextFieldProps } from '${packages[2].name}';
+const brand: AppBrand = { name: 'Types', accent: '#1A7F53' };
+export const ok = [Canopy, Button, Hero, RichTextField, brand];
+export type Props = HeroProps | RichTextFieldProps;`);
+  for (const resolution of ['NodeNext', 'Bundler']) {
+    writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
+      target: 'ES2022', module: resolution === 'NodeNext' ? 'NodeNext' : 'ESNext', moduleResolution: resolution,
+      strict: true, noEmit: true, skipLibCheck: false, jsx: 'react-jsx', types: [],
+    }, files: ['types.ts'] }));
+    run(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', work]);
+    console.log(`All package types resolve under ${resolution}`);
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

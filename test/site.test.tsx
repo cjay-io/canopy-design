@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ButtonLink, Canopy, Feature, FeatureGrid, Hero, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase } from '../src/index.js';
+import { Canopy } from '../src/index.js';
+import { ButtonLink, Feature, FeatureGrid, Hero, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase } from '../packages/blocks/src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 const render = (node: React.ReactNode) => renderToStaticMarkup(<Canopy brand={brand}>{node}</Canopy>);
