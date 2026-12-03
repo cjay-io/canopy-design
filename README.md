@@ -77,7 +77,7 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
-### Packages and the 0.3 migration
+### Packages and the post-split migration
 
 The pnpm workspace has three separately built and published packages. The repository root is core; the optional packages live under `packages/`.
 
@@ -89,12 +89,12 @@ The pnpm workspace has three separately built and published packages. The reposi
 
 Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it. These GitHub Packages names remain in use until the public npm scope described in [the charter](docs/charter.md) is available.
 
-**Tickoff and Tailorleaf:** before upgrading, replace any git dependency pinned to a commit or tag with registry packages. A git install cannot install the sibling packages and resolve their workspace peers. Existing git pins keep working at their old commits. For the split release:
+**Git-pinned consumers (such as Supportress, Tickoff and Tailorleaf):** before upgrading past the package split (`CANDES-22`, commit `d19b49d`), replace any git dependency pinned to a commit or tag with published registry packages if your app uses rich text or public-site blocks. A git install points only at the root `@cjay-io/canopy` package and cannot install the sibling packages or resolve their `workspace:^` peers. Core-only consumers may pin a post-split commit directly (or adopt the next release). Existing pre-split git pins keep working at their old commits. Because `0.3.0` (`cd8ced3`) was already published pre-split and GitHub Packages versions cannot be republished, the split packages (including `AttributionLink`) ship together in the next release (for example `0.4.0`):
 
 ```sh
-pnpm add @cjay-io/canopy@0.3.0
+pnpm add @cjay-io/canopy@0.4.0
 # Add only what the app uses:
-pnpm add @cjay-io/canopy-rich-text@0.3.0 @cjay-io/canopy-blocks@0.3.0
+pnpm add @cjay-io/canopy-rich-text@0.4.0 @cjay-io/canopy-blocks@0.4.0
 ```
 
 Change all core imports from `@cjaymartin/canopy` to `@cjay-io/canopy`, including CSS and token imports, then remove the old dependency with `pnpm remove @cjaymartin/canopy`. Use the canonical core name for the siblings' peer dependency and keep a single core instance for the brand provider.
@@ -298,6 +298,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
 | `Kbd` | A key cap, such as the K in ⌘K. |
+| `AttributionLink` | A small, quiet, app-neutral attribution link for widgets, footers and server-rendered pages. Consumers pass `href` and `label` (or `children`); `external` opens a new tab with `rel="noopener noreferrer"`. Uses `--cn-text-muted` / `--cn-text` so contrast stays >= 4.5:1 across light, dark and custom accents. |
 | `Icon` | Canopy's line icons. `iconNames` lists them; `label` makes one meaningful to screen readers. |
 
 ### Feedback and overlays
@@ -339,6 +340,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `useBrand()` | Read the app's brand inside a component. |
 | `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
 | `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
+| `attributionLinkHtml` | Renders an escaped `<a class="cn-attribution">` string for non-React server HTML and outgoing HTML emails (`inlineStyles: true` or `'dark'`). |
 | `formatBytes`, `filesOf`, `safeImageUrl` | "3.1 MB" for a file size; the files in a paste or drop; a picture address if it is safe to load and link (web, object URL, raster `data:`, same site), else null. |
 | `cx` | Joins class names, skipping falsy ones. |
 

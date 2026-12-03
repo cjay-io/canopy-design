@@ -623,7 +623,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-tri-labels > [data-on="true"] { color: var(--cn-text); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb { transition: none; }
+  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb, .cn-attribution { transition: none; }
   .cn-hold-fill, .cn-hold[data-holding="true"] .cn-hold-fill { transition: none; }
   .cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(0.5); }
   .cn-undo-timer { animation: none; }
@@ -634,8 +634,8 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
    their input with a transparent border and paint only the padding box. Tabs, nav items and the buttons in a
    sticky action bar just get taller, since those are a page's main actions. */
 @media (max-width: 720px), (pointer: coarse) {
-  :where(.cn-btn-sm, .cn-icon-btn, .cn-chip, .cn-seg > button) { position: relative; }
-  .cn-btn-sm::after, .cn-icon-btn::after, .cn-chip::after, .cn-seg > button::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  :where(.cn-btn-sm, .cn-icon-btn, .cn-chip, .cn-seg > button, .cn-attribution) { position: relative; }
+  .cn-btn-sm::after, .cn-icon-btn::after, .cn-chip::after, .cn-seg > button::after, .cn-attribution::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
   .cn-seg > button::after { width: 100%; }
   .cn-check input, .cn-check input:checked, .cn-check input:disabled { inset: -12.5px; border: 12.5px solid transparent; border-radius: calc(var(--cn-radius-check) + 12.5px); background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--cn-ring, var(--cn-ring-idle)); }
   .cn-check input:checked { box-shadow: inset 0 0 0 2px var(--cn-accent); }
@@ -673,3 +673,10 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-topbar-long { display: none; }
   .cn-topbar-short { display: inline; }
 }
+
+/* Attribution link: small, app-neutral footer or widget link that keeps 4.5:1 contrast across custom accents. */
+.cn-attribution { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; padding: 2px 0; border-radius: 6px; font-family: var(--cn-font-body); font-size: 12.5px; line-height: 1.4; font-weight: 500; color: var(--cn-text-muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; transition: color 120ms, text-decoration-color 120ms; }
+.cn-attribution:hover { color: var(--cn-text); text-decoration-color: var(--cn-accent); }
+.cn-attribution:focus-visible { outline: 3px solid var(--cn-focus); outline-offset: 2px; }
+.cn-nav .cn-attribution { color: var(--cn-nav-muted); }
+.cn-nav .cn-attribution:hover { color: var(--cn-nav-text); text-decoration-color: var(--cn-accent-on-dark); }
