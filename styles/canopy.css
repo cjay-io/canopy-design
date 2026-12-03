@@ -654,8 +654,8 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-topbar-home { display: flex; align-items: center; gap: 9px; flex: none; min-height: 44px; padding: 0 6px; border-radius: 10px; color: inherit; text-decoration: none; }
 .cn-topbar-name { font-family: var(--cn-font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: #FFFFFF; white-space: nowrap; }
 .cn-topbar .cn-brand-label { color: var(--cn-accent-on-dark); }
-.cn-topbar-nav { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-.cn-topbar-item { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--cn-nav-text); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.cn-topbar-nav { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 6px; margin: -6px; overflow-x: auto; overflow-y: hidden; scroll-padding-inline: 6px; scrollbar-width: none; }
+.cn-topbar-item { display: inline-flex; align-items: center; flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--cn-nav-text); text-decoration: none; font-weight: 500; white-space: nowrap; scroll-margin-inline: 6px; }
 .cn-topbar-item:hover { background: var(--cn-nav-raised); color: #FFFFFF; }
 .cn-topbar-item[aria-current="page"] { background: var(--cn-accent-active); color: #FFFFFF; font-weight: 700; }
 .cn-topbar-actions { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
