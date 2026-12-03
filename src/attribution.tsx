@@ -4,7 +4,7 @@ import { cx } from './cx.js';
 /* Attribution link: a small, quiet, app-neutral link for widgets, footers, server HTML and emails. */
 
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
-const SAFE_RELATIVE = /^(?:\/(?!\/)|\.\/|\.\.\/|\?|#)/;
+const SAFE_RELATIVE = /^(?:\/(?![/\\])|\.\/|\.\.\/|\?|#)/;
 const INLINE_FONT = 'Figtree,system-ui,-apple-system,sans-serif';
 const INLINE_COLOR = { light: '#60696D', dark: '#9AA4A8' } as const;
 

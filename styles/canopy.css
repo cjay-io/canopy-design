@@ -271,6 +271,13 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 .cn-dialog::backdrop { backdrop-filter: blur(2px); }
 @keyframes cn-pop { from { transform: translateY(6px) scale(0.985); } }
 @keyframes cn-rise { from { transform: translateY(8px); } }
+/* Attribution link: small, app-neutral footer or widget link that keeps 4.5:1 contrast across custom accents. */
+.cn-attribution { display: inline-block; max-width: 100%; min-width: 0; padding: 2px 0; border-radius: 6px; font-family: var(--cn-font-body); font-size: 12.5px; line-height: 1.4; font-weight: 500; color: var(--cn-text-muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; transition: color 120ms, text-decoration-color 120ms; }
+.cn-attribution:hover { color: var(--cn-text); text-decoration-color: var(--cn-accent); }
+.cn-attribution:focus-visible { outline: 3px solid var(--cn-focus); outline-offset: 2px; }
+.cn-nav .cn-attribution { color: var(--cn-nav-muted); }
+.cn-nav .cn-attribution:hover { color: var(--cn-nav-text); text-decoration-color: var(--cn-accent-on-dark); }
+
 @media (prefers-reduced-motion: reduce) {
   .cn-dialog[open], .cn-toast, .cn-sheet[open] .cn-sheet-body { animation: none; }
   .cn-sheet-body { transition: none; }
@@ -673,10 +680,3 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-topbar-long { display: none; }
   .cn-topbar-short { display: inline; }
 }
-
-/* Attribution link: small, app-neutral footer or widget link that keeps 4.5:1 contrast across custom accents. */
-.cn-attribution { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; padding: 2px 0; border-radius: 6px; font-family: var(--cn-font-body); font-size: 12.5px; line-height: 1.4; font-weight: 500; color: var(--cn-text-muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 42%, transparent); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; transition: color 120ms, text-decoration-color 120ms; }
-.cn-attribution:hover { color: var(--cn-text); text-decoration-color: var(--cn-accent); }
-.cn-attribution:focus-visible { outline: 3px solid var(--cn-focus); outline-offset: 2px; }
-.cn-nav .cn-attribution { color: var(--cn-nav-muted); }
-.cn-nav .cn-attribution:hover { color: var(--cn-nav-text); text-decoration-color: var(--cn-accent-on-dark); }

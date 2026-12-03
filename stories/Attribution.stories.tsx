@@ -96,14 +96,12 @@ export const PhoneWidth: Story = {
             </Panel>
             <Panel sunk style={{ padding: 14 }}>
               <Stack gap={3}>
-                <strong className="cn-h3">Help page footer (long label)</strong>
+                <strong className="cn-h3">Help page footer (styled label)</strong>
                 <Inline justify="between">
                   <span className="cn-small cn-muted">© Example Co</span>
-                  <AttributionLink
-                    href="https://example.com/?ref=help-center"
-                    label="Powered by Northwind Support Platform"
-                    external
-                  />
+                  <AttributionLink href="https://example.com/?ref=help-center" external>
+                    Powered by <strong>Northwind Support Platform</strong>
+                  </AttributionLink>
                 </Inline>
               </Stack>
             </Panel>

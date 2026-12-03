@@ -50,7 +50,7 @@ describe('AttributionLink', () => {
   });
 
   it('rejects unsafe URLs and blank labels', () => {
-    for (const href of ['', '   ', 'javascript:alert(1)', 'JAVASCRIPT:void(0)', 'data:text/html,hi', 'vbscript:msgbox(1)', '//evil.example/x']) {
+    for (const href of ['', '   ', 'javascript:alert(1)', 'JAVASCRIPT:void(0)', 'data:text/html,hi', 'vbscript:msgbox(1)', '//evil.example/x', '/\\example.net/x']) {
       expect(renderToStaticMarkup(<AttributionLink href={href} label="Powered by Northwind" />), href).toBe('');
     }
     expect(renderToStaticMarkup(<AttributionLink href="https://example.com" label="   " />)).toBe('');
@@ -106,6 +106,7 @@ describe('attributionLinkHtml', () => {
     expect(attributionLinkHtml({ href: 'javascript:alert(1)', label: 'Powered by Northwind' })).toBe('');
     expect(attributionLinkHtml({ href: 'https://example.com/\n', label: 'Powered by Northwind' })).toBe('');
     expect(attributionLinkHtml({ href: '//evil.example/x', label: 'Powered by Northwind' })).toBe('');
+    expect(attributionLinkHtml({ href: '/\\example.net/x', label: 'Powered by Northwind' })).toBe('');
     expect(attributionLinkHtml({ href: 'https://example.com', label: '   ' })).toBe('');
   });
 
