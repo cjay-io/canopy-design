@@ -106,12 +106,13 @@ export function TopBar({ label = 'Main', homeHref, actions, id, className, child
   const { name, label: stage } = useBrand();
   return (
     <header id={id} className={cx('cn-topbar', className)}>
-      <a className="cn-topbar-home" href={homeHref} aria-label={`${name} home`}>
+      <a className="cn-topbar-home" href={homeHref}>
         <Mark size="md" />
         <span className="cn-topbar-name" aria-hidden="true">
           {name}
           {stage ? <> <span className="cn-brand-label">{stage}</span></> : null}
         </span>
+        <span className="cn-visually-hidden">{`${name} home`}</span>
       </a>
       <nav className="cn-topbar-nav" aria-label={label}>
         {children}

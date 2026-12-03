@@ -54,9 +54,10 @@ describe('account components', () => {
     expect(html).toContain('<span class="cn-account-detail">Offline</span><span class="cn-visually-hidden">, Account</span>');
   });
 
-  it('names the avatar-only account button with an aria-label', () => {
+  it('names the avatar-only account button with visually hidden text', () => {
     const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" variant="sheet" items={[]} />);
-    expect(html).toContain('aria-label="Account: Sam Lee, Offline"');
+    expect(html).not.toContain('aria-label="Account');
+    expect(html).toContain('<span class="cn-visually-hidden">Account: Sam Lee, Offline</span>');
   });
 
   it('omits sync ring and status from footer AccountMenu when sync is omitted', () => {
@@ -78,9 +79,10 @@ describe('account components', () => {
     expect(nameOnly).toContain('<span class="cn-account-name">Sam Lee</span><span class="cn-visually-hidden">, Account</span>');
   });
 
-  it('omits sync status from sheet AccountMenu aria-label when sync is omitted', () => {
+  it('omits sync status from sheet AccountMenu visually hidden label when sync is omitted', () => {
     const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" variant="sheet" items={[]} />);
-    expect(html).toContain('aria-label="Account: Sam Lee"');
+    expect(html).not.toContain('aria-label="Account');
+    expect(html).toContain('<span class="cn-visually-hidden">Account: Sam Lee</span>');
     expect(html).not.toContain('cn-avatar-ring');
     expect(html).not.toContain('data-sync');
     expect(html).not.toContain('undefined');
