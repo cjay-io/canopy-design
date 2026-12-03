@@ -338,6 +338,44 @@ function roundedOrthogonalPath(points: readonly [number, number][], radius = 10)
   return parts.join(' ');
 }
 
+function routeCorridorEdge(
+  id: string,
+  edge: FlowEdge,
+  kind: FlowEdgeKind,
+  fromPos: FlowPositionedNode,
+  toPos: FlowPositionedNode,
+  laneY: number,
+  stub: number,
+  portRatio: number,
+): FlowPositionedEdge {
+  const fromX = roundCoord(fromPos.x + fromPos.width);
+  const fromY = roundCoord(fromPos.y + fromPos.height * portRatio);
+  const toX = roundCoord(toPos.x - 2);
+  const toY = roundCoord(toPos.y + toPos.height * portRatio);
+  const corridorRight = roundCoord(fromPos.x + fromPos.width + stub);
+  const corridorLeft = roundCoord(toPos.x - stub);
+  const path = roundedOrthogonalPath([
+    [fromX, fromY],
+    [corridorRight, fromY],
+    [corridorRight, laneY],
+    [corridorLeft, laneY],
+    [corridorLeft, toY],
+    [toX, toY],
+  ]);
+  return {
+    id,
+    edge,
+    kind,
+    path,
+    labelX: roundCoord((corridorRight + corridorLeft) / 2),
+    labelY: laneY,
+    fromX,
+    fromY,
+    toX,
+    toY,
+  };
+}
+
 function roundCoord(n: number): number {
   return Math.round(n * 10) / 10;
 }
@@ -447,6 +485,14 @@ export function layoutFlow(
     for (const [idx, kind] of unreachableSub.edgeKinds) edgeKinds.set(idx, kind);
   }
 
+  // Classify cross-band edges (unreachable -> reachable) cleanly so backward hops never cut across cards.
+  for (const { index, edge } of validEdges) {
+    if (edgeKinds.has(index)) continue;
+    const fromLayer = reachableSub?.layerOf.get(edge.from) ?? unreachableSub?.layerOf.get(edge.from) ?? 0;
+    const toLayer = reachableSub?.layerOf.get(edge.to) ?? unreachableSub?.layerOf.get(edge.to) ?? 0;
+    edgeKinds.set(index, toLayer <= fromLayer ? 'back' : 'forward');
+  }
+
   // Reserve extra left/right channel space when loop/bypass corridors flank the outermost layers.
   let needsLeftChannel = false;
   let needsRightChannel = false;
@@ -465,14 +511,14 @@ export function layoutFlow(
       const row = reachableSub?.rowOf.get(edge.from) ?? unreachableSub?.rowOf.get(edge.from) ?? 0;
       const layer = reachableSub?.layerOf.get(edge.from) ?? unreachableSub?.layerOf.get(edge.from) ?? 0;
       const maxL = reachableSet.has(edge.from) ? reachableMaxLayer : unreachableMaxLayer;
-      if (row > 0) {
+      if (row > 0 || !reachableSet.has(edge.from)) {
         if (layer === 0) needsLeftChannel = true;
         if (layer === maxL) needsRightChannel = true;
       }
     }
   }
 
-  const baseX = padding + (needsLeftChannel ? 28 : 0);
+  const baseX = padding + (needsLeftChannel ? 36 : 0);
 
   // Build preliminary positions for reachable nodes (relative y = 0) to detect obstructed skip edges.
   const positionedById = new Map<string, FlowPositionedNode>();
@@ -695,32 +741,7 @@ export function layoutFlow(
         const baseY = fromPos.unreachable ? unreachableBottomY + 34 : reachableBackBaseY;
         const laneY = roundCoord(baseY + lane * LANE_SPACING);
         const stub = 18 + (lane % 3) * 8;
-        const fromX = roundCoord(fromPos.x + fromPos.width);
-        const fromY = roundCoord(fromPos.y + fromPos.height * 0.72);
-        const toX = roundCoord(fromPos.x - 2);
-        const toY = roundCoord(fromPos.y + fromPos.height * 0.72);
-        const rightX = roundCoord(fromPos.x + fromPos.width + stub);
-        const leftX = roundCoord(fromPos.x - stub);
-        const path = roundedOrthogonalPath([
-          [fromX, fromY],
-          [rightX, fromY],
-          [rightX, laneY],
-          [leftX, laneY],
-          [leftX, toY],
-          [toX, toY],
-        ]);
-        positionedEdges.push({
-          id: edgeId,
-          edge,
-          kind,
-          path,
-          labelX: roundCoord((leftX + rightX) / 2),
-          labelY: laneY,
-          fromX,
-          fromY,
-          toX,
-          toY,
-        });
+        positionedEdges.push(routeCorridorEdge(edgeId, edge, kind, fromPos, fromPos, laneY, stub, 0.72));
       }
       continue;
     }
@@ -731,32 +752,7 @@ export function layoutFlow(
       const baseY = inUnreachable ? unreachableBottomY + 34 : reachableBackBaseY;
       const laneY = roundCoord(baseY + lane * LANE_SPACING);
       const stub = 18 + (lane % 3) * 8;
-      const fromX = roundCoord(fromPos.x + fromPos.width);
-      const fromY = roundCoord(fromPos.y + fromPos.height * 0.72);
-      const toX = roundCoord(toPos.x - 2);
-      const toY = roundCoord(toPos.y + toPos.height * 0.72);
-      const corridorRight = roundCoord(fromPos.x + fromPos.width + stub);
-      const corridorLeft = roundCoord(toPos.x - stub);
-      const path = roundedOrthogonalPath([
-        [fromX, fromY],
-        [corridorRight, fromY],
-        [corridorRight, laneY],
-        [corridorLeft, laneY],
-        [corridorLeft, toY],
-        [toX, toY],
-      ]);
-      positionedEdges.push({
-        id: edgeId,
-        edge,
-        kind,
-        path,
-        labelX: roundCoord((corridorRight + corridorLeft) / 2),
-        labelY: laneY,
-        fromX,
-        fromY,
-        toX,
-        toY,
-      });
+      positionedEdges.push(routeCorridorEdge(edgeId, edge, kind, fromPos, toPos, laneY, stub, 0.72));
       continue;
     }
 
@@ -764,32 +760,7 @@ export function layoutFlow(
       const lane = topBypassLane++;
       const laneY = roundCoord(padding + 14 + lane * LANE_SPACING);
       const stub = 18 + (lane % 3) * 8;
-      const fromX = roundCoord(fromPos.x + fromPos.width);
-      const fromY = roundCoord(fromPos.y + fromPos.height * 0.28);
-      const toX = roundCoord(toPos.x - 2);
-      const toY = roundCoord(toPos.y + toPos.height * 0.28);
-      const corridorRight = roundCoord(fromPos.x + fromPos.width + stub);
-      const corridorLeft = roundCoord(toPos.x - stub);
-      const path = roundedOrthogonalPath([
-        [fromX, fromY],
-        [corridorRight, fromY],
-        [corridorRight, laneY],
-        [corridorLeft, laneY],
-        [corridorLeft, toY],
-        [toX, toY],
-      ]);
-      positionedEdges.push({
-        id: edgeId,
-        edge,
-        kind,
-        path,
-        labelX: roundCoord((corridorRight + corridorLeft) / 2),
-        labelY: laneY,
-        fromX,
-        fromY,
-        toX,
-        toY,
-      });
+      positionedEdges.push(routeCorridorEdge(edgeId, edge, kind, fromPos, toPos, laneY, stub, 0.28));
       continue;
     }
 
@@ -843,7 +814,7 @@ export function layoutFlow(
   }
 
   // Calculate total canvas bounds encompassing all cards, routed lanes, and label pills.
-  let maxX = Math.max(...allPositioned.map((p) => p.x + p.width)) + (needsRightChannel ? 28 : 0);
+  let maxX = Math.max(...allPositioned.map((p) => p.x + p.width)) + (needsRightChannel ? 36 : 0);
   let maxY = Math.max(
     afterReachableY,
     unreachableBottomY + (unreachableBackLane > 0 ? 34 + (unreachableBackLane - 1) * LANE_SPACING + 22 : 0),

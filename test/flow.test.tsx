@@ -201,6 +201,25 @@ describe('layoutFlow', () => {
     expect(invalidStart.nodes).toHaveLength(1);
     expect(invalidStart.nodes[0]?.unreachable).toBe(true);
     expect(invalidStart.unreachableCount).toBe(1);
+
+    // Unreachable node with a self-loop and an edge back into layer 0 of the reachable graph.
+    const crossBand = layoutFlow(
+      [
+        { id: 'start', title: 'Start' },
+        { id: 'orphan', title: 'Detached entry' },
+      ],
+      [
+        { from: 'orphan', to: 'orphan', label: 'Retry' },
+        { from: 'orphan', to: 'start', label: 'Rejoin' },
+      ],
+      'start',
+    );
+    expect(crossBand.nodes).toHaveLength(2);
+    expect(crossBand.edges).toHaveLength(2);
+    const rejoin = crossBand.edges.find((e) => e.edge.to === 'start');
+    expect(rejoin?.kind).toBe('back');
+    // Left channel keeps routed corridor inside positive canvas coordinates.
+    expect(crossBand.nodes.every((n) => n.x >= 50)).toBe(true);
   });
 });
 
