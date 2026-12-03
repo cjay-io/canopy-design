@@ -20,7 +20,7 @@ describe('TopBar', () => {
     const html = render(bar);
     expect(html).toMatch(/<a class="cn-topbar-home"[^>]*href="\/"/);
     expect(html).toContain('cn-topbar-name');
-    expect(html).toContain('aria-label="demo home"');
+    expect(html).toContain('<span class="cn-visually-hidden">demo home</span>');
   });
 
   it('wraps items in a labelled nav and marks the current one', () => {
@@ -52,6 +52,6 @@ describe('TopBar', () => {
   it('draws the account menu as an avatar-only button in the bar', () => {
     const html = render(<AccountMenu variant="bar" name="Ada Lovelace" sync="synced" items={[]} />);
     expect(html).toContain('data-variant="bar"');
-    expect(html).toContain('aria-label="Account: Ada Lovelace, Synced"');
+    expect(html).toContain('<span class="cn-visually-hidden">Account: Ada Lovelace, Synced</span>');
   });
 });

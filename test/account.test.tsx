@@ -54,9 +54,10 @@ describe('account components', () => {
     expect(html).toContain('<span class="cn-account-detail">Offline</span><span class="cn-visually-hidden">, Account</span>');
   });
 
-  it('names the avatar-only account button with an aria-label', () => {
+  it('names the avatar-only account button with visually hidden text', () => {
     const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" variant="sheet" items={[]} />);
-    expect(html).toContain('aria-label="Account: Sam Lee, Offline"');
+    expect(html).not.toContain('aria-label="Account');
+    expect(html).toContain('<span class="cn-visually-hidden">Account: Sam Lee, Offline</span>');
   });
 
   it('offers "Continue as" for a remembered account, in the brand frame', () => {
