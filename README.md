@@ -294,6 +294,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `ProgressRing` | The compact round version, for sidebars and rows. |
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
 | `Steps` | Where someone is in a short series of steps. |
+| `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
@@ -341,6 +342,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
 | `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
 | `attributionLinkHtml` | Renders an escaped `<a class="cn-attribution">` string for non-React server HTML and outgoing HTML emails (`inlineStyles: true` or `'dark'`). |
+| `layoutFlow` | Pure deterministic left-to-right layered layout helper behind `FlowDiagram`, returning positioned cards and routed SVG connector paths without browser globals. |
 | `formatBytes`, `filesOf`, `safeImageUrl` | "3.1 MB" for a file size; the files in a paste or drop; a picture address if it is safe to load and link (web, object URL, raster `data:`, same site), else null. |
 | `cx` | Joins class names, skipping falsy ones. |
 

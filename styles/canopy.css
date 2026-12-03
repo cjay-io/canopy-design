@@ -630,7 +630,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-tri-labels > [data-on="true"] { color: var(--cn-text); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb, .cn-attribution { transition: none; }
+  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb, .cn-attribution, .cn-flow-node { transition: none; }
   .cn-hold-fill, .cn-hold[data-holding="true"] .cn-hold-fill { transition: none; }
   .cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(0.5); }
   .cn-undo-timer { animation: none; }
@@ -679,4 +679,234 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-topbar .cn-btn { padding: 0 10px; }
   .cn-topbar-long { display: none; }
   .cn-topbar-short { display: inline; }
+}
+
+/* Flow diagram: left-to-right layered cards joined by labelled SVG connectors. Uses --cn-* tokens only. */
+.cn-flow {
+  position: relative;
+  max-width: 100%;
+  overflow: auto;
+  scroll-padding: 16px;
+  border-radius: var(--cn-radius-panel);
+  border: 1px solid var(--cn-border);
+  background-color: var(--cn-surface-sunk);
+  background-image: radial-gradient(color-mix(in srgb, var(--cn-border) 85%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--cn-text);
+}
+.cn-flow-empty {
+  padding: var(--cn-space-7) var(--cn-space-6);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--cn-text-muted);
+}
+.cn-flow-canvas {
+  position: relative;
+}
+.cn-flow-band {
+  position: absolute;
+  left: var(--cn-space-6);
+  right: var(--cn-space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--cn-space-3);
+  pointer-events: none;
+}
+.cn-flow-band::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cn-border);
+}
+.cn-flow-band-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--cn-text-muted);
+  background: var(--cn-surface-sunk);
+  padding-right: var(--cn-space-1);
+}
+.cn-flow-edges {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+}
+.cn-flow-edge {
+  fill: none;
+  stroke: var(--cn-ring-idle);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cn-flow-edge[data-kind="back"],
+.cn-flow-edge[data-kind="self"] {
+  stroke-dasharray: 5 4;
+}
+.cn-flow-edge[data-active="true"] {
+  stroke: var(--cn-accent);
+  stroke-width: 2.25;
+}
+.cn-flow-arrowhead {
+  fill: var(--cn-ring-idle);
+}
+.cn-flow-arrowhead-back {
+  fill: var(--cn-ring-idle);
+}
+.cn-flow-arrowhead-active {
+  fill: var(--cn-accent);
+}
+.cn-flow-edge-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px var(--cn-space-3);
+  border-radius: var(--cn-radius-pill);
+  border: 1px solid var(--cn-border);
+  background: var(--cn-surface);
+  color: var(--cn-text-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.cn-flow-edge-label[data-active="true"] {
+  border-color: var(--cn-accent);
+  background: var(--cn-accent-soft);
+  color: var(--cn-accent-ink);
+}
+.cn-flow-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--cn-space-2);
+  padding: var(--cn-space-5);
+  border-radius: var(--cn-radius-control);
+  border: 1.5px solid var(--cn-border);
+  background: var(--cn-surface);
+  color: var(--cn-text);
+  text-align: left;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--cn-text) 7%, transparent);
+  scroll-margin: 16px;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.cn-flow-node:hover {
+  border-color: var(--cn-ring-idle);
+  background: var(--cn-surface-hover);
+}
+.cn-flow-node:focus-visible {
+  outline: 3px solid var(--cn-focus);
+  outline-offset: 2px;
+  z-index: 3;
+}
+.cn-flow-node[aria-pressed="true"] {
+  border-color: var(--cn-accent);
+  background: var(--cn-accent-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cn-accent) 26%, transparent);
+  z-index: 2;
+}
+.cn-flow-node[data-problem="true"] {
+  border-color: var(--cn-danger);
+}
+.cn-flow-node[data-problem="true"][aria-pressed="true"] {
+  border-color: var(--cn-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cn-danger) 35%, transparent);
+}
+.cn-flow-node[data-unreachable="true"] {
+  border-style: dashed;
+}
+.cn-flow-node-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cn-space-1);
+}
+.cn-flow-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px var(--cn-space-3);
+  border-radius: var(--cn-radius-pill);
+  border: 1px solid var(--cn-border);
+  background: var(--cn-surface-sunk);
+  color: var(--cn-text-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.cn-flow-pill-start {
+  border-color: transparent;
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.cn-flow-pill-muted {
+  border-style: dashed;
+}
+.cn-flow-node[aria-pressed="true"] .cn-flow-pill:not(.cn-flow-pill-start) {
+  background: var(--cn-surface);
+}
+.cn-flow-node-title {
+  font-family: var(--cn-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--cn-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.cn-flow-node-body {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--cn-text-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.cn-flow-node-problems {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cn-space-1);
+  padding: var(--cn-space-2) var(--cn-space-3);
+  border-radius: var(--cn-radius-nav);
+  border: 1px solid color-mix(in srgb, var(--cn-danger) 36%, var(--cn-border));
+  background: color-mix(in srgb, var(--cn-danger) 10%, var(--cn-surface));
+  color: color-mix(in srgb, var(--cn-danger) 82%, var(--cn-text));
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cn-flow-problem-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cn-space-1);
+  min-width: 0;
+}
+.cn-flow-problem-icon {
+  flex: none;
+  margin-top: 1px;
+}
+.cn-flow-problem-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cn-flow-problem-more {
+  font-size: 11px;
+  font-weight: 700;
+  padding-left: 17px;
 }
