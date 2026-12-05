@@ -26,18 +26,24 @@ async function render(children: ReactNode) {
 it('focus describes an already named control; Escape preserves focus and caller handlers', async () => {
   const click = vi.fn();
   const focus = vi.fn();
-  await render(<Tooltip content="Keeps a copy on this device." trigger={(props, ref) => <Button {...props} ref={ref} onClick={click} onFocus={(event) => { props.onFocus?.(event); focus(); }}>Save</Button>} />);
+  await render(<>
+    <p id="save-instructions">Choose a destination first.</p>
+    <p id="save-format">Files are saved as PDF.</p>
+    <Tooltip aria-describedby="save-instructions save-format" content="Keeps a copy on this device." trigger={(props, ref) => <Button {...props} ref={ref} onClick={click} onFocus={(event) => { props.onFocus?.(event); focus(); }}>Save</Button>} />
+  </>);
+  const button = host.querySelector('button')!;
+  expect(button.getAttribute('aria-describedby')).toBe('save-instructions save-format');
   await userEvent.tab();
   await expect.poll(() => tip()?.textContent).toBe('Keeps a copy on this device.');
-  const button = host.querySelector('button')!;
   expect(button.textContent).toBe('Save');
   expect(button.getAttribute('aria-label')).toBeNull();
-  expect(button.getAttribute('aria-describedby')?.split(' ')).toContain(tip()!.id);
+  expect(button.getAttribute('aria-describedby')).toBe(`save-instructions save-format ${tip()!.id}`);
   expect(button.matches(':focus-visible')).toBe(true);
   expect(getComputedStyle(button).outlineStyle).toBe('solid');
   expect(focus).toHaveBeenCalledOnce();
   await userEvent.keyboard('{Escape}');
   await expect.poll(tip).toBeNull();
+  expect(button.getAttribute('aria-describedby')).toBe('save-instructions save-format');
   expect(document.activeElement).toBe(button);
   await userEvent.keyboard('{Enter}');
   expect(click).toHaveBeenCalledOnce();
@@ -95,7 +101,6 @@ it('lets an unrelated menu handle Escape while controlled help is open', async (
     const [open, setOpen] = useState(true);
     return open ? <div role="menu" aria-label="Actions" onKeyDown={(event) => {
       if (event.key === 'Escape') {
-        event.preventDefault();
         setOpen(false);
       }
     }}><button role="menuitem">Archive</button></div> : null;

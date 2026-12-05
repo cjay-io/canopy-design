@@ -12,6 +12,8 @@ export interface TooltipProps<T extends HTMLElement = HTMLButtonElement> {
   content: string;
   /** Spread these props and attach the ref to one named, focusable control. Compose any overlapping handlers. */
   trigger: (props: HTMLAttributes<T>, ref: RefObject<T | null>) => ReactElement;
+  /** IDs of existing descriptions for the trigger, kept when the help opens and closes. */
+  'aria-describedby'?: string;
   placement?: Placement;
   /** First hover delay in ms. Keyboard focus is immediate. Default: 1500. */
   delay?: number;
@@ -29,7 +31,7 @@ export interface TooltipProps<T extends HTMLElement = HTMLButtonElement> {
 /** Noninteractive help for an already named control. Touch users must not need it to complete a task. */
 export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
   content, trigger, placement = 'top', delay = 1500, closeDelay = 500,
-  open, defaultOpen, onOpenChange, disabled = false, className,
+  open, defaultOpen, onOpenChange, disabled = false, className, 'aria-describedby': describedBy,
 }: TooltipProps<T>) {
   const triggerRef = useRef<T>(null);
   const isSSR = useIsSSR();
@@ -38,8 +40,19 @@ export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
   // Use the hook for hover and focus, and let the visible surface handle Escape in its own dialog.
   const { triggerProps, tooltipProps } = useTooltipTrigger({ isDisabled: unavailable }, { ...state, isOpen: false }, triggerRef);
   const visible = !isSSR && !unavailable && state.isOpen;
+  const description = visible && tooltipProps.id
+    ? [describedBy?.trim(), tooltipProps.id].filter(Boolean).join(' ')
+    : describedBy;
+  const controlProps: HTMLAttributes<T> = {
+    ...triggerProps,
+    'aria-describedby': description,
+    onKeyDown: (event) => {
+      // The press handler would close help before its dialog can handle Escape.
+      if (event.key !== 'Escape') triggerProps.onKeyDown?.(event);
+    },
+  };
   return <>
-    {trigger({ ...triggerProps, 'aria-describedby': visible ? tooltipProps.id : undefined } as HTMLAttributes<T>, triggerRef)}
+    {trigger(controlProps, triggerRef)}
     {visible ? <TooltipHost content={content} placement={placement} triggerRef={triggerRef} state={state} tooltipProps={tooltipProps} className={className} /> : null}
   </>;
 }
@@ -90,16 +103,28 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
     const ownerWindow = portalHost.ownerDocument.defaultView!;
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      const dialog = event.composedPath().find((target) => target instanceof Element && target.matches('dialog[open]'));
+      const path = event.composedPath();
+      const dialog = path.find((target) => target instanceof Element && target.matches('dialog[open]'));
       if (dialog !== (modal ? portalHost : undefined)) return;
-      // Let focused widgets handle Escape first. If it reaches the tooltip,
-      // prevent the same Escape from also closing the native dialog.
+      const trigger = triggerRef.current;
+      if (!modal && event.target !== portalHost && (!trigger || !path.includes(trigger))) return;
+      // Focused controls get the key first. Keep an unhandled Escape from closing the dialog.
       if (modal) event.preventDefault();
       state.close(true);
     };
+    const dismissBeforeDialogCloses = (event: Event) => {
+      if (event.target !== portalHost || event.defaultPrevented) return;
+      event.preventDefault();
+      state.close(true);
+    };
     ownerWindow.addEventListener('keydown', dismissOnEscape);
-    return () => ownerWindow.removeEventListener('keydown', dismissOnEscape);
-  }, [modal, portalHost, state]);
+    // Native modal cancellation runs after focused controls handle the key.
+    if (modal) portalHost.addEventListener('cancel', dismissBeforeDialogCloses);
+    return () => {
+      ownerWindow.removeEventListener('keydown', dismissOnEscape);
+      if (modal) portalHost.removeEventListener('cancel', dismissBeforeDialogCloses);
+    };
+  }, [modal, portalHost, state, triggerRef]);
 
   useLayoutEffect(() => {
     if (!modal) return;

@@ -316,7 +316,10 @@ hooks and React Stately (core runtime dependencies, compatible with React 19).
 
 Spread the supplied props and attach the ref to the actual focusable control.
 Compose overlapping handlers (for example with React Aria's `mergeProps`); retain
-the control's own visible name or accessible label. For links, specify
+the control's own visible name or accessible label. If the control already has
+descriptions, pass their space-separated IDs as `aria-describedby` on `Tooltip`
+and spread the resulting props onto the control. The existing descriptions stay
+attached when help opens and closes. For links, specify
 `Tooltip<HTMLAnchorElement>` and return a native link. Focus opens immediately;
 Escape closes without moving focus and pressing dismisses. Hover uses `delay`
 (1500ms) and `closeDelay` (500ms), including shared warm-up between controls and

@@ -44,6 +44,14 @@ export function Controlled() {
   return <Stack gap={7}><p>Controlled: the parent accepts every open/dismiss request, including Escape.</p><Tooltip open={open} onOpenChange={setOpen} content="The parent owns visibility." trigger={(p, r) => <Button style={{ minHeight: 44, minWidth: 44 }} {...p} ref={r}>Focus or hover</Button>} /><span className="cn-small">Help is {open ? 'open' : 'closed'}</span></Stack>;
 }
 
+export function ExistingDescription() {
+  return <Stack gap={4}>
+    <p id="save-format">Copies are saved as PDF.</p>
+    <Tooltip aria-describedby="save-format" content="Keeps a copy on this device."
+      trigger={(props, ref) => <Button style={{ minHeight: 44, minWidth: 44 }} {...props} ref={ref}>Save a copy</Button>} />
+  </Stack>;
+}
+
 export function ScrollAndEdges() {
   return <Stack gap={7}>
     <h1 className="cn-display cn-h1">Help near an edge</h1>
