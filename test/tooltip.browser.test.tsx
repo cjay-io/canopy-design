@@ -1,6 +1,6 @@
 import '../styles/canopy.css';
 import axe from 'axe-core';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -131,6 +131,33 @@ it('keeps help visible and hoverable inside a native modal dialog', async () => 
   expect(host.querySelector('dialog')!.open).toBe(true);
   await userEvent.keyboard('{Escape}');
   await expect.poll(() => host.querySelector('dialog')!.open).toBe(false);
+});
+
+it('mounts default-open help inside a modal on a scrolled page, themed and placed by the viewport', async () => {
+  const spacer = document.createElement('div');
+  spacer.style.height = '3000px';
+  document.body.append(spacer);
+  try {
+    window.scrollTo(0, 1200);
+    // Let this scroll settle before mounting. Opening the modal then scrolls the
+    // page again as it takes focus, which must not close help inside it.
+    await pause(100);
+    await render(<Dialog title="Example dialog" onClose={() => {}}><div style={{ '--cn-accent': '#7A2E8E' } as CSSProperties}><Tooltip defaultOpen placement="bottom" content="Help inside the modal." trigger={(props, ref) => <Button {...props} ref={ref}>Details</Button>} /></div></Dialog>);
+    const dialog = host.querySelector('dialog')!;
+    await expect.poll(() => dialog.open).toBe(true);
+    await expect.poll(() => tip()?.getBoundingClientRect().width).toBeGreaterThan(0);
+    const popup = tip()!;
+    expect(dialog.contains(popup)).toBe(true);
+    expect(getComputedStyle(popup).getPropertyValue('--cn-accent').trim()).toBe('#7A2E8E');
+    await pause(300);
+    const details = [...dialog.querySelectorAll('button')].find((button) => button.textContent === 'Details')!;
+    const anchor = details.getBoundingClientRect();
+    await expect.poll(() => Math.abs(tip()!.getBoundingClientRect().top - anchor.bottom)).toBeLessThan(24);
+    expect(document.elementFromPoint(tip()!.getBoundingClientRect().left + 4, tip()!.getBoundingClientRect().top + 4)).toBe(tip());
+  } finally {
+    spacer.remove();
+    window.scrollTo(0, 0);
+  }
 });
 
 for (const theme of ['light', 'dark'] as const) for (const [brandKey, brand] of Object.entries(BRANDS)) {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type HTMLAttributes, type ReactElement, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { mergeProps } from 'react-aria/mergeProps';
 import { useIsSSR } from 'react-aria/SSRProvider';
@@ -40,33 +40,54 @@ export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
   const visible = !isSSR && !unavailable && state.isOpen;
   return <>
     {trigger({ ...triggerProps, 'aria-describedby': visible ? triggerProps['aria-describedby'] : undefined } as HTMLAttributes<T>, triggerRef)}
-    {visible ? <TooltipSurface content={content} placement={placement} triggerRef={triggerRef} state={state} tooltipProps={tooltipProps} className={className} /> : null}
+    {visible ? <TooltipHost content={content} placement={placement} triggerRef={triggerRef} state={state} tooltipProps={tooltipProps} className={className} /> : null}
   </>;
 }
 
-function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: triggerTooltipProps, className }: {
+interface SurfaceProps {
   content: string;
   placement: Placement;
   triggerRef: RefObject<HTMLElement | null>;
   state: TooltipTriggerState;
   tooltipProps: HTMLAttributes<HTMLElement>;
   className?: string;
-}) {
+}
+
+function TooltipHost(props: SurfaceProps) {
+  const { triggerRef } = props;
+  const [host, setHost] = useState<{ element: HTMLElement; key: number } | null>(null);
+  // The trigger's ref is only attached after commit, so the portal host is
+  // resolved here rather than during render. A default or controlled open
+  // tooltip would otherwise mount into the body first, then move.
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    // A body portal is inert and painted behind a native modal's top layer.
+    // Stay in the closest dialog while escaping its inner scroll containers.
+    const element = trigger.closest('dialog') ?? trigger.ownerDocument.body;
+    setHost((current) => current?.element === element ? current : { element, key: (current?.key ?? 0) + 1 });
+  });
+  // Remount on a new host so the portal, observers and positioning bind to it.
+  return host ? <TooltipSurface key={host.key} {...props} portalHost={host.element} /> : null;
+}
+
+function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: triggerTooltipProps, className, portalHost }: SurfaceProps & { portalHost: HTMLElement }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef<HTMLDivElement>(null);
-  // A body portal is inert and painted behind a native modal's top layer.
-  // Stay in the closest dialog while escaping its inner scroll containers.
-  const portalHost = triggerRef.current?.closest('dialog') ?? triggerRef.current?.ownerDocument.body ?? document.body;
+  const modal = portalHost.tagName === 'DIALOG';
   const { tooltipProps } = useTooltip(triggerTooltipProps, state);
   const { overlayProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef, overlayRef, placement, isOpen: true,
     // Keep collision and anchor spacing on the same scale as the CSS.
     offset: 8, containerPadding: 12, shouldFlip: true,
-    onClose: () => state.close(true),
+    // A native modal is fixed in the top layer, so page scrolling (including
+    // the scroll the browser makes when the modal takes focus) leaves the
+    // trigger in place. Inside a modal, only scrolling within it closes help.
+    onClose: modal ? undefined : () => state.close(true),
   });
 
   useLayoutEffect(() => {
-    if (portalHost.tagName !== 'DIALOG') return;
+    if (!modal) return;
     // The tooltip hook stops Escape propagation but the browser's native modal
     // cancel action also needs preventing. The hook still owns dismissal.
     const preventModalCancel = (event: KeyboardEvent) => {
@@ -74,13 +95,20 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
     };
     // Run before the hook's document listener can unmount this surface.
     const ownerWindow = portalHost.ownerDocument.defaultView!;
+    const closeOnInnerScroll = (event: Event) => {
+      const scrolled = event.target;
+      const trigger = triggerRef.current;
+      if (scrolled instanceof Node && portalHost.contains(scrolled) && trigger && scrolled.contains(trigger)) state.close(true);
+    };
     ownerWindow.addEventListener('keydown', preventModalCancel, true);
+    ownerWindow.addEventListener('scroll', closeOnInnerScroll, true);
     portalHost.addEventListener('animationend', updatePosition);
     return () => {
       ownerWindow.removeEventListener('keydown', preventModalCancel, true);
+      ownerWindow.removeEventListener('scroll', closeOnInnerScroll, true);
       portalHost.removeEventListener('animationend', updatePosition);
     };
-  }, [portalHost, updatePosition]);
+  }, [modal, portalHost, triggerRef, state, updatePosition]);
 
   useLayoutEffect(() => {
     const trigger = triggerRef.current;
@@ -103,10 +131,10 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
     const media = matchMedia('(prefers-color-scheme: dark)');
     media.addEventListener('change', syncTheme);
     return () => { observer.disconnect(); media.removeEventListener('change', syncTheme); };
-  }, [triggerRef, updatePosition]);
+  }, [triggerRef, portalHost, updatePosition]);
 
   return createPortal(
-    <div ref={themeRef} className={cx('cn-root cn-tooltip-root', portalHost.tagName === 'DIALOG' && 'cn-tooltip-root-modal')}>
+    <div ref={themeRef} className={cx('cn-root cn-tooltip-root', modal && 'cn-tooltip-root-modal')}>
       <div {...mergeProps(tooltipProps, overlayProps)} ref={overlayRef} style={{ ...overlayProps.style, zIndex: 'var(--cn-layer-float)' }} className={cx('cn-tooltip', className)}>{content}</div>
     </div>,
     portalHost,
