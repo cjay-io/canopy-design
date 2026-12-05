@@ -121,7 +121,7 @@ These hold in every app. They are what keeps three apps looking like one family.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
 7. **Confirm destructive actions by holding.** Use `HoldButton` instead of an "Are you sure?" dialog: press and hold to confirm, let go to cancel. Set `confirmStyle="dialog"` on `Canopy` (or `confirm="dialog"` on one button) to fall back to the classic dialog. An `UndoCard` comes after a confirmed action as a safety net, never instead of confirming.
-8. **Tilt means chosen, done or yours.** The current nav tile, checked boxes, a hovered or current row's `LeadTile` and a `CountTile` tilt like the mark (`--cn-tilt`). Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
+8. **One way to say selected: tilt means chosen, done or yours.** Wherever a selected thing has a tile, the tile tilts like the mark (`--cn-tilt`): the current nav tile, checked boxes, a hovered or current row's `LeadTile`, the current step's number tile in `Steps`, a selected tab's count in `Tabs`, the `TriSwitch` thumb and a `CountTile`. Brief controls without a tile (`Chip`, `Segmented`) do not tilt: `Chip` keeps the solid ink pill. Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
 9. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
 
 ## Make Canopy yours: accent, mark and name
@@ -147,7 +147,7 @@ Start from what the app is for, not from a color you like:
 
 Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90°). Pick a hue at least about 40 degrees away from both on the color wheel.
 
-Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
+Stay clear of the two hues Canopy already uses for meaning: the danger red (`--cn-danger`, `#B8252A`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
 
 ### 2. Set the lightness
 
@@ -157,13 +157,13 @@ The accent carries white text (primary buttons, the checked check, the mark), so
 - Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
 - Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
 
-You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, and toward white for ink and on-dark text, so the same accent works in both themes.
+You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, toward white for ink and on-dark text, and 26% into the warm dark nav base so the sidebar, top bar, tab bar and toast stay visibly distinct from ground and work panel in dark mode.
 
 ### 3. Try it out
 
-Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint, the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint (including the dark tinted sidebar), the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
 
-In code, `deriveAccent(accent)` returns the light-theme tints and `checkAccent(accent)` returns `{ ok, problems }`.
+In code, `deriveAccent(accent)` returns the light-theme tints, `deriveDarkNav(accent)` returns the dark accent-tinted nav surfaces, and `checkAccent(accent)` returns `{ ok, problems }`.
 
 ### 4. Check it
 
@@ -178,7 +178,7 @@ it('keeps the accent readable', () => {
 });
 ```
 
-`checkAccent` makes sure white text on the accent, white text on the active nav item, and accent ink on the soft tint all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+`checkAccent` makes sure white text on the accent, white text on the active nav item, accent ink on the soft tint, and nav text, muted nav text, on-dark accent and active item on the dark tinted sidebar all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
 
 ### 5. Choose the mark and name
 
@@ -195,7 +195,7 @@ Within the five choices, these adjustments are fine and need no change to Canopy
 - **Category colors.** Give lists, projects or labels colors from the tag palette (`<Tag color="var(--cn-tag-violet)">`, `<NavItem hue={tokens.color.tag.teal}>`). They are tuned to read on every surface. Do not invent new ones in the app.
 - **Ring colors on checks.** `Check`'s `ring` prop takes a category or priority color.
 - **Forced theme.** An app may start in dark or light with `theme` on `<Canopy>`, or follow the system (the default).
-- **Density inside the app's own screens.** Pick smaller `gap` steps, `size="sm"` buttons and `Section size="sm"` for dense views.
+- **Density inside the app's own screens.** Pick smaller `gap` steps, `size="sm"` controls (`Button`, `TextField`, `SelectField`, `Select`, `SearchField`, `HoldButton`, `Segmented`, `ColorField`, `CopyField`) and `Section size="sm"` for dense views.
 - **Copy.** Every component takes its words as props, so the app speaks in its own voice.
 
 ### Tweaks that are not allowed
@@ -219,6 +219,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
+| `Breadcrumbs` | Hierarchical trail above a `PageHeader`: a labelled `<nav>` landmark with ordered ancestor links (`<a href>`), hidden decorative chevron separators, and a non-interactive current page (`aria-current="page"`). Renders nothing when `items` is empty; disabled or unlinked ancestors render non-interactively without dead links; long paths wrap cleanly with 44px phone touch targets. Distinct from `Steps` (sequential workflow progress). |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
@@ -259,18 +260,18 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 | Component | Use it for |
 | --- | --- |
-| `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. They forward refs. |
-| `ColorField` | A color picked from a swatch or typed as a hex code, with `label`, `hint` and `error` like `TextField`. Both inputs show the same color; check the typed code with `isHex` before you use it. |
-| `SearchField` | A search box with the magnifier and an optional clear button. |
-| `Select` | A bare native select in the control shape, for toolbars. Give it an `aria-label`. |
+| `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. `TextField` and `SelectField` take `size="sm"` (32px) to match compact toolbars. They forward refs. |
+| `ColorField` | A color picked from a swatch or typed as a hex code, with `label`, `hint`, `error` and `size` like `TextField`. Both inputs show the same color; check the typed code with `isHex` before you use it. |
+| `SearchField` | A search box with the magnifier, optional `size="sm"` and an optional clear button. |
+| `Select` | A bare native select in the control shape, for toolbars (`size="sm"` for compact rows). Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
 | `TriSwitch` | A setting with a real middle choice (Off, Weekly, Daily). A radio group: the arrow keys move it, and the thumb tile tilts a little more at each step. |
 | `CheckboxField` | A check with a visible label, for forms and settings. |
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |
-| `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar). |
-| `Chips`, `Chip` | Filter toggles above a list. |
-| `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
+| `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar); takes `size="sm"`. |
+| `Chips`, `Chip` | Filter toggles above a list. Selected chips keep the solid ink pill (no tilt). |
+| `CopyField` | A read-only value with a Copy button (`size="sm"` for compact rows): invite links, tokens shown once. |
 | `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. For a chat's message box: `tools="basic"` (bold, italic, code, lists), `rows` and `maxRows` (height in lines), `onSubmit` (Enter sends, Shift+Enter breaks the line, Enter in a list still adds an item), `onPasteText` (return true to keep a long paste out, such as to attach it as a file) and `hideLabel`. |
 | `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
 | `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
@@ -287,13 +288,14 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Tag` | A category label, colored from the tag palette. |
 | `Badge` | A count or status in the accent tint, such as "12 open". |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
-| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight. |
+| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
-| `Steps` | Where someone is in a short series of steps. |
+| `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. Use `Breadcrumbs` for hierarchical location. |
+| `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
@@ -308,7 +310,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
 | `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
-| `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
+| `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
@@ -320,16 +322,23 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 | Component | Use it for |
 | --- | --- |
-| `SitePage` | The frame: `header`, the main column (up to 1180px) and `footer`. |
+| `SitePage` | The frame: `header`, full-width bands in `main` (centered on a 1200px column) and `footer`. |
 | `SiteHeader` | The mark and name linking home, a few `links` (in a row on wide screens, behind a no-script Menu button on a phone) and `actions` such as Sign in and Start. |
-| `Hero` | The dark opening card with the page's one `h1`: `eyebrow`, `title`, `lead`, `actions`, `note`, and an optional `visual` beside the words. |
-| `SiteSection` | A titled band with an `id` to link to: `eyebrow`, `title`, `lead`; `tone="sunk"` for the grey surface, `align="center"` for pricing and closing calls to action. |
-| `FeatureGrid`, `Feature` | Features as cards: an icon tile, a title, an optional `tag` (such as the plan that has it) and a line or two. |
-| `SiteShowcase` | Words beside a picture of the product: `eyebrow`, an h3 `title`, a line or two, `points` with checks, and a `visual`. `reverse` puts the picture on the left, to alternate down a page; on a phone the words come first. Stack several in a `SiteSection` to tell a story. |
-| `Screenshot` | A real screenshot, framed (rounded, hairline, soft shadow): `src`, required `alt`, `width` and `height`, an optional `darkSrc` shown when the visitor's system is dark, a `caption`, and `loading` (`eager` for the hero's). |
-| `PlanCard` | One plan: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge and `badge`. Put plans in a `Grid`. |
+| `Hero` | The opening band on the page ground with the page's one `h1`: `title`, `lead`, `actions`, `note`, and a `visual` (such as `SiteShell` or `Screenshot`) beside the words on wide screens. |
+| `SiteShell` | Canopy's real app shell composed for a hero: the floating dark sidebar card (with the active brand's tilted mark and tilted current nav tile) beside the white work panel and its peeking tilted deck card. Server-rendered with no focus traps. |
+| `SiteSection` | A flat titled band across the surface ladder with an `id` to link to: `title`, `lead`; `tone="sunk"` shifts the band onto the inset surface without nesting cards; `align="center"` centres the heading. |
+| `FeatureList`, `FeatureGrid`, `Feature` | Features as hairline-divided Canopy rows led by tilted tiles: an `icon`, optional `color` from `--cn-tag-*`, a `title`, an optional `tag` (such as the plan that has it) and a short description. `FeatureList` is the preferred alias for `FeatureGrid`; both export the same component. |
+| `SiteShowcase` | Words beside a picture of the product: an h3 `title`, a line or two, `points` with checks, and a `visual`. `reverse` puts the picture on the left, to alternate down a page; on a phone the words come first. Stack several in a `SiteSection` to tell a story. |
+| `Screenshot` | A real screenshot, framed with a crisp hairline edge: `src`, required `alt`, `width` and `height`, an optional `darkSrc` shown when the visitor's system is dark, a `caption`, and `loading` (`eager` for the hero's, which sets `fetchPriority="high"`). |
+| `PlanCard` | One plan on a single containment layer: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge, tilted deck peek and `badge`. Put plans in a `Grid` inside a `SiteSection`. |
 | `SiteFooter` | The mark and a `note`, then `groups` of links. |
-| `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Adds `size="lg"` for heroes. |
+| `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Marketing buttons stand 44px tall; `size="lg"` stands 48px tall for heroes. |
+
+**Migration notes (`@cjay-io/canopy-blocks`):**
+- Every existing export and prop continues to work without breaking changes.
+- `eyebrow` on `Hero`, `SiteSection` and `SiteShowcase` is **deprecated**: Canopy avoids announcing labels above headings. Existing callers still render cleanly; when updating a page, fold the plain label into `title` or put any real fact in `lead` or `note`.
+- `FeatureGrid` now renders horizontal Canopy rows led by tilted tiles instead of equal bordered cards (avoiding nested cards inside `SiteSection`). You can keep importing `FeatureGrid` or switch to the `FeatureList` alias.
+- Pass `<SiteShell>` (or a `<Screenshot>`) to `Hero`'s `visual` prop so the hero shows the real workspace shell with its dark sidebar card and tilted deck above the fold.
 
 ### Helpers
 
@@ -338,9 +347,10 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | Export | Use it for |
 | --- | --- |
 | `useBrand()` | Read the app's brand inside a component. |
-| `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
+| `checkAccent`, `deriveAccent`, `deriveDarkNav`, `mix`, `contrast`, `isHex` | Accent and dark-nav math for tests, PDF themes and emails. |
 | `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
 | `attributionLinkHtml` | Renders an escaped `<a class="cn-attribution">` string for non-React server HTML and outgoing HTML emails (`inlineStyles: true` or `'dark'`). |
+| `layoutFlow` | Pure deterministic left-to-right layered layout helper behind `FlowDiagram`, returning positioned cards and routed SVG connector paths without browser globals. |
 | `formatBytes`, `filesOf`, `safeImageUrl` | "3.1 MB" for a file size; the files in a paste or drop; a picture address if it is safe to load and link (web, object URL, raster `data:`, same site), else null. |
 | `cx` | Joins class names, skipping falsy ones. |
 
@@ -400,14 +410,14 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every control under 44px (40px and 32px buttons, hold buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) keeps a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there, and fields render at 16px on coarse pointers so mobile browsers do not zoom on focus.
 
 ## Tokens
 
 - `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
 - `styles/canopy.css`: core component classes (`cn-*`). It imports the tokens. Optional styles live in `packages/rich-text/styles/rich-text.css` and `packages/blocks/styles/blocks.css`.
 
-Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for small capitals, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
+Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for quiet 12px sentence-case labels, and `cn-small` (13px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
 
 The tokens an app reads most:
 
@@ -415,16 +425,32 @@ The tokens an app reads most:
 | --- | --- |
 | `--cn-ground` | The page behind the panels. |
 | `--cn-surface`, `--cn-surface-sunk`, `--cn-surface-hover` | Panels, grey insets, hover. |
-| `--cn-text`, `--cn-text-soft`, `--cn-text-muted` | Body text, secondary text, quiet labels. All reach 4.5:1 on every surface. |
-| `--cn-text-faint` | Only for finished items and decoration. It does not reach 4.5:1. |
-| `--cn-border`, `--cn-line` | Control borders; hairlines between rows. |
+| `--cn-surface-raised` | Menus, dialogs, sheets and drawers. The same as the surface in light; lighter than it in dark, so raised things read as raised without heavy black shadows. |
+| `--cn-text`, `--cn-text-soft`, `--cn-text-muted`, `--cn-text-faint` | Body text, secondary text, quiet labels, finished items, warmed to share the ground's stone hue. All reach 4.5:1 on every surface. |
+| `--cn-nav`, `--cn-nav-raised`, `--cn-nav-text`, `--cn-nav-muted` | The floating dark sidebar card, top bar, tab bar and toast. Warm charcoal in light mode; tinted 26% with `--cn-accent` in dark mode so the card stays distinct from ground and work panel. |
+| `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
+| `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
-| `--cn-danger`, `--cn-focus` | Errors; the focus ring. |
+| `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
-| `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. |
-| `--cn-radius-*` | shell 18, panel 14, control 12, nav 10, check 7, pill. |
+| `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
+| `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
+| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px default (`size="md"`) and 32px compact (`size="sm"`), shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
+| `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
+| `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
+| `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
+| `--cn-duration-fast`, `-base`, `-slow` | 120ms for hover and color changes, 180ms for panels arriving, 240ms for tiles settling. |
+| `--cn-nav-strong`, `--cn-thumb`, `--cn-shade`, `--cn-scrim` | Fixed colors: the strongest text on the dark nav, toast and hero; a switch knob; what a pressed fill darkens toward; the veil behind a dialog. |
 | `--cn-tilt` | The tilt for what is chosen, done or yours. Follows `--cn-mark-tilt` (-7deg), so `tilt: false` straightens it. |
-| `--cn-ease-snap`, `--cn-hold-duration`, `--cn-undo-duration` | Motion for the signature moments: a springy settle, 1200ms to hold, 7000ms to undo. |
+| `--cn-ease-snap`, `--cn-hold-duration`, `--cn-undo-duration` | Motion for the signature moments: a springy settle, kept for tilt; 1200ms to hold; 7000ms to undo. |
+
+Components take every size from these scales; `test/scales.test.ts` checks it. The raw values left are deliberate:
+
+- Spacing: 1px and 2px optical nudges, such as the 1px gap between nav rows.
+- Corners: `0`, `50%` for circles, and details of 4px or less (a tab's underline, a bar's foot, a speech bubble's tail).
+- Layers: small local numbers (-1 to 3) inside a component that isolates its own stacking.
+- Motion: the looping spinner and skeleton shimmer keep their own periods.
+- Color: the select chevron's grey sits inside its data URL.
 
 ## Work on Canopy itself
 

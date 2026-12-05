@@ -133,7 +133,7 @@ describe('attribution CSS tokens and accessibility rules', () => {
     const block = end === -1 ? css.slice(start) : css.slice(start, end);
     expect(block).toContain('.cn-attribution');
     expect(block).toContain('var(--cn-font-body)');
-    expect(block).toContain('12.5px');
+    expect(block).toContain('var(--cn-text-sm)');
     expect(block).toContain('var(--cn-text-muted)');
     expect(block).toContain('var(--cn-text)');
     expect(block).toContain('var(--cn-accent)');

@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
+import type { ControlSize } from './components.js';
 import { cx } from './cx.js';
 
 /* More controls: the segmented switch, a native select, the toast and key caps. */
@@ -9,6 +10,7 @@ export interface SegmentedProps<T extends string> {
   value: T;
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
+  size?: ControlSize;
   className?: string;
 }
 
@@ -16,7 +18,7 @@ export interface SegmentedProps<T extends string> {
  * One track with the picked part raised. It is a radio group, so Tab lands on the
  * picked option and the arrow keys move the pick.
  */
-export function Segmented<T extends string>({ label, value, options, onChange, className }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, value, options, onChange, size = 'md', className }: SegmentedProps<T>) {
   function onKey(e: KeyboardEvent<HTMLDivElement>) {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
@@ -28,7 +30,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
     requestAnimationFrame(() => group?.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus());
   }
   return (
-    <div className={cx('cn-seg', className)} role="radiogroup" aria-label={label} onKeyDown={onKey}>
+    <div className={cx('cn-seg', size === 'sm' && 'cn-seg-sm', className)} role="radiogroup" aria-label={label} onKeyDown={onKey}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -46,9 +48,13 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
   );
 }
 
+export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+  size?: ControlSize;
+}
+
 /** A native select in Canopy's control shape. Give it a label or an aria-label. */
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, ...rest }, ref) {
-  return <select ref={ref} className={cx('cn-select', className)} {...rest} />;
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ size = 'md', className, ...rest }, ref) {
+  return <select ref={ref} className={cx('cn-select', size === 'sm' && 'cn-select-sm', className)} {...rest} />;
 });
 
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
