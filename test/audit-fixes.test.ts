@@ -53,7 +53,7 @@ describe('Audit 4: sentence-case 12px labels with no uppercase in canopy.css', (
     '.cn-table thead th',
     '.cn-flow-band-label',
   ])('%s is 12px', (selector) => {
-    expect(ruleBody(canopyCss, selector)).toMatch(/font-size\s*:\s*12px/);
+    expect(ruleBody(canopyCss, selector)).toMatch(/font-size\s*:\s*var\(--cn-text-xs\)/);
   });
 });
 
@@ -102,7 +102,7 @@ describe('Audit 8: 16px field text on coarse pointers and no 100vw in overlays',
     const coarseBlock = canopyCss.match(/@media\s*\(pointer:\s*coarse\)\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
     expect(coarseBlock).toContain('.cn-input');
     expect(coarseBlock).toContain('.cn-select');
-    expect(coarseBlock).toContain('font-size: 16px');
+    expect(coarseBlock).toContain('font-size: var(--cn-text-lg)');
     const rtCoarseBlock = richTextCss.match(/@media\s*\(pointer:\s*coarse\)\s*\{[\s\S]*?\n\}/)?.[0] ?? '';
     expect(rtCoarseBlock).toContain('.cn-rt-content');
     expect(rtCoarseBlock).toContain('font-size: 16px');
