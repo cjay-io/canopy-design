@@ -95,6 +95,14 @@ describe('tokens.css matches tokens.json', () => {
   it('default accent', () => {
     expect(root).toContain(`--cn-accent: ${tokens.accent.default};`);
   });
+
+  const derived = block(':root, .cn-root {');
+  it.each(['success', 'warning', 'info', 'danger'] as const)('status %s exists in both themes with derived soft and ink tints', (name) => {
+    expect((tokens.color.light as Record<string, string>)[name], `tokens.color.light.${name}`).toBeDefined();
+    expect((tokens.color.dark as Record<string, string>)[name], `tokens.color.dark.${name}`).toBeDefined();
+    expect(derived).toContain(`--cn-${name}-soft: color-mix(in srgb, var(--cn-${name}) var(--cn-soft-mix), var(--cn-soft-base));`);
+    expect(derived).toContain(`--cn-${name}-ink: color-mix(in srgb, var(--cn-${name}) var(--cn-ink-mix), var(--cn-ink-base));`);
+  });
 });
 
 describe('character tokens', () => {

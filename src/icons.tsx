@@ -119,6 +119,12 @@ const PATHS = {
       <path d="M12 10v4.5M12 17.3v.2" />
     </>
   ),
+  danger: (
+    <>
+      <path d="M8.5 3.5h7l5 5v7l-5 5h-7l-5-5v-7z" />
+      <path d="M12 8.2v4.6M12 16v.2" />
+    </>
+  ),
   // Text formatting, for RichTextField's bar.
   bold: <path d="M7 5h5.5a3.5 3.5 0 0 1 0 7H7zM7 12h6.5a3.5 3.5 0 0 1 0 7H7z" />,
   italic: <path d="M11 5h7M6 19h7M14.5 5l-5 14" />,

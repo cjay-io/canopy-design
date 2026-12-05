@@ -285,7 +285,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `LeadTile` | A colored tile with one or two letters or an icon, for a row's lead. It tilts when the row is hovered, focused or current. |
 | `CountTile` | A tilted accent tile with a count, for a `PageHeader` badge. Give it a `label` such as "5 projects". |
 | `Tag` | A category label, colored from the tag palette. |
-| `Badge` | A count or status in the accent tint, such as "12 open". |
+| `Badge` | A count or status pill: `accent` (default), `neutral`, `info`, `success`, `warning` or `danger`. Status tones include a matching icon by default (`icon={false}` hides it when words alone carry the status). |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
 | `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
@@ -306,8 +306,8 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 | Component | Use it for |
 | --- | --- |
-| `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
-| `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
+| `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
@@ -429,7 +429,8 @@ The tokens an app reads most:
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
-| `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
+| `--cn-success`, `--cn-warning`, `--cn-info`, `--cn-danger` | Status colors in both themes, each with derived `-soft` fill and `-ink` text meeting 4.5:1. Never rely on status color alone: pair with an icon or words. |
+| `--cn-focus` | The warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |

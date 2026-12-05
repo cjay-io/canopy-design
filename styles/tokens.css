@@ -20,6 +20,9 @@
   --cn-ring-idle: #7D878B;
   --cn-track-off: #7D878B;
   --cn-danger: #B8252A;
+  --cn-success: #17734B;
+  --cn-warning: #8E5A00;
+  --cn-info: #1D5FA8;
   --cn-focus: #B4541F;
   --cn-nav: #15191C;
   --cn-nav-raised: #22282C;
@@ -124,6 +127,9 @@
     --cn-ring-idle: #6B767B;
     --cn-track-off: #6B767B;
     --cn-danger: #F58A86;
+    --cn-success: #58C994;
+    --cn-warning: #E5B24C;
+    --cn-info: #7CB4F2;
     --cn-focus: #F0A46E;
     --cn-nav: #101315;
     --cn-nav-raised: #1E2427;
@@ -155,6 +161,9 @@
   --cn-ring-idle: #6B767B;
   --cn-track-off: #6B767B;
   --cn-danger: #F58A86;
+  --cn-success: #58C994;
+  --cn-warning: #E5B24C;
+  --cn-info: #7CB4F2;
   --cn-focus: #F0A46E;
   --cn-nav: #101315;
   --cn-nav-raised: #1E2427;
@@ -176,6 +185,15 @@
   --cn-accent-on-dark: color-mix(in srgb, var(--cn-accent) 50%, #FFFFFF);
   --cn-accent-active: color-mix(in srgb, var(--cn-accent) 38%, var(--cn-nav));
   --cn-accent-avatar: color-mix(in srgb, var(--cn-accent) 75%, var(--cn-nav));
+  /* Status tints follow the same soft/ink derivation as accent. */
+  --cn-success-soft: color-mix(in srgb, var(--cn-success) var(--cn-soft-mix), var(--cn-soft-base));
+  --cn-success-ink: color-mix(in srgb, var(--cn-success) var(--cn-ink-mix), var(--cn-ink-base));
+  --cn-warning-soft: color-mix(in srgb, var(--cn-warning) var(--cn-soft-mix), var(--cn-soft-base));
+  --cn-warning-ink: color-mix(in srgb, var(--cn-warning) var(--cn-ink-mix), var(--cn-ink-base));
+  --cn-info-soft: color-mix(in srgb, var(--cn-info) var(--cn-soft-mix), var(--cn-soft-base));
+  --cn-info-ink: color-mix(in srgb, var(--cn-info) var(--cn-ink-mix), var(--cn-ink-base));
+  --cn-danger-soft: color-mix(in srgb, var(--cn-danger) var(--cn-soft-mix), var(--cn-soft-base));
+  --cn-danger-ink: color-mix(in srgb, var(--cn-danger) var(--cn-ink-mix), var(--cn-ink-base));
   /* What is chosen, done or yours tilts like the mark. It follows the mark tilt, so a brand with tilt false straightens everything. */
   --cn-tilt: var(--cn-mark-tilt);
 }
