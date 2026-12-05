@@ -15,6 +15,7 @@ export const Toggles: Story = {
       <Switch label="Sync is paused" disabled />
       <CheckboxField label="Email me a weekly summary" hint="Sent on Sunday evening." defaultChecked />
       <CheckboxField label="Include finished items" />
+      <CheckboxField label="Locked choice" disabled />
     </Stack>
   ),
 };
@@ -55,6 +56,9 @@ export const SegmentedAndSelect: Story = {
         <SelectField label="Time zone" hint="Used for reminders." defaultValue="utc">
           <option value="utc">UTC</option>
           <option value="local">This device</option>
+        </SelectField>
+        <SelectField label="Locked time zone" disabled defaultValue="utc">
+          <option value="utc">UTC</option>
         </SelectField>
       </Stack>
     );
