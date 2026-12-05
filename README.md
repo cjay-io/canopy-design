@@ -147,7 +147,7 @@ Start from what the app is for, not from a color you like:
 
 Then make it distinct from its siblings, so a person with two apps open can tell them apart at a glance. Today Tickoff is moss green (`#1A7F53`, hue 154°) and Tailorleaf is new-leaf green (`#4E7D1E`, hue 90°). Pick a hue at least about 40 degrees away from both on the color wheel.
 
-Stay clear of the two hues Canopy already uses for meaning: the danger red-orange (`--cn-danger`, `#B23A0E`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
+Stay clear of the two hues Canopy already uses for meaning: the danger red (`--cn-danger`, `#B8252A`) and the focus ring orange (`--cn-focus`, `#B4541F`). An accent close to either makes errors and focus look like branding. And do not borrow a color that is strongly tied to another product.
 
 ### 2. Set the lightness
 
@@ -409,14 +409,14 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there, and fields render at 16px on coarse pointers so mobile browsers do not zoom on focus.
 
 ## Tokens
 
 - `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
 - `styles/canopy.css`: core component classes (`cn-*`). It imports the tokens. Optional styles live in `packages/rich-text/styles/rich-text.css` and `packages/blocks/styles/blocks.css`.
 
-Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for small capitals, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
+Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for quiet 12px sentence-case labels, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
 
 The tokens an app reads most:
 
@@ -424,11 +424,11 @@ The tokens an app reads most:
 | --- | --- |
 | `--cn-ground` | The page behind the panels. |
 | `--cn-surface`, `--cn-surface-sunk`, `--cn-surface-hover` | Panels, grey insets, hover. |
-| `--cn-text`, `--cn-text-soft`, `--cn-text-muted` | Body text, secondary text, quiet labels. All reach 4.5:1 on every surface. |
-| `--cn-text-faint` | Only for finished items and decoration. It does not reach 4.5:1. |
-| `--cn-border`, `--cn-line` | Control borders; hairlines between rows. |
+| `--cn-text`, `--cn-text-soft`, `--cn-text-muted`, `--cn-text-faint` | Body text, secondary text, quiet labels, finished items. All reach 4.5:1 on every surface. |
+| `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
+| `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
-| `--cn-danger`, `--cn-focus` | Errors; the focus ring. |
+| `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. |
 | `--cn-radius-*` | shell 18, panel 14, control 12, nav 10, check 7, pill. |
