@@ -75,6 +75,33 @@ it('waits on first hover, stays during close delay and pointer travel to help, a
   await expect.poll(tip).toBeNull();
 });
 
+it('dismisses hovered help with Escape while another control keeps focus', async () => {
+  const handleEscape = vi.fn((event: React.KeyboardEvent<HTMLInputElement>) => event.preventDefault());
+  await render(<>
+    <input aria-label="Search" onKeyDown={(event) => {
+      if (event.key === 'Escape' && event.currentTarget.value) {
+        handleEscape(event);
+        event.currentTarget.value = '';
+      }
+    }} defaultValue="Draft" />
+    <Tooltip delay={0} content="Help for details" trigger={(props, ref) => <Button {...props} ref={ref}>Details</Button>} />
+  </>);
+  const input = host.querySelector('input')!;
+  const button = host.querySelector('button')!;
+  await userEvent.tab();
+  await userEvent.hover(input);
+  await userEvent.hover(button);
+  await expect.poll(() => tip()?.textContent).toBe('Help for details');
+  expect(document.activeElement).toBe(input);
+  await userEvent.keyboard('{Escape}');
+  expect(handleEscape).toHaveBeenCalledOnce();
+  expect(tip()).not.toBeNull();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(tip).toBeNull();
+  expect(document.activeElement).toBe(input);
+  expect(button.matches(':hover')).toBe(true);
+});
+
 it('honors controlled and default open, suppresses empty/disabled help, and supports native links', async () => {
   function Controlled() {
     const [open, setOpen] = useState(true);

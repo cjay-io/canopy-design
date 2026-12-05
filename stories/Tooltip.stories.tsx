@@ -11,6 +11,14 @@ export const Playground: Story = {
   render: (args) => <div style={{ padding: 'var(--cn-space-8)' }}><Tooltip {...args} /></div>,
 };
 
+export function HoverWithFocusElsewhere() {
+  return <Stack gap={4}>
+    <label>Search <input className="cn-input" type="text" /></label>
+    <Tooltip content="Search matches names and descriptions." trigger={(props, ref) => <Button {...props} ref={ref} style={{ minHeight: 44, minWidth: 44 }}>Search help</Button>} />
+    <p>Focus the search field, hover over Search help, then press Escape. The help closes and the field keeps focus.</p>
+  </Stack>;
+}
+
 export function StateMatrix() {
   return <Stack gap={7} style={{ maxWidth: 720 }}>
     <h1 className="cn-display cn-h1">Tooltip states</h1>

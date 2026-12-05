@@ -107,7 +107,8 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
       const dialog = path.find((target) => target instanceof Element && target.matches('dialog[open]'));
       if (dialog !== (modal ? portalHost : undefined)) return;
       const trigger = triggerRef.current;
-      if (!modal && event.target !== portalHost && (!trigger || !path.includes(trigger))) return;
+      const pointerOverHelp = trigger?.matches(':hover') || overlayRef.current?.matches(':hover');
+      if (!modal && !pointerOverHelp && event.target !== portalHost && (!trigger || !path.includes(trigger))) return;
       // Focused controls get the key first. Keep an unhandled Escape from closing the dialog.
       if (modal) event.preventDefault();
       state.close(true);
