@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Avatar, Badge, Button, Canopy, Check, Grid, Icon, Inline, Mark, Meter, Notice, Stack, Tag, TextField, checkAccent, deriveAccent, iconNames, isHex, useBrand } from '../src/index.js';
+import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, Mark, Meter, NavGroup, NavItem, Notice, SearchField, Segmented, Select, SelectField, Stack, Tag, TextField, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type ControlSize } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -26,9 +26,10 @@ export const Accent: Story = {
   render: function Render() {
     const { name, accent } = useBrand();
     const set = deriveAccent(accent);
+    const darkNav = deriveDarkNav(accent);
     const check = checkAccent(accent);
     return (
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'grid', gap: 20 }}>
         <p className="cn-soft" style={{ margin: 0 }}>
           Every tint is worked out from {name}'s one accent. Switch the brand in the toolbar to see another.
           {' '}{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ')}
@@ -36,6 +37,15 @@ export const Accent: Story = {
         <div style={grid}>
           {Object.entries(set).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
         </div>
+        <section style={{ display: 'grid', gap: 10 }}>
+          <h3 className="cn-h3" style={{ margin: 0 }}>Dark tinted sidebar</h3>
+          <p className="cn-small cn-muted" style={{ margin: 0 }}>
+            In dark mode, the sidebar, top bar, tab bar and toast mix 26% of the accent into the warm dark nav base so the card stays distinct from ground and work panel.
+          </p>
+          <div style={grid}>
+            {Object.entries(darkNav).map(([k, v]) => <Swatch key={k} name={`dark.${k}`} value={v} />)}
+          </div>
+        </section>
       </div>
     );
   },
@@ -47,6 +57,11 @@ export const Colors: Story = {
       {(['light', 'dark'] as const).map((scheme) => (
         <section key={scheme} style={{ display: 'grid', gap: 10 }}>
           <h2 className="cn-display cn-h2">{scheme === 'light' ? 'Light' : 'Dark'}</h2>
+          {scheme === 'dark' ? (
+            <p className="cn-small cn-muted" style={{ margin: 0 }}>
+              All neutrals share the warm stone hue. In dark mode, <code>nav</code> and <code>navRaised</code> shown here are the warm bases before 26% of <code>--cn-accent</code> is mixed in.
+            </p>
+          ) : null}
           <div style={grid}>
             {Object.entries(tokens.color[scheme]).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
           </div>
@@ -165,6 +180,57 @@ export const Spacing: Story = {
       </p>
     </div>
   ),
+};
+
+/** Every control shares one of two heights through tokens: --cn-control-h (40px) and --cn-control-h-sm (32px). */
+export const ControlHeights: Story = {
+  name: 'Control heights',
+  render: function Render() {
+    const [q, setQ] = useState('Plan');
+    const [view, setView] = useState<'list' | 'board'>('list');
+    const sizes: readonly { size: ControlSize; token: string; value: string; label: string }[] = [
+      { size: 'md', token: '--cn-control-h', value: tokens.control.h, label: 'Default (md)' },
+      { size: 'sm', token: '--cn-control-h-sm', value: tokens.control.hSm, label: 'Compact (sm)' },
+    ];
+    return (
+      <Stack gap={7}>
+        {sizes.map(({ size, token, value, label }) => (
+          <Stack key={size} gap={4}>
+            <span className="cn-small">
+              <strong>{label}</strong> <code className="cn-muted">{token} · {value}</code>
+            </span>
+            <Inline align="end">
+              <TextField label="Title" size={size} defaultValue="Quarterly plan" />
+              <SelectField label="Status" size={size} defaultValue="open">
+                <option value="open">Open</option>
+                <option value="done">Done</option>
+              </SelectField>
+              <Button variant="primary" size={size}>Save</Button>
+            </Inline>
+            <Inline>
+              <SearchField label={`Search (${size})`} size={size} value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} />
+              <Select aria-label={`Sort (${size})`} size={size} defaultValue="due">
+                <option value="due">Due date</option>
+                <option value="name">Name</option>
+              </Select>
+              <Segmented
+                label={`Layout (${size})`}
+                size={size}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'list', label: 'List' },
+                  { value: 'board', label: 'Board' },
+                ]}
+              />
+              <Button size={size}>Export</Button>
+              <HoldButton size={size} question="Delete items?" onConfirm={() => {}}>Delete</HoldButton>
+            </Inline>
+          </Stack>
+        ))}
+      </Stack>
+    );
+  },
 };
 
 const elevationUse: Record<string, string> = {
@@ -289,6 +355,16 @@ export const AccentTryout: Story = {
     const check = valid ? checkAccent(hex) : null;
     const sample = (theme: 'light' | 'dark') => (
       <Canopy brand={{ ...brand, accent: valid ? hex : brand.accent }} theme={theme} style={{ borderRadius: 14, padding: 16, display: 'grid', gap: 12 }}>
+        <div className="cn-nav" style={{ position: 'static', height: 'auto', minWidth: 0, width: '100%' }}>
+          <div className="cn-nav-brand">
+            <Mark size="sm" />
+            <span className="cn-nav-name">{brand.name}</span>
+          </div>
+          <NavGroup label={theme === 'dark' ? 'Tinted dark sidebar' : 'Warm neutral sidebar'}>
+            <NavItem href="#today" icon="inbox" current count={4}>Today</NavItem>
+            <NavItem href="#upcoming" icon="calendar" count={2}>Upcoming</NavItem>
+          </NavGroup>
+        </div>
         <Inline>
           <Mark />
           <Button variant="primary" icon="plus">Add</Button>
@@ -304,7 +380,7 @@ export const AccentTryout: Story = {
       <Stack gap={6} style={{ maxWidth: 760 }}>
         <Inline align="end">
           <TextField label="Accent (#RRGGBB)" value={hex} onChange={(e) => setHex(e.target.value.trim())} error={valid ? undefined : 'Use six hex digits, such as #1F64B5.'} style={{ width: 180 }} />
-          <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 42, border: 0, background: 'none' }} />
+          <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 'var(--cn-control-h)', border: 0, background: 'none' }} />
         </Inline>
         {check ? (
           <Notice tone={check.ok ? 'accent' : 'danger'}>{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ') + '.'}</Notice>
@@ -312,6 +388,7 @@ export const AccentTryout: Story = {
         {valid ? (
           <div style={grid}>
             {Object.entries(deriveAccent(hex)).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+            {Object.entries(deriveDarkNav(hex)).map(([k, v]) => <Swatch key={`dark.${k}`} name={`dark.${k}`} value={v} />)}
           </div>
         ) : null}
         <Grid min={320}>

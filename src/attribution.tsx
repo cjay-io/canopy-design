@@ -6,7 +6,7 @@ import { cx } from './cx.js';
 const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
 const SAFE_RELATIVE = /^(?:\/(?![/\\])|\.\/|\.\.\/|\?|#)/;
 const INLINE_FONT = 'Figtree,system-ui,-apple-system,sans-serif';
-const INLINE_COLOR = { light: '#60696D', dark: '#9AA4A8' } as const;
+const INLINE_COLOR = { light: '#68655F', dark: '#A6A299' } as const;
 
 function safeAttributionHref(href: string): string | null {
   if (typeof href !== 'string' || CONTROL_CHARS.test(href)) return null;

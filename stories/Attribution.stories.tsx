@@ -144,13 +144,13 @@ export const ServerRenderedHtml: Story = {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
           <div style={{ background: '#FFFFFF', border: '1px solid var(--cn-border)', borderRadius: 'var(--cn-radius-panel)', padding: 16 }}>
             <Stack gap={2}>
-              <span className="cn-eyebrow" style={{ color: '#60696D' }}>Email footer (light inlineStyles)</span>
+              <span className="cn-eyebrow" style={{ color: '#68655F' }}>Email footer (light inlineStyles)</span>
               <div dangerouslySetInnerHTML={{ __html: emailLightHtml }} />
             </Stack>
           </div>
-          <div style={{ background: '#171B1E', border: '1px solid #2E3539', borderRadius: 'var(--cn-radius-panel)', padding: 16 }}>
+          <div style={{ background: '#1A1917', border: '1px solid #34322E', borderRadius: 'var(--cn-radius-panel)', padding: 16 }}>
             <Stack gap={2}>
-              <span className="cn-eyebrow" style={{ color: '#9AA4A8' }}>Email footer (dark inlineStyles)</span>
+              <span className="cn-eyebrow" style={{ color: '#A6A299' }}>Email footer (dark inlineStyles)</span>
               <div dangerouslySetInnerHTML={{ __html: emailDarkHtml }} />
             </Stack>
           </div>

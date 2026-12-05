@@ -95,7 +95,7 @@ it('updates the theme of an open portal and uses the shared float layer', async 
   const provider = host.querySelector<HTMLElement>('.cn-root')!;
   provider.dataset.theme = 'dark';
   provider.style.setProperty('--cn-accent', '#7A2E8E');
-  await expect.poll(() => getComputedStyle(tip()!).color).toBe('rgb(233, 236, 237)');
+  await expect.poll(() => getComputedStyle(tip()!).color).toBe('rgb(238, 236, 231)');
   await expect.poll(() => getComputedStyle(tip()!).getPropertyValue('--cn-accent').trim()).toBe('#7A2E8E');
   expect(getComputedStyle(tip()!).zIndex).toBe('30');
 });
@@ -177,7 +177,7 @@ for (const theme of ['light', 'dark'] as const) for (const [brandKey, brand] of 
       expect(box.bottom).toBeLessThanOrEqual(800);
       expect(popup.closest('[data-scroll]')).toBeNull();
       expect(getComputedStyle(popup).getPropertyValue('--cn-accent').trim()).toBe(brand.accent);
-      expect(getComputedStyle(popup).color).toBe(theme === 'dark' ? 'rgb(233, 236, 237)' : 'rgb(22, 25, 27)');
+      expect(getComputedStyle(popup).color).toBe(theme === 'dark' ? 'rgb(238, 236, 231)' : 'rgb(25, 24, 22)');
       const result = await axe.run(document.body, { rules: { region: { enabled: false } } });
       expect(result.violations).toEqual([]);
       if (width === 390) expect(host.querySelector('button')!.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);

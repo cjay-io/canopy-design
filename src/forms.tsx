@@ -1,5 +1,5 @@
 import { forwardRef, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Button, type ButtonProps } from './components.js';
+import { Button, type ButtonProps, type ControlSize } from './components.js';
 import { cx } from './cx.js';
 import { Icon } from './icons.js';
 
@@ -131,23 +131,24 @@ export function RadioGroup<T extends string>({ label, value, options, onChange, 
   );
 }
 
-export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
   /** Required: the box's accessible name, such as "Search tasks". */
   label: string;
+  size?: ControlSize;
   /** Shows a clear button while the box has text. */
   onClear?: () => void;
 }
 
 /** A search box with the magnifier inside it. The label is for screen readers; the placeholder shows. */
-export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField({ label, onClear, className, placeholder, ...rest }, ref) {
+export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField({ label, onClear, size = 'md', className, placeholder, ...rest }, ref) {
   const hasText = rest.value !== undefined && rest.value !== '';
   return (
-    <div className={cx('cn-search', className)}>
-      <Icon name="search" size={16} className="cn-search-icon" />
-      <input ref={ref} type="search" className="cn-input" aria-label={label} placeholder={placeholder ?? label} {...rest} />
+    <div className={cx('cn-search', size === 'sm' && 'cn-search-sm', className)}>
+      <Icon name="search" size={size === 'sm' ? 14 : 16} className="cn-search-icon" />
+      <input ref={ref} type="search" className={cx('cn-input', size === 'sm' && 'cn-input-sm')} aria-label={label} placeholder={placeholder ?? label} {...rest} />
       {onClear && hasText ? (
         <button type="button" className="cn-icon-btn cn-search-clear" aria-label="Clear search" title="Clear search" onClick={onClear}>
-          <Icon name="close" size={14} />
+          <Icon name="close" size={size === 'sm' ? 13 : 14} />
         </button>
       ) : null}
     </div>
@@ -193,13 +194,14 @@ export interface CopyFieldProps {
   label: string;
   value: string;
   hint?: ReactNode;
+  size?: ControlSize;
   /** Monospace text, for tokens and keys. */
   code?: boolean;
   className?: string;
 }
 
 /** A read-only value with a Copy button: an invite link, an API token shown once. */
-export function CopyField({ label, value, hint, code, className }: CopyFieldProps) {
+export function CopyField({ label, value, hint, size = 'md', code, className }: CopyFieldProps) {
   const id = useId();
   const [copied, setCopied] = useState(false);
   async function copy() {
@@ -218,8 +220,8 @@ export function CopyField({ label, value, hint, code, className }: CopyFieldProp
         {label}
       </label>
       <div className="cn-copy">
-        <input id={id} className={cx('cn-input', code && 'cn-code')} value={value} readOnly onFocus={(e) => e.currentTarget.select()} aria-describedby={hint ? `${id}-hint` : undefined} />
-        <Button icon={copied ? 'check' : 'copy'} onClick={copy}>
+        <input id={id} className={cx('cn-input', size === 'sm' && 'cn-input-sm', code && 'cn-code')} value={value} readOnly onFocus={(e) => e.currentTarget.select()} aria-describedby={hint ? `${id}-hint` : undefined} />
+        <Button size={size} icon={copied ? 'check' : 'copy'} onClick={copy}>
           {copied ? 'Copied' : 'Copy'}
         </Button>
       </div>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkAccent, contrast, deriveAccent, mix } from '../src/color.js';
+import tokens from '../tokens.json' with { type: 'json' };
+import { BRANDS } from '../stories/brands.js';
+import { NAV, checkAccent, contrast, deriveAccent, mix } from '../src/color.js';
 
 describe('mix', () => {
   it('matches the design canvas formula', () => {
@@ -22,6 +24,17 @@ describe('contrast', () => {
 describe('checkAccent', () => {
   it.each(['#1A7F53', '#5B3BE0', '#C2531A', '#1F64B5'])('accepts the canvas accent %s', (accent) => {
     expect(checkAccent(accent)).toEqual({ ok: true, problems: [] });
+  });
+
+  it('checks dark tinted sidebar nav text, muted nav text and active item for every toolbar brand', () => {
+    expect(NAV).toBe(tokens.color.light.nav);
+    for (const [id, brand] of Object.entries(BRANDS)) {
+      expect(checkAccent(brand.accent), id).toEqual({ ok: true, problems: [] });
+    }
+    const lightFail = checkAccent('#F5D547');
+    expect(lightFail.ok).toBe(false);
+    expect(lightFail.problems.some((p) => /dark sidebar/.test(p))).toBe(true);
+    expect(lightFail.problems.some((p) => /dark active nav item/.test(p))).toBe(true);
   });
 
   it('flags an accent too light for white text', () => {

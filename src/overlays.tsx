@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { MenuItem } from './account.js';
-import { Button, IconButton, type ButtonVariant } from './components.js';
+import { Button, IconButton, type ButtonVariant, type ControlSize } from './components.js';
 import { Kbd } from './controls.js';
 import { cx } from './cx.js';
 import { Icon, type IconName } from './icons.js';
@@ -49,7 +49,7 @@ export interface MenuProps {
   /** Show only the icon, such as a "More" button on a row. Defaults to the more icon. */
   iconOnly?: boolean;
   variant?: ButtonVariant;
-  size?: 'sm' | 'md';
+  size?: ControlSize;
   /** Which edge of the button the menu lines up with. */
   align?: 'start' | 'end';
   className?: string;
