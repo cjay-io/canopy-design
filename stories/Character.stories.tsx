@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Canopy, Check, CountTile, HoldButton, Icon, LeadTile, PageHeader, Panel, Row, Stack, Tag, TriSwitch, UndoCard, useBrand } from '../src/index.js';
+import { Button, Canopy, Check, Chip, Chips, CountTile, HoldButton, Icon, LeadTile, PageHeader, Panel, Row, Stack, Steps, Tabs, Tag, TriSwitch, UndoCard, useBrand } from '../src/index.js';
 
 /*
  * Canopy's signature pieces. Switch to the formal brand in the toolbar (its mark does not tilt) to see
@@ -23,6 +23,9 @@ export const HoldToConfirm: Story = {
           </HoldButton>
           <HoldButton question="Remove this member?" icon="close" duration={800} onConfirm={() => setLog('Removed the member.')}>
             Remove member
+          </HoldButton>
+          <HoldButton size="sm" question="Delete this draft?" onConfirm={() => setLog('Deleted the draft.')}>
+            Delete draft (32px)
           </HoldButton>
           <HoldButton question="Delete this project?" disabled onConfirm={() => {}}>
             Delete project
@@ -114,18 +117,65 @@ export const ThreeWaySwitch: Story = {
   },
 };
 
-/** What is chosen, done or yours tilts like the mark: the current row's tile, checked boxes and the count beside a title. */
+/**
+ * One way to say selected: wherever a selected thing has a tile, the tile tilts with --cn-tilt
+ * (current step number, selected tab count, current row tile, checked box, count tile).
+ * Brief controls without a tile (chips) keep the ink pill. Brands with tilt: false straighten them all.
+ */
 export const Tilt: Story = {
   name: 'Tiles and tilt',
-  render: () => (
-    <Stack gap={5} style={{ maxWidth: 560 }}>
-      <PageHeader title="Projects" badge={<CountTile label="4 projects">4</CountTile>} />
-      <Panel>
-        <Row lead={<LeadTile>WS</LeadTile>} title="Website refresh" meta={<Tag>Design</Tag>} aria-current="true" />
-        <Row lead={<LeadTile color="#2B6CB0">Q4</LeadTile>} title="Quarterly plan" meta="Due in 3 weeks" />
-        <Row lead={<LeadTile color="#9B2C2C"><Icon name="star" size={15} /></LeadTile>} title="Launch checklist" meta="12 items" />
-        <Row lead={<Check label="Done: Book venue" defaultChecked />} title="Book venue" />
-      </Panel>
-    </Stack>
-  ),
+  render: function Render() {
+    const [tab, setTab] = useState<'active' | 'review' | 'done'>('active');
+    const [filter, setFilter] = useState<'all' | 'mine' | 'flagged'>('mine');
+    return (
+      <Stack gap={5} style={{ maxWidth: 560 }}>
+        <PageHeader title="Projects" badge={<CountTile label="4 projects">4</CountTile>} />
+        <Steps label="Release steps" current={1} steps={['Check tokens', 'Review stories', 'Publish']} />
+        <Tabs
+          label="Project status"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            {
+              value: 'active',
+              label: 'Active',
+              count: 4,
+              content: (
+                <Stack gap={4}>
+                  <Chips label="Filter projects">
+                    {([
+                      ['all', 'All'],
+                      ['mine', 'Mine'],
+                      ['flagged', 'Flagged'],
+                    ] as const).map(([key, label]) => (
+                      <Chip key={key} pressed={filter === key} onPressedChange={() => setFilter(key)}>
+                        {label}
+                      </Chip>
+                    ))}
+                  </Chips>
+                  <Panel>
+                    <Row lead={<LeadTile>WS</LeadTile>} title="Website refresh" meta={<Tag>Design</Tag>} aria-current="true" />
+                    <Row lead={<LeadTile color="#2B6CB0">Q4</LeadTile>} title="Quarterly plan" meta="Due in 3 weeks" />
+                    <Row lead={<LeadTile color="#9B2C2C"><Icon name="star" size={15} /></LeadTile>} title="Launch checklist" meta="12 items" />
+                    <Row lead={<Check label="Done: Book venue" defaultChecked />} title="Book venue" />
+                  </Panel>
+                </Stack>
+              ),
+            },
+            {
+              value: 'review',
+              label: 'In review',
+              count: 2,
+              content: <p className="cn-muted" style={{ margin: 0 }}>Two projects waiting for review.</p>,
+            },
+            {
+              value: 'done',
+              label: 'Done',
+              content: <p className="cn-muted" style={{ margin: 0 }}>Finished projects stay archived here.</p>,
+            },
+          ]}
+        />
+      </Stack>
+    );
+  },
 };
