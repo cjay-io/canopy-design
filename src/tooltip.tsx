@@ -35,11 +35,11 @@ export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
   const isSSR = useIsSSR();
   const unavailable = disabled || !content.trim();
   const state = useTooltipTriggerState({ isOpen: open, defaultOpen, onOpenChange, delay, closeDelay, isDisabled: unavailable });
-  // Hidden help must not install the hook's global Escape listener, even with defaultOpen/open.
-  const { triggerProps, tooltipProps } = useTooltipTrigger({ isDisabled: unavailable }, { ...state, isOpen: !unavailable && state.isOpen }, triggerRef);
+  // Use the hook for hover and focus, and let the visible surface handle Escape in its own dialog.
+  const { triggerProps, tooltipProps } = useTooltipTrigger({ isDisabled: unavailable }, { ...state, isOpen: false }, triggerRef);
   const visible = !isSSR && !unavailable && state.isOpen;
   return <>
-    {trigger({ ...triggerProps, 'aria-describedby': visible ? triggerProps['aria-describedby'] : undefined } as HTMLAttributes<T>, triggerRef)}
+    {trigger({ ...triggerProps, 'aria-describedby': visible ? tooltipProps.id : undefined } as HTMLAttributes<T>, triggerRef)}
     {visible ? <TooltipHost content={content} placement={placement} triggerRef={triggerRef} state={state} tooltipProps={tooltipProps} className={className} /> : null}
   </>;
 }
@@ -87,24 +87,31 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
   });
 
   useLayoutEffect(() => {
-    if (!modal) return;
-    // The tooltip hook stops Escape propagation but the browser's native modal
-    // cancel action also needs preventing. The hook still owns dismissal.
-    const preventModalCancel = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') event.preventDefault();
+    const ownerWindow = portalHost.ownerDocument.defaultView!;
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const dialog = event.composedPath().find((target) => target instanceof Element && target.matches('dialog[open]'));
+      if (dialog !== (modal ? portalHost : undefined)) return;
+      // Prevent the same Escape from also closing the native dialog.
+      if (modal) event.preventDefault();
+      event.stopPropagation();
+      state.close(true);
     };
-    // Run before the hook's document listener can unmount this surface.
+    ownerWindow.addEventListener('keydown', dismissOnEscape, true);
+    return () => ownerWindow.removeEventListener('keydown', dismissOnEscape, true);
+  }, [modal, portalHost, state]);
+
+  useLayoutEffect(() => {
+    if (!modal) return;
     const ownerWindow = portalHost.ownerDocument.defaultView!;
     const closeOnInnerScroll = (event: Event) => {
       const scrolled = event.target;
       const trigger = triggerRef.current;
       if (scrolled instanceof Node && portalHost.contains(scrolled) && trigger && scrolled.contains(trigger)) state.close(true);
     };
-    ownerWindow.addEventListener('keydown', preventModalCancel, true);
     ownerWindow.addEventListener('scroll', closeOnInnerScroll, true);
     portalHost.addEventListener('animationend', updatePosition);
     return () => {
-      ownerWindow.removeEventListener('keydown', preventModalCancel, true);
       ownerWindow.removeEventListener('scroll', closeOnInnerScroll, true);
       portalHost.removeEventListener('animationend', updatePosition);
     };
@@ -116,6 +123,9 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
     if (!trigger || !portal) return;
     const syncTheme = () => {
       const computed = getComputedStyle(trigger);
+      for (const property of Array.from(portal.style)) {
+        if (property.startsWith('--cn-') && !computed.getPropertyValue(property)) portal.style.removeProperty(property);
+      }
       for (const property of computed) {
         if (property.startsWith('--cn-')) portal.style.setProperty(property, computed.getPropertyValue(property));
       }

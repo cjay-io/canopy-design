@@ -95,9 +95,13 @@ it('updates the theme of an open portal and uses the shared float layer', async 
   const provider = host.querySelector<HTMLElement>('.cn-root')!;
   provider.dataset.theme = 'dark';
   provider.style.setProperty('--cn-accent', '#7A2E8E');
+  provider.style.setProperty('--cn-example-override', '1');
   await expect.poll(() => getComputedStyle(tip()!).color).toBe('rgb(238, 236, 231)');
   await expect.poll(() => getComputedStyle(tip()!).getPropertyValue('--cn-accent').trim()).toBe('#7A2E8E');
   expect(getComputedStyle(tip()!).zIndex).toBe('30');
+  await expect.poll(() => getComputedStyle(tip()!).getPropertyValue('--cn-example-override').trim()).toBe('1');
+  provider.style.removeProperty('--cn-example-override');
+  await expect.poll(() => getComputedStyle(tip()!).getPropertyValue('--cn-example-override')).toBe('');
 });
 
 it('does not swallow Escape for disabled or empty help requested open', async () => {
@@ -131,6 +135,24 @@ it('keeps help visible and hoverable inside a native modal dialog', async () => 
   expect(host.querySelector('dialog')!.open).toBe(true);
   await userEvent.keyboard('{Escape}');
   await expect.poll(() => host.querySelector('dialog')!.open).toBe(false);
+});
+
+it('lets Escape close the top modal without dismissing help in the lower modal', async () => {
+  await render(<>
+    <dialog><button autoFocus>Lower action</button><Tooltip defaultOpen content="Lower help" trigger={(props, ref) => <Button {...props} ref={ref}>Details</Button>} /></dialog>
+    <dialog><button autoFocus>Upper action</button></dialog>
+  </>);
+  const [lower, upper] = host.querySelectorAll('dialog');
+  lower!.showModal();
+  await expect.poll(() => tip()?.textContent).toBe('Lower help');
+  upper!.showModal();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(() => upper!.open).toBe(false);
+  expect(lower!.open).toBe(true);
+  expect(tip()?.textContent).toBe('Lower help');
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(tip).toBeNull();
+  expect(lower!.open).toBe(true);
 });
 
 it('mounts default-open help inside a modal on a scrolled page, themed and placed by the viewport', async () => {

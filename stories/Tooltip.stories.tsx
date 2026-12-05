@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Stack, Tooltip } from '../src/index.js';
+import { Button, Dialog, Stack, Tooltip } from '../src/index.js';
 
 const meta = { title: 'Feedback/Tooltip', component: Tooltip<HTMLButtonElement>, parameters: { docs: { description: { component: 'Brief optional text for an already named control. Focus opens immediately; Escape closes without moving focus. First hover: 1500ms; close: 500ms. Touch users need visible instructions. Use Popover for interactive help. Spread the render props and attach the ref to the real control; compose overlapping handlers.' } } } } satisfies Meta<typeof Tooltip<HTMLButtonElement>>;
 export default meta;
@@ -52,5 +52,23 @@ export function ScrollAndEdges() {
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}><Tooltip defaultOpen placement="right" content="Help stays within the viewport, even beside an edge or inside a scrolling panel." trigger={(p, r) => <Button style={{ minHeight: 44, minWidth: 44 }} {...p} ref={r}>About this view</Button>} /></div>
       <div style={{ height: 400 }} />
     </div>
+  </Stack>;
+}
+
+export function StackedDialogs() {
+  const [lowerOpen, setLowerOpen] = useState(false);
+  const [upperOpen, setUpperOpen] = useState(false);
+  return <Stack gap={7}>
+    <p>Open both dialogs, then press Escape. The second dialog closes and the first dialog keeps its help open. Press Escape again to dismiss the help.</p>
+    <Button onClick={() => setLowerOpen(true)}>Open first dialog</Button>
+    {lowerOpen && <Dialog title="First dialog" onClose={() => setLowerOpen(false)}>
+      <Stack gap={4}>
+        <Button onClick={() => setUpperOpen(true)}>Open second dialog</Button>
+        <Tooltip defaultOpen content="Extra information for the first dialog." trigger={(props, ref) => <Button {...props} ref={ref}>Details</Button>} />
+      </Stack>
+    </Dialog>}
+    {upperOpen && <Dialog title="Second dialog" onClose={() => setUpperOpen(false)}>
+      <p>Press Escape to return to the first dialog.</p>
+    </Dialog>}
   </Stack>;
 }
