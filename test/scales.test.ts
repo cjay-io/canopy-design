@@ -173,7 +173,7 @@ describe('elevation, layers and motion come from tokens', () => {
 
   it('the snap easing is kept for tilt', () => {
     const snaps = decls.filter((d) => d.value.includes('--cn-ease-snap')).map((d) => d.selector);
-    const tilting = ['.cn-nav-icon', '.cn-check input', '.cn-lead-tile', '.cn-hold-icon', '.cn-tri-thumb'];
+    const tilting = ['.cn-nav-icon', '.cn-check input', '.cn-step-no', '.cn-tab-count', '.cn-lead-tile', '.cn-hold-icon', '.cn-tri-thumb'];
     expect(snaps.filter((s) => !tilting.includes(s))).toEqual([]);
   });
 });
