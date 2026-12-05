@@ -108,7 +108,7 @@ function Hero() {
         Placeholder<br />
         <span style={{ color: 'var(--cn-accent-on-dark)' }}>hero line.</span>
       </h1>
-      <p style={{ color: '#AEB7BB', maxWidth: 400, fontSize: 16 }}>Placeholder hero copy. Each app writes its own.</p>
+      <p style={{ color: 'var(--cn-nav-text)', maxWidth: 400, fontSize: 16 }}>Placeholder hero copy. Each app writes its own.</p>
     </>
   );
 }

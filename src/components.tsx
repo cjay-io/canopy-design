@@ -15,6 +15,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { cx } from './cx.js';
+import { NAV } from './color.js';
 import { Icon, type IconName } from './icons.js';
 import { useBrand } from './theme.js';
 
@@ -341,7 +342,7 @@ interface NavItemOwnProps {
 export type NavItemProps = NavItemOwnProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>;
 
 export function NavItem({ current, glyph, icon, count, hue, children, className, ...rest }: NavItemProps) {
-  const tileStyle = hue && !current ? { background: hue, color: '#15191C' } : undefined;
+  const tileStyle = hue && !current ? { background: hue, color: NAV } : undefined;
   return (
     <a className={cx('cn-nav-item', className)} aria-current={current ? 'page' : undefined} {...rest}>
       <span className="cn-nav-icon" style={tileStyle} aria-hidden="true">

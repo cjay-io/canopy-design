@@ -82,6 +82,18 @@
   .cn-nav[data-collapsible][data-open="true"] .cn-nav-panel { position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: calc(100dvh - 96px); overflow-y: auto; padding: var(--cn-space-5) var(--cn-space-4); border-radius: var(--cn-radius-xl); background: var(--cn-nav); box-shadow: var(--cn-shadow-lg); }
 }
 
+/* In dark mode, a subtle inner hairline keeps the accent-tinted nav card crisp even for deep accents. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cn-nav,
+  :root:not([data-theme="light"]) .cn-topbar,
+  :root:not([data-theme="light"]) .cn-split-hero { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-accent-on-dark) 16%, transparent); }
+  :root:not([data-theme="light"]) .cn-drawer[data-tone="dark"] .cn-nav { box-shadow: none; }
+}
+:root[data-theme="dark"] .cn-nav, .cn-root[data-theme="dark"] .cn-nav,
+:root[data-theme="dark"] .cn-topbar, .cn-root[data-theme="dark"] .cn-topbar,
+:root[data-theme="dark"] .cn-split-hero, .cn-root[data-theme="dark"] .cn-split-hero { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-accent-on-dark) 16%, transparent); }
+:root[data-theme="dark"] .cn-drawer[data-tone="dark"] .cn-nav, .cn-root[data-theme="dark"] .cn-drawer[data-tone="dark"] .cn-nav { box-shadow: none; }
+
 /* Mark: the tilted tile that carries each app's accent and glyph */
 .cn-mark { flex: none; display: grid; place-items: center; background: var(--cn-accent); color: var(--cn-on-accent); transform: rotate(var(--cn-mark-tilt)); font-family: var(--cn-font-display); font-weight: 800; }
 .cn-mark-sm { width: 20px; height: 20px; border-radius: var(--cn-radius-xs); font-size: var(--cn-text-xs); }
@@ -266,7 +278,7 @@ textarea.cn-input { min-height: 96px; resize: vertical; line-height: 1.5; }
 
 /* Select: a native select in the control shape */
 .cn-select { appearance: none; min-height: 36px; padding: 0 var(--cn-space-8) 0 var(--cn-space-5); border: 1px solid var(--cn-edge); border-radius: var(--cn-radius-md); color: var(--cn-text); cursor: pointer;
-  background: var(--cn-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10l4 4 4-4' fill='none' stroke='%23889196' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center / 16px; }
+  background: var(--cn-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10l4 4 4-4' fill='none' stroke='%238E8A82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center / 16px; }
 .cn-select:hover:not(:disabled) { background-color: var(--cn-surface-hover); }
 .cn-select:disabled { background-color: var(--cn-surface-sunk); border-color: var(--cn-border); color: var(--cn-text-muted); cursor: not-allowed; }
 

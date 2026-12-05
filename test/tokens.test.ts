@@ -17,11 +17,30 @@ describe('tokens.css matches tokens.json', () => {
   const dark = block(':root[data-theme="dark"], .cn-root[data-theme="dark"]');
   const media = block(':root:not([data-theme="light"])');
 
-  it.each(Object.entries(tokens.color.light))('light %s', (name, value) => {
+  const derivedNav = new Set(['nav', 'navRaised']);
+
+  it.each(Object.entries(tokens.color.light).filter(([n]) => !derivedNav.has(n)))('light %s', (name, value) => {
     expect(root).toContain(`--cn-${kebab(name)}: ${value};`);
   });
 
-  it.each(Object.entries(tokens.color.dark).filter(([n]) => !n.startsWith('navText') && n !== 'navMuted'))('dark %s', (name, value) => {
+  it('derives --cn-nav and --cn-nav-raised from scheme inputs so dark mode tints them with --cn-accent', () => {
+    expect(root).toContain(`--cn-nav-base: ${tokens.color.light.nav};`);
+    expect(root).toContain(`--cn-nav-raised-base: ${tokens.color.light.navRaised};`);
+    expect(root).toContain('--cn-nav-mix: 0%;');
+
+    expect(dark).toContain(`--cn-nav-base: ${tokens.color.dark.nav};`);
+    expect(dark).toContain(`--cn-nav-raised-base: ${tokens.color.dark.navRaised};`);
+    expect(dark).toContain('--cn-nav-mix: 26%;');
+    expect(media).toContain(`--cn-nav-base: ${tokens.color.dark.nav};`);
+    expect(media).toContain(`--cn-nav-raised-base: ${tokens.color.dark.navRaised};`);
+    expect(media).toContain('--cn-nav-mix: 26%;');
+
+    const derived = block(':root, .cn-root {');
+    expect(derived).toContain('--cn-nav: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-base));');
+    expect(derived).toContain('--cn-nav-raised: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-raised-base));');
+  });
+
+  it.each(Object.entries(tokens.color.dark).filter(([n]) => !n.startsWith('navText') && n !== 'navMuted' && !derivedNav.has(n)))('dark %s', (name, value) => {
     expect(dark).toContain(`--cn-${kebab(name)}: ${value};`);
     expect(media).toContain(`--cn-${kebab(name)}: ${value};`);
   });
