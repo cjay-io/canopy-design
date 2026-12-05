@@ -58,7 +58,7 @@ function Collection({ initialPage, pageCount, failFirstRequest = false }: {
         </div>
         {failedPage !== undefined && (
           <Stack gap={2}>
-            <Notice tone="danger"><span role="alert">Could not load page {failedPage}.</span></Notice>
+            <Notice tone="danger">Could not load page {failedPage}.</Notice>
             <div><Button onClick={() => loadPage(failedPage)}>Retry page {failedPage}</Button></div>
           </Stack>
         )}
