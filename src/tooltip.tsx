@@ -92,13 +92,13 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       const dialog = event.composedPath().find((target) => target instanceof Element && target.matches('dialog[open]'));
       if (dialog !== (modal ? portalHost : undefined)) return;
-      // Prevent the same Escape from also closing the native dialog.
+      // Let focused widgets handle Escape first. If it reaches the tooltip,
+      // prevent the same Escape from also closing the native dialog.
       if (modal) event.preventDefault();
-      event.stopPropagation();
       state.close(true);
     };
-    ownerWindow.addEventListener('keydown', dismissOnEscape, true);
-    return () => ownerWindow.removeEventListener('keydown', dismissOnEscape, true);
+    ownerWindow.addEventListener('keydown', dismissOnEscape);
+    return () => ownerWindow.removeEventListener('keydown', dismissOnEscape);
   }, [modal, portalHost, state]);
 
   useLayoutEffect(() => {

@@ -89,6 +89,28 @@ it('honors controlled and default open, suppresses empty/disabled help, and supp
   expect(link.getAttribute('href')).toBe('#destination');
 });
 
+it('lets an unrelated menu handle Escape while controlled help is open', async () => {
+  const onOpenChange = vi.fn();
+  function Menu() {
+    const [open, setOpen] = useState(true);
+    return open ? <div role="menu" aria-label="Actions" onKeyDown={(event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+      }
+    }}><button role="menuitem">Archive</button></div> : null;
+  }
+  await render(<>
+    <Tooltip open onOpenChange={onOpenChange} content="Controlled help" trigger={(props, ref) => <Button {...props} ref={ref}>Details</Button>} />
+    <Menu />
+  </>);
+  await expect.poll(() => tip()?.textContent).toBe('Controlled help');
+  host.querySelector<HTMLButtonElement>('[role="menuitem"]')!.focus();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(() => host.querySelector('[role="menu"]')).toBeNull();
+  expect(onOpenChange).not.toHaveBeenCalled();
+});
+
 it('updates the theme of an open portal and uses the shared float layer', async () => {
   await render(<Tooltip defaultOpen content="Live theme" trigger={(props, ref) => <Button {...props} ref={ref} style={{ minHeight: 44, minWidth: 44 }}>Details</Button>} />);
   await expect.poll(tip).not.toBeNull();
