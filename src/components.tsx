@@ -355,11 +355,14 @@ export function NavItem({ current, glyph, icon, count, hue, children, className,
 
 /* Controls */
 
+/** Shared height step for buttons, fields, selects, search, hold buttons and segmented controls: md (40px) or sm (32px). */
+export type ControlSize = 'md' | 'sm';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'quiet' | 'danger';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  size?: 'sm' | 'md';
+  size?: ControlSize;
   icon?: IconName;
   block?: boolean;
 }
@@ -599,13 +602,15 @@ function FieldFrame({ id, hintId, label, hint, error, children }: FieldOwnProps 
   );
 }
 
-export type TextFieldProps = FieldOwnProps & InputHTMLAttributes<HTMLInputElement>;
+export type TextFieldProps = FieldOwnProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
+  size?: ControlSize;
+};
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, className, ...rest }, ref) {
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, size = 'md', className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <input ref={ref} id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <input ref={ref} id={id} className={cx('cn-input', size === 'sm' && 'cn-input-sm', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
 });
@@ -621,14 +626,16 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
   );
 });
 
-export type SelectFieldProps = FieldOwnProps & SelectHTMLAttributes<HTMLSelectElement>;
+export type SelectFieldProps = FieldOwnProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
+  size?: ControlSize;
+};
 
 /** A labelled native select, laid out like TextField. */
-export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, hint, error, className, ...rest }, ref) {
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, hint, error, size = 'md', className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <select ref={ref} id={id} className={cx('cn-select', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <select ref={ref} id={id} className={cx('cn-select', size === 'sm' && 'cn-select-sm', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
 });
@@ -638,6 +645,7 @@ export interface ColorFieldProps extends FieldOwnProps {
   value: string;
   /** Hears every change: a picked color, or the text in the hex box (a code typed without # gets one). */
   onChange: (value: string) => void;
+  size?: ControlSize;
   disabled?: boolean;
   required?: boolean;
   name?: string;
@@ -650,7 +658,7 @@ const HEX6 = /^#?[0-9a-fA-F]{6}$/;
  * A color picked from a swatch or typed as a hex code, laid out like TextField.
  * Both inputs show the same color; a half-typed code stays in the box and leaves the swatch where it was.
  */
-export function ColorField({ label, hint, error, value, onChange, disabled, required, name, className }: ColorFieldProps) {
+export function ColorField({ label, hint, error, value, onChange, size = 'md', disabled, required, name, className }: ColorFieldProps) {
   const { id, hintId } = useField(hint, error);
   // The swatch holds on to the last whole code, so typing never makes it jump to black.
   const whole = HEX6.test(value) ? (value.startsWith('#') ? value : `#${value}`) : null;
@@ -661,7 +669,7 @@ export function ColorField({ label, hint, error, value, onChange, disabled, requ
   const shown = (whole ?? last).toLowerCase();
   return (
     <FieldFrame id={id} hintId={hintId} label={label} hint={hint} error={error}>
-      <div className={cx('cn-color', className)}>
+      <div className={cx('cn-color', className)} data-size={size === 'sm' ? 'sm' : undefined}>
         <input
           type="color"
           className="cn-color-swatch"
@@ -674,7 +682,7 @@ export function ColorField({ label, hint, error, value, onChange, disabled, requ
           type="text"
           id={id}
           name={name}
-          className="cn-input cn-color-hex"
+          className={cx('cn-input', 'cn-color-hex', size === 'sm' && 'cn-input-sm')}
           value={value}
           placeholder="#RRGGBB"
           maxLength={7}
