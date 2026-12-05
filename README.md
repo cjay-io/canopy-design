@@ -219,6 +219,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `SplitScreen` | A dark hero card beside a white panel, for sign-in and simple landing pages. |
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
+| `Breadcrumbs` | Hierarchical trail above a `PageHeader`: a labelled `<nav>` landmark with ordered ancestor links (`<a href>`), hidden decorative chevron separators, and a non-interactive current page (`aria-current="page"`). Renders nothing when `items` is empty; disabled or unlinked ancestors render non-interactively without dead links; long paths wrap cleanly with 44px phone touch targets. Distinct from `Steps` (sequential workflow progress). |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
@@ -293,7 +294,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
-| `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. |
+| `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. Use `Breadcrumbs` for hierarchical location. |
 | `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
