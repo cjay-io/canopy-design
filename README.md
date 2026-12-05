@@ -220,6 +220,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
 | `Breadcrumbs` | Hierarchical trail above a `PageHeader`: a labelled `<nav>` landmark with ordered ancestor links (`<a href>`), hidden decorative chevron separators, and a non-interactive current page (`aria-current="page"`). Renders nothing when `items` is empty; disabled or unlinked ancestors render non-interactively without dead links; long paths wrap cleanly with 44px phone touch targets. Distinct from `Steps` (sequential workflow progress). |
+| `Pagination` | Move through a known collection with controlled, 1-based page navigation. First and last pages stay available around a bounded window. Use the app to load results and announce updates. See [Pagination usage and focus rules](docs/pagination.md). |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
 | `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
@@ -286,7 +287,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `LeadTile` | A colored tile with one or two letters or an icon, for a row's lead. It tilts when the row is hovered, focused or current. |
 | `CountTile` | A tilted accent tile with a count, for a `PageHeader` badge. Give it a `label` such as "5 projects". |
 | `Tag` | A category label, colored from the tag palette. |
-| `Badge` | A count or status in the accent tint, such as "12 open". |
+| `Badge` | A count or status pill: `accent` (default), `neutral`, `info`, `success`, `warning` or `danger`. Status tones include a matching icon by default (`icon={false}` hides it when words alone carry the status). |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
 | `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
@@ -307,8 +308,8 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 | Component | Use it for |
 | --- | --- |
-| `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
-| `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
+| `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
@@ -431,11 +432,12 @@ The tokens an app reads most:
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived in OKLCH. |
-| `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
+| `--cn-success`, `--cn-warning`, `--cn-info`, `--cn-danger` | Status colors in both themes, each with derived `-soft` fill and `-ink` text meeting 4.5:1. Never rely on status color alone: pair with an icon or words. |
+| `--cn-focus` | The warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
-| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px default (`size="md"`) and 32px compact (`size="sm"`), shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
+| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px comfortable and 32px compact or `size="sm"`, shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
 | `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
 | `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
 | `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
@@ -452,6 +454,24 @@ Components take every size from these scales; `test/scales.test.ts` checks it. T
 - Motion: the looping spinner and skeleton shimmer keep their own periods.
 - Color: the select chevron's grey sits inside its data URL.
 
+### Comfortable and compact density
+
+Canopy defaults to comfortable density. Choose compact density on a provider or a document root.
+
+```tsx
+<Canopy brand={brand} density="compact">
+  <App />
+</Canopy>
+```
+
+```html
+<html data-density="compact">
+```
+
+The nearest explicit setting wins. A nested provider inherits density when omitted, and `density="comfortable"` restores comfortable spacing for its subtree. Compact density reduces list and table padding and tightens sidebar links, top-bar links and tabs. Standard controls use the existing 32px height in compact mode. Explicit `size="sm"` controls keep their small styling in either mode. Controls and navigation retain 44px touch targets on coarse pointers.
+
+Use the **Density** toolbar on Storybook's **Foundations / Overview / Density** story to compare the two modes with any theme and brand.
+
 ## Work on Canopy itself
 
 Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook in the same change as anything you add or change (a story for every component, Foundations for tokens, this README for the catalog), keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
@@ -459,7 +479,7 @@ Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook 
 ```
 pnpm install
 pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
-pnpm storybook   # every component as stories, with brand and theme in the toolbar
+pnpm storybook   # every component as stories, with brand, theme and density in the toolbar
 pnpm test
 pnpm typecheck
 pnpm build       # builds core, then both optional packages to their own dist/
@@ -474,7 +494,7 @@ Each package publishes only its own `dist/`, README and license. Stories, tests 
 
 Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
 
-Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
+Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) plus theme and density, and the Accessibility panel flags contrast and labelling problems.
 
 It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on its custom domain. `.github/workflows/storybook.yml` builds it, makes sure the Access app and allow policy exist (`scripts/cloudflare-access.mjs ensure`), deploys, and then checks that an anonymous visitor is sent to sign in (`verify`). To allow more people, add their address to `ALLOWED_EMAILS` in that script.
 

@@ -55,6 +55,8 @@ export function useConfirmStyle(): ConfirmStyle {
   return useContext(ConfirmStyleContext);
 }
 
+export type Density = 'comfortable' | 'compact';
+
 export interface CanopyProps {
   brand: AppBrand;
   /**
@@ -65,19 +67,22 @@ export interface CanopyProps {
   confirmStyle?: ConfirmStyle;
   /** Forces a theme for this subtree. Leave it out to follow the system setting. */
   theme?: 'light' | 'dark';
+  /** Sets density for this subtree. Omit to inherit the surrounding density. */
+  density?: Density;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
 }
 
 /** Root of every Canopy screen. Sets the accent once; every tint follows from it. A brand with tilt false also zeroes the mark tilt. */
-export function Canopy({ brand, theme, confirmStyle = 'hold', className, style, children }: CanopyProps) {
+export function Canopy({ brand, theme, density, confirmStyle = 'hold', className, style, children }: CanopyProps) {
   return (
     <BrandContext.Provider value={brand}>
       <ConfirmStyleContext.Provider value={confirmStyle}>
         <div
           className={cx('cn-root', className)}
           data-theme={theme}
+          data-density={density}
           style={{ '--cn-accent': brand.accent, ...(brand.tilt === false ? { '--cn-mark-tilt': '0deg' } : {}), ...style } as CSSProperties}
         >
           {children}

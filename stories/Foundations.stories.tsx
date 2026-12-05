@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
-import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, Mark, Meter, NavGroup, NavItem, Notice, SearchField, Segmented, Select, SelectField, Stack, Tag, TextField, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type AccentPair, type ControlSize } from '../src/index.js';
+import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, List, Mark, Meter, NavGroup, NavItem, Notice, Panel, Row, SearchField, Segmented, Select, SelectField, Stack, Table, Tag, TextField, TopBar, TopBarItem, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type AccentPair, type ControlSize } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -68,6 +68,27 @@ export const Colors: Story = {
           </div>
         </section>
       ))}
+      <section style={{ display: 'grid', gap: 10 }}>
+        <h2 className="cn-display cn-h2">Status tints</h2>
+        <p className="cn-small cn-muted" style={{ margin: 0 }}>
+          Success, warning, info and danger each derive a soft fill and ink the way accent does. Status never relies on color alone.
+        </p>
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+          {(['success', 'warning', 'info', 'danger'] as const).map((tone) => (
+            <div key={tone} style={{ display: 'grid', gap: 8, padding: 'var(--cn-space-4)', borderRadius: 'var(--cn-radius-md)', background: 'var(--cn-surface)', border: '1px solid var(--cn-border)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <Badge tone={tone}>{tone[0]!.toUpperCase() + tone.slice(1)}</Badge>
+                <span style={{ width: 20, height: 20, borderRadius: 'var(--cn-radius-xs)', background: `var(--cn-${tone})` }} aria-hidden="true" />
+              </div>
+              <div className="cn-small" style={{ display: 'grid', gap: 2 }}>
+                <code className="cn-muted">--cn-{tone}</code>
+                <code className="cn-muted">--cn-{tone}-soft</code>
+                <code className="cn-muted">--cn-{tone}-ink</code>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
       <section style={{ display: 'grid', gap: 10 }}>
         <h2 className="cn-display cn-h2">Fixed colors</h2>
         <div style={grid}>
@@ -232,6 +253,42 @@ export const ControlHeights: Story = {
       </Stack>
     );
   },
+};
+
+/** Use the Density toolbar to switch the same navigation, fields, list and table between modes. */
+export const Density: Story = {
+  render: () => (
+    <main style={{ maxWidth: '48rem', margin: 'auto' }}>
+      <Stack gap={4}>
+        <TopBar label="Project navigation" homeHref="#queue">
+          <TopBarItem href="#queue" current>Work queue</TopBarItem>
+          <TopBarItem href="#activity">Activity</TopBarItem>
+        </TopBar>
+        <Panel id="queue">
+          <Stack gap={5}>
+            <h1 className="cn-display cn-h2">Work queue</h1>
+            <Inline align="end">
+              <TextField label="Work item" placeholder="Write a title" />
+              <Button variant="primary">Add item</Button>
+            </Inline>
+            <List label="Up next">
+              <Row title="Review the release notes" meta="Today" />
+              <Row title="Confirm the rollout checklist" meta="Tomorrow" />
+              <Row title="Share the launch update" meta="This week" />
+            </List>
+            <Table id="activity">
+              <caption>Recent activity</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr><td>Release notes</td><td>In review</td></tr>
+                <tr><td>Rollout checklist</td><td>Draft</td></tr>
+              </tbody>
+            </Table>
+          </Stack>
+        </Panel>
+      </Stack>
+    </main>
+  ),
 };
 
 const elevationUse: Record<string, string> = {

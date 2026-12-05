@@ -1,6 +1,7 @@
 import { forwardRef, type HTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
-import type { ControlSize } from './components.js';
+import { statusIconFor, type ControlSize, type StatusTone } from './components.js';
 import { cx } from './cx.js';
+import { Icon, type IconName } from './icons.js';
 
 /* More controls: the segmented switch, a native select, the toast and key caps. */
 
@@ -57,15 +58,27 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   return <select ref={ref} className={cx('cn-select', size === 'sm' && 'cn-select-sm', className)} {...rest} />;
 });
 
+export type ToastTone = 'neutral' | StatusTone;
+
 export interface ToastProps extends HTMLAttributes<HTMLDivElement> {
+  tone?: ToastTone;
+  /** Leading icon. Status tones show their matching icon by default; pass false when words alone carry the status. */
+  icon?: IconName | false;
   /** A button or two, such as Undo. */
   action?: ReactNode;
 }
 
 /** A dark pill near the bottom edge that says what just happened. */
-export function Toast({ action, className, children, ...rest }: ToastProps) {
+export function Toast({ tone = 'neutral', icon, action, className, children, ...rest }: ToastProps) {
+  const glyph = icon === false ? undefined : (icon ?? statusIconFor(tone));
   return (
-    <div className={cx('cn-toast', className)} role="status" {...rest}>
+    <div
+      className={cx('cn-toast', className)}
+      data-tone={tone !== 'neutral' ? tone : undefined}
+      role={tone === 'danger' ? 'alert' : 'status'}
+      {...rest}
+    >
+      {glyph ? <Icon name={glyph} size={16} className="cn-toast-icon" /> : null}
       <span className="cn-toast-text">{children}</span>
       {action}
     </div>

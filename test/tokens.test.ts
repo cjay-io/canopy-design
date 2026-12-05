@@ -81,6 +81,18 @@ describe('tokens.css matches tokens.json', () => {
     expect(root).toContain('--cn-control-h-sm: 32px;');
   });
 
+  it('defines the coarse-pointer target size', () => {
+    expect(tokens.touchTarget).toBe('44px');
+    expect(root).toContain(`--cn-touch-target: ${tokens.touchTarget};`);
+  });
+
+  it.each(Object.entries(tokens.density))('matches the %s density tokens', (mode, values) => {
+    const density = block(`[data-density="${mode}"]`);
+    for (const [name, value] of Object.entries(values)) {
+      expect(density).toContain(`--cn-density-${kebab(name)}: ${value};`);
+    }
+  });
+
   it.each(Object.entries((tokens as { layer?: Record<string, number> }).layer ?? {}))('layer %s', (name, value) => {
     expect(root).toContain(`--cn-layer-${name}: ${value};`);
   });
@@ -128,6 +140,14 @@ describe('tokens.css matches tokens.json', () => {
       expect(derived).toMatch(new RegExp(`${token}:\\s*color-mix\\(in oklch,`));
     }
     expect((tokens.accent as { space?: string }).space).toBe('oklch');
+  });
+
+  const derived = block(':root, .cn-root {');
+  it.each(['success', 'warning', 'info', 'danger'] as const)('status %s exists in both themes with derived soft and ink tints', (name) => {
+    expect((tokens.color.light as Record<string, string>)[name], `tokens.color.light.${name}`).toBeDefined();
+    expect((tokens.color.dark as Record<string, string>)[name], `tokens.color.dark.${name}`).toBeDefined();
+    expect(derived).toContain(`--cn-${name}-soft: color-mix(in srgb, var(--cn-${name}) var(--cn-soft-mix), var(--cn-soft-base));`);
+    expect(derived).toContain(`--cn-${name}-ink: color-mix(in srgb, var(--cn-${name}) var(--cn-ink-mix), var(--cn-ink-base));`);
   });
 });
 
