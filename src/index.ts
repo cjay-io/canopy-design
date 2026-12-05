@@ -8,6 +8,7 @@ export * from './character.js';
 export * from './data.js';
 export * from './account.js';
 export * from './attribution.js';
+export * from './breadcrumbs.js';
 export * from './flow.js';
 export * from './icons.js';
 export * from './color.js';

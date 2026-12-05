@@ -45,8 +45,8 @@ import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
 import * as core from '${packages[0].name}';
 assert(!('RichTextField' in core) && !('Hero' in core));
-const html = renderToString(h(core.Canopy, { brand: { name: 'Pack check', accent: '#1A7F53' } }, h(core.Button, null, 'Save'), h(core.TextField, { label: 'Name' }), h(core.AttributionLink, { href: 'https://example.com/?ref=widget', label: 'Powered by Example', external: true }), h(core.FlowDiagram, { label: 'Pack flow', nodes: [{ id: 'a', title: 'Start step' }, { id: 'b', title: 'Next step', problems: ['Check target'] }], edges: [{ from: 'a', to: 'b', label: 'Go' }], start: 'a', selected: 'b' })));
-assert(html.includes('Save') && html.includes('cn-root') && html.includes('cn-attribution') && html.includes('Powered by Example') && html.includes('cn-flow') && html.includes('Start step') && html.includes('Check target'));
+const html = renderToString(h(core.Canopy, { brand: { name: 'Pack check', accent: '#1A7F53' } }, h(core.Button, null, 'Save'), h(core.TextField, { label: 'Name' }), h(core.Breadcrumbs, { items: [{ key: 'home', label: 'Home', href: '/' }, { key: 'page', label: 'Current' }] }), h(core.AttributionLink, { href: 'https://example.com/?ref=widget', label: 'Powered by Example', external: true }), h(core.FlowDiagram, { label: 'Pack flow', nodes: [{ id: 'a', title: 'Start step' }, { id: 'b', title: 'Next step', problems: ['Check target'] }], edges: [{ from: 'a', to: 'b', label: 'Go' }], start: 'a', selected: 'b' })));
+assert(html.includes('Save') && html.includes('cn-root') && html.includes('cn-breadcrumbs') && html.includes('aria-current="page"') && html.includes('cn-attribution') && html.includes('Powered by Example') && html.includes('cn-flow') && html.includes('Start step') && html.includes('Check target'));
 assert.equal(core.layoutFlow([{ id: 'a', title: 'Start' }, { id: 'b', title: 'End' }], [{ from: 'a', to: 'b' }], 'a').layerCount, 2);
 assert(core.attributionLinkHtml({ href: 'https://example.com/?ref=email', label: 'Powered by Example', inlineStyles: true }).includes('cn-attribution'));
 console.log('Core alone renders without Tiptap');`);
@@ -86,12 +86,12 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 for (const key of ${JSON.stringify(cssExports)}) assert(readFileSync(require.resolve('${pkg.name}/' + key.slice(2)), 'utf8').length > 0);`);
   }
-  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
+  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
 import { Hero, type HeroProps } from '${packages[1].name}';
 import { RichTextField, type RichTextFieldProps } from '${packages[2].name}';
 const brand: AppBrand = { name: 'Types', accent: '#1A7F53' };
-export const ok = [Canopy, Button, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
-export type Props = AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
+export const ok = [Canopy, Button, Breadcrumbs, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
+export type Props = BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
   for (const resolution of ['NodeNext', 'Bundler']) {
     writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       target: 'ES2022', module: resolution === 'NodeNext' ? 'NodeNext' : 'ESNext', moduleResolution: resolution,
