@@ -405,7 +405,8 @@ textarea.cn-input { height: auto; min-height: 96px; padding: var(--cn-space-3) v
 .cn-tab:active:not(:disabled) { background: var(--cn-surface-sunk); }
 .cn-tab[aria-selected="true"] { color: var(--cn-text); }
 .cn-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--cn-accent); }
-.cn-tab-count { font-size: var(--cn-text-xs); font-weight: 600; color: var(--cn-text-muted); }
+.cn-tab-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--cn-space-1); border-radius: var(--cn-radius-xs); background: var(--cn-surface-sunk); font-size: var(--cn-text-xs); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--cn-text-muted); }
+.cn-tab[aria-selected="true"] .cn-tab-count { background: var(--cn-accent); color: var(--cn-on-accent); }
 .cn-tab-panel:focus-visible { outline-offset: 4px; border-radius: var(--cn-radius-xs); }
 
 /* Drawer: a sheet from one edge */
@@ -615,6 +616,10 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-nav-item[aria-current="page"] .cn-nav-icon { transform: rotate(var(--cn-tilt)); }
 .cn-check input { transition: transform var(--cn-duration-slow) var(--cn-ease-snap), background var(--cn-duration-fast); }
 .cn-check input:checked { transform: rotate(var(--cn-tilt)); }
+.cn-step-no { transition: transform var(--cn-duration-slow) var(--cn-ease-snap), background var(--cn-duration-fast), border-color var(--cn-duration-fast), color var(--cn-duration-fast); }
+.cn-step[data-state="current"] .cn-step-no { transform: rotate(var(--cn-tilt)); }
+.cn-tab-count { transition: transform var(--cn-duration-slow) var(--cn-ease-snap), background var(--cn-duration-fast), color var(--cn-duration-fast); }
+.cn-tab[aria-selected="true"] .cn-tab-count { transform: rotate(var(--cn-tilt)); }
 .cn-tile-value { font-family: var(--cn-font-display); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 /* The aside is the top card of a small deck: a second card peeks out behind it. */
@@ -666,7 +671,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-tri-labels > [data-on="true"] { color: var(--cn-text); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cn-nav-icon, .cn-check input, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb, .cn-attribution, .cn-flow-node { transition: none; }
+  .cn-nav-icon, .cn-check input, .cn-step-no, .cn-tab-count, .cn-lead-tile, .cn-hold-icon, .cn-tri-track, .cn-tri-thumb, .cn-attribution, .cn-flow-node { transition: none; }
   .cn-hold-fill, .cn-hold[data-holding="true"] .cn-hold-fill { transition: none; }
   .cn-hold[data-holding="true"] .cn-hold-fill { transform: scaleX(0.5); }
   .cn-undo-timer { animation: none; }

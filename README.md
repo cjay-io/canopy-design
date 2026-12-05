@@ -121,7 +121,7 @@ These hold in every app. They are what keeps three apps looking like one family.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
 7. **Confirm destructive actions by holding.** Use `HoldButton` instead of an "Are you sure?" dialog: press and hold to confirm, let go to cancel. Set `confirmStyle="dialog"` on `Canopy` (or `confirm="dialog"` on one button) to fall back to the classic dialog. An `UndoCard` comes after a confirmed action as a safety net, never instead of confirming.
-8. **Tilt means chosen, done or yours.** The current nav tile, checked boxes, a hovered or current row's `LeadTile` and a `CountTile` tilt like the mark (`--cn-tilt`). Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
+8. **One way to say selected: tilt means chosen, done or yours.** Wherever a selected thing has a tile, the tile tilts like the mark (`--cn-tilt`): the current nav tile, checked boxes, a hovered or current row's `LeadTile`, the current step's number tile in `Steps`, a selected tab's count in `Tabs`, the `TriSwitch` thumb and a `CountTile`. Brief controls without a tile (`Chip`, `Segmented`) do not tilt: `Chip` keeps the solid ink pill. Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
 9. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
 
 ## Make Canopy yours: accent, mark and name
@@ -269,7 +269,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |
 | `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar); takes `size="sm"`. |
-| `Chips`, `Chip` | Filter toggles above a list. |
+| `Chips`, `Chip` | Filter toggles above a list. Selected chips keep the solid ink pill (no tilt). |
 | `CopyField` | A read-only value with a Copy button (`size="sm"` for compact rows): invite links, tokens shown once. |
 | `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. For a chat's message box: `tools="basic"` (bold, italic, code, lists), `rows` and `maxRows` (height in lines), `onSubmit` (Enter sends, Shift+Enter breaks the line, Enter in a list still adds an item), `onPasteText` (return true to keep a long paste out, such as to attach it as a file) and `hideLabel`. |
 | `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
@@ -287,13 +287,13 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Tag` | A category label, colored from the tag palette. |
 | `Badge` | A count or status in the accent tint, such as "12 open". |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
-| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight. |
+| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
-| `Steps` | Where someone is in a short series of steps. |
+| `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. |
 | `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
