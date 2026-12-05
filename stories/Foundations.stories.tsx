@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Avatar, Badge, Button, Canopy, Check, Grid, Icon, Inline, Mark, Meter, NavGroup, NavItem, Notice, Stack, Tag, TextField, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand } from '../src/index.js';
+import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, Mark, Meter, NavGroup, NavItem, Notice, SearchField, Segmented, Select, SelectField, Stack, Tag, TextField, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type ControlSize } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -182,6 +182,57 @@ export const Spacing: Story = {
   ),
 };
 
+/** Every control shares one of two heights through tokens: --cn-control-h (40px) and --cn-control-h-sm (32px). */
+export const ControlHeights: Story = {
+  name: 'Control heights',
+  render: function Render() {
+    const [q, setQ] = useState('Plan');
+    const [view, setView] = useState<'list' | 'board'>('list');
+    const sizes: readonly { size: ControlSize; token: string; value: string; label: string }[] = [
+      { size: 'md', token: '--cn-control-h', value: tokens.control.h, label: 'Default (md)' },
+      { size: 'sm', token: '--cn-control-h-sm', value: tokens.control.hSm, label: 'Compact (sm)' },
+    ];
+    return (
+      <Stack gap={7}>
+        {sizes.map(({ size, token, value, label }) => (
+          <Stack key={size} gap={4}>
+            <span className="cn-small">
+              <strong>{label}</strong> <code className="cn-muted">{token} · {value}</code>
+            </span>
+            <Inline align="end">
+              <TextField label="Title" size={size} defaultValue="Quarterly plan" />
+              <SelectField label="Status" size={size} defaultValue="open">
+                <option value="open">Open</option>
+                <option value="done">Done</option>
+              </SelectField>
+              <Button variant="primary" size={size}>Save</Button>
+            </Inline>
+            <Inline>
+              <SearchField label={`Search (${size})`} size={size} value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ('')} />
+              <Select aria-label={`Sort (${size})`} size={size} defaultValue="due">
+                <option value="due">Due date</option>
+                <option value="name">Name</option>
+              </Select>
+              <Segmented
+                label={`Layout (${size})`}
+                size={size}
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: 'list', label: 'List' },
+                  { value: 'board', label: 'Board' },
+                ]}
+              />
+              <Button size={size}>Export</Button>
+              <HoldButton size={size} question="Delete items?" onConfirm={() => {}}>Delete</HoldButton>
+            </Inline>
+          </Stack>
+        ))}
+      </Stack>
+    );
+  },
+};
+
 const elevationUse: Record<string, string> = {
   sm: 'A switch knob, the picked segment, a flow card',
   md: 'Menus, toasts, the tab bar',
@@ -329,7 +380,7 @@ export const AccentTryout: Story = {
       <Stack gap={6} style={{ maxWidth: 760 }}>
         <Inline align="end">
           <TextField label="Accent (#RRGGBB)" value={hex} onChange={(e) => setHex(e.target.value.trim())} error={valid ? undefined : 'Use six hex digits, such as #1F64B5.'} style={{ width: 180 }} />
-          <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 42, border: 0, background: 'none' }} />
+          <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 'var(--cn-control-h)', border: 0, background: 'none' }} />
         </Inline>
         {check ? (
           <Notice tone={check.ok ? 'accent' : 'danger'}>{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ') + '.'}</Notice>

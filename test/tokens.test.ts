@@ -74,6 +74,13 @@ describe('tokens.css matches tokens.json', () => {
     expect(root).toContain(`--cn-space-${name}: ${value};`);
   });
 
+  it('defines the two control height tokens (40px and compact 32px)', () => {
+    const control = (tokens as { control?: Record<string, string> }).control;
+    expect(control).toEqual({ h: '40px', hSm: '32px' });
+    expect(root).toContain('--cn-control-h: 40px;');
+    expect(root).toContain('--cn-control-h-sm: 32px;');
+  });
+
   it.each(Object.entries((tokens as { layer?: Record<string, number> }).layer ?? {}))('layer %s', (name, value) => {
     expect(root).toContain(`--cn-layer-${name}: ${value};`);
   });

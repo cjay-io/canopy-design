@@ -121,7 +121,7 @@ These hold in every app. They are what keeps three apps looking like one family.
 5. **Words are plain and specific.** Buttons say what they do ("Delete list", not "OK"). Confirmations name what goes and say whether it can be undone. Errors say what happened and what to do next.
 6. **One primary action per view.** `variant="primary"` is for the one thing most people came to do. Everything else is `secondary`, `quiet` or a `Menu`.
 7. **Confirm destructive actions by holding.** Use `HoldButton` instead of an "Are you sure?" dialog: press and hold to confirm, let go to cancel. Set `confirmStyle="dialog"` on `Canopy` (or `confirm="dialog"` on one button) to fall back to the classic dialog. An `UndoCard` comes after a confirmed action as a safety net, never instead of confirming.
-8. **Tilt means chosen, done or yours.** The current nav tile, checked boxes, a hovered or current row's `LeadTile` and a `CountTile` tilt like the mark (`--cn-tilt`). Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
+8. **One way to say selected: tilt means chosen, done or yours.** Wherever a selected thing has a tile, the tile tilts like the mark (`--cn-tilt`): the current nav tile, checked boxes, a hovered or current row's `LeadTile`, the current step's number tile in `Steps`, a selected tab's count in `Tabs`, the `TriSwitch` thumb and a `CountTile`. Brief controls without a tile (`Chip`, `Segmented`) do not tilt: `Chip` keeps the solid ink pill. Do not tilt anything else, and do not set a tilt by hand: a brand with `tilt: false` straightens them all.
 9. **Never use another product's name, logo, colors, illustrations or interface text**, in Canopy or in an app.
 
 ## Make Canopy yours: accent, mark and name
@@ -195,7 +195,7 @@ Within the five choices, these adjustments are fine and need no change to Canopy
 - **Category colors.** Give lists, projects or labels colors from the tag palette (`<Tag color="var(--cn-tag-violet)">`, `<NavItem hue={tokens.color.tag.teal}>`). They are tuned to read on every surface. Do not invent new ones in the app.
 - **Ring colors on checks.** `Check`'s `ring` prop takes a category or priority color.
 - **Forced theme.** An app may start in dark or light with `theme` on `<Canopy>`, or follow the system (the default).
-- **Density inside the app's own screens.** Pick smaller `gap` steps, `size="sm"` buttons and `Section size="sm"` for dense views.
+- **Density inside the app's own screens.** Pick smaller `gap` steps, `size="sm"` controls (`Button`, `TextField`, `SelectField`, `Select`, `SearchField`, `HoldButton`, `Segmented`, `ColorField`, `CopyField`) and `Section size="sm"` for dense views.
 - **Copy.** Every component takes its words as props, so the app speaks in its own voice.
 
 ### Tweaks that are not allowed
@@ -259,18 +259,18 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 | Component | Use it for |
 | --- | --- |
-| `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. They forward refs. |
-| `ColorField` | A color picked from a swatch or typed as a hex code, with `label`, `hint` and `error` like `TextField`. Both inputs show the same color; check the typed code with `isHex` before you use it. |
-| `SearchField` | A search box with the magnifier and an optional clear button. |
-| `Select` | A bare native select in the control shape, for toolbars. Give it an `aria-label`. |
+| `TextField`, `TextAreaField`, `SelectField` | Labelled fields with `hint` and `error`. `TextField` and `SelectField` take `size="sm"` (32px) to match compact toolbars. They forward refs. |
+| `ColorField` | A color picked from a swatch or typed as a hex code, with `label`, `hint`, `error` and `size` like `TextField`. Both inputs show the same color; check the typed code with `isHex` before you use it. |
+| `SearchField` | A search box with the magnifier, optional `size="sm"` and an optional clear button. |
+| `Select` | A bare native select in the control shape, for toolbars (`size="sm"` for compact rows). Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
 | `TriSwitch` | A setting with a real middle choice (Off, Weekly, Daily). A radio group: the arrow keys move it, and the thumb tile tilts a little more at each step. |
 | `CheckboxField` | A check with a visible label, for forms and settings. |
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |
-| `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar). |
-| `Chips`, `Chip` | Filter toggles above a list. |
-| `CopyField` | A read-only value with a Copy button: invite links, tokens shown once. |
+| `Segmented` | Two to four short choices that switch how a view looks (List, Board, Calendar); takes `size="sm"`. |
+| `Chips`, `Chip` | Filter toggles above a list. Selected chips keep the solid ink pill (no tilt). |
+| `CopyField` | A read-only value with a Copy button (`size="sm"` for compact rows): invite links, tokens shown once. |
 | `RichTextField` | Formatted text for people who never write Markdown: a formatting bar (bold, italic, strikethrough, code, heading, lists, checklist, quote, code block, divider, tables), Markdown shortcuts as you type, links from what is pasted. `value` and `onChange` are Markdown. With `onFiles`, pasted, dropped and picked files reach the app, and pictures it returns land inline; `onFilesError` hears when `onFiles` fails. `resolveImage` turns a picture's `src` into an address to show. For a chat's message box: `tools="basic"` (bold, italic, code, lists), `rows` and `maxRows` (height in lines), `onSubmit` (Enter sends, Shift+Enter breaks the line, Enter in a list still adds an item), `onPasteText` (return true to keep a long paste out, such as to attach it as a file) and `hideLabel`. |
 | `AttachedFiles` | Files waiting to go with a message, each with its size and a remove button. |
 | `SaveStatus` | "Saving…", "Saved" or "Not saved" next to a title, for pages that save as you type. |
@@ -287,13 +287,13 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Tag` | A category label, colored from the tag palette. |
 | `Badge` | A count or status in the accent tint, such as "12 open". |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
-| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight. |
+| `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
 | `BarChart` | Accent columns for a short series, with the numbers in a hidden table for screen readers. |
-| `Steps` | Where someone is in a short series of steps. |
+| `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. |
 | `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
@@ -309,7 +309,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
 | `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
-| `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
+| `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
@@ -409,7 +409,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### On a phone
 
-`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every compact control (small buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) has a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there, and fields render at 16px on coarse pointers so mobile browsers do not zoom on focus.
+`AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every control under 44px (40px and 32px buttons, hold buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) keeps a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there, and fields render at 16px on coarse pointers so mobile browsers do not zoom on focus.
 
 ## Tokens
 
@@ -434,6 +434,7 @@ The tokens an app reads most:
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
+| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px default (`size="md"`) and 32px compact (`size="sm"`), shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
 | `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
 | `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
 | `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
