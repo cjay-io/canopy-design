@@ -20,7 +20,7 @@ function hueDistance(a: string, b: string): number {
 
 describe.each(['light', 'dark'] as const)('%s text contrast', (scheme) => {
   const c = { ...tokens.color.light, ...tokens.color[scheme] } as Record<string, string>;
-  const surfaces = { ground: c.ground!, surface: c.surface!, surfaceSunk: c.surfaceSunk!, surfaceHover: c.surfaceHover! };
+  const surfaces = { ground: c.ground!, surface: c.surface!, surfaceSunk: c.surfaceSunk!, surfaceHover: c.surfaceHover!, surfaceRaised: c.surfaceRaised! };
   it.each(['text', 'textSoft', 'textMuted', 'textFaint', 'danger'] as const)('%s reads on every surface', (fg) => {
     expect(c[fg], `missing token ${fg}`).toBeDefined();
     for (const [name, bg] of Object.entries(surfaces)) {

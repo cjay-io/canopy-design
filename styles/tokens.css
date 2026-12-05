@@ -9,6 +9,7 @@
   --cn-surface: #FFFFFF;
   --cn-surface-sunk: #F3F2EF;
   --cn-surface-hover: #F6F5F2;
+  --cn-surface-raised: #FFFFFF;
   --cn-line: #F0EFEB;
   --cn-border: #E2E1DC;
   --cn-edge: #7D878B;
@@ -25,6 +26,13 @@
   --cn-nav-text: #D9DEE0;
   --cn-nav-muted: #8A9498;
 
+  /* Fixed colors that do not change with the theme: the strongest text on the dark nav, toast and hero;
+     the knob of a switch; what a pressed fill darkens toward; and the veil behind a dialog. */
+  --cn-nav-strong: #FFFFFF;
+  --cn-thumb: #FFFFFF;
+  --cn-shade: #000000;
+  --cn-scrim: rgba(12, 15, 17, 0.45);
+
   --cn-tag-blue: #2B6CB0;
   --cn-tag-amber: #B7791F;
   --cn-tag-violet: #6B4FD8;
@@ -32,12 +40,30 @@
   --cn-tag-teal: #2F8F83;
   --cn-tag-orange: #C2410C;
 
-  --cn-radius-shell: 18px;
-  --cn-radius-panel: 14px;
-  --cn-radius-control: 12px;
-  --cn-radius-nav: 10px;
-  --cn-radius-check: 7px;
+  /* Type: eight named steps. Hero is the one responsive exception, for the sign-in tagline. */
+  --cn-text-xs: 12px;
+  --cn-text-sm: 13px;
+  --cn-text-md: 14px;
+  --cn-text-lg: 16px;
+  --cn-text-xl: 18px;
+  --cn-text-2xl: 23px;
+  --cn-text-3xl: 28px;
+  --cn-text-4xl: 36px;
+  --cn-text-hero: clamp(36px, 5vw, 58px);
+
+  /* Corners: five steps and the pill shape. An inner corner is its container's step minus the inset between them. */
+  --cn-radius-xs: 7px;
+  --cn-radius-sm: 10px;
+  --cn-radius-md: 12px;
+  --cn-radius-lg: 14px;
+  --cn-radius-xl: 18px;
   --cn-radius-pill: 999px;
+  /* The role names stay published for apps that use them. */
+  --cn-radius-shell: var(--cn-radius-xl);
+  --cn-radius-panel: var(--cn-radius-lg);
+  --cn-radius-control: var(--cn-radius-md);
+  --cn-radius-nav: var(--cn-radius-sm);
+  --cn-radius-check: var(--cn-radius-xs);
 
   --cn-space-1: 4px;
   --cn-space-2: 6px;
@@ -48,9 +74,25 @@
   --cn-space-7: 24px;
   --cn-space-8: 32px;
 
+  /* Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. */
+  --cn-shadow-sm: 0 1px 2px rgba(16, 20, 22, 0.18);
+  --cn-shadow-md: 0 1px 2px rgba(16, 20, 22, 0.08), 0 12px 32px rgba(16, 20, 22, 0.18);
+  --cn-shadow-lg: 0 24px 64px rgba(16, 20, 22, 0.28);
+
+  /* Layers, lowest first: sticky bars, floating menus and the tab bar, the top bar or open phone nav, overlay panels, toasts. */
+  --cn-layer-sticky: 20;
+  --cn-layer-float: 30;
+  --cn-layer-bar: 35;
+  --cn-layer-overlay: 40;
+  --cn-layer-toast: 50;
+
   --cn-mark-tilt: -7deg;
 
-  /* Motion for Canopy's signature moments: a tile settling with a small overshoot, how long a destructive action is held, and how long an undo card waits. */
+  /* Motion: three UI durations (hover and color changes, panels arriving, tiles settling), the snap easing kept
+     for tilt, how long a destructive action is held, and how long an undo card waits. */
+  --cn-duration-fast: 120ms;
+  --cn-duration-base: 180ms;
+  --cn-duration-slow: 240ms;
   --cn-ease-snap: cubic-bezier(0.3, 1.45, 0.5, 1);
   --cn-hold-duration: 1200ms;
   --cn-undo-duration: 7000ms;
@@ -71,6 +113,7 @@
     --cn-surface: #171B1E;
     --cn-surface-sunk: #1F2427;
     --cn-surface-hover: #1C2124;
+    --cn-surface-raised: #1D2225;
     --cn-line: #242A2E;
     --cn-border: #2E3539;
     --cn-edge: #6B767B;
@@ -88,6 +131,10 @@
     --cn-soft-base: #171B1E;
     --cn-ink-mix: 50%;
     --cn-ink-base: #FFFFFF;
+    /* In the dark, raised surfaces get lighter; the shadow adds a hairline edge rather than more black. */
+    --cn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cn-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.36);
+    --cn-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.44);
     color-scheme: dark;
   }
 }
@@ -97,6 +144,7 @@
   --cn-surface: #171B1E;
   --cn-surface-sunk: #1F2427;
   --cn-surface-hover: #1C2124;
+  --cn-surface-raised: #1D2225;
   --cn-line: #242A2E;
   --cn-border: #2E3539;
   --cn-edge: #6B767B;
@@ -114,6 +162,9 @@
   --cn-soft-base: #171B1E;
   --cn-ink-mix: 50%;
   --cn-ink-base: #FFFFFF;
+  --cn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --cn-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.36);
+  --cn-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.44);
   color-scheme: dark;
 }
 

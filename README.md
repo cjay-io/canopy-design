@@ -409,7 +409,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 - `styles/tokens.css`: CSS custom properties, light and dark. `tokens.json` holds the same values for code that is not CSS, such as PDF themes.
 - `styles/canopy.css`: core component classes (`cn-*`). It imports the tokens. Optional styles live in `packages/rich-text/styles/rich-text.css` and `packages/blocks/styles/blocks.css`.
 
-Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for quiet 12px sentence-case labels, and `cn-small` (12.5px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
+Text classes: `cn-display` with `cn-h1` or `cn-h2` for titles, `cn-h3` for section headings, `cn-soft` and `cn-muted` for quieter colors, `cn-eyebrow` for quiet 12px sentence-case labels, and `cn-small` (13px) for hints and notes beside fields. Use `cn-small` in place of an inline `font-size`, and add `cn-muted` to quiet it.
 
 The tokens an app reads most:
 
@@ -417,16 +417,30 @@ The tokens an app reads most:
 | --- | --- |
 | `--cn-ground` | The page behind the panels. |
 | `--cn-surface`, `--cn-surface-sunk`, `--cn-surface-hover` | Panels, grey insets, hover. |
+| `--cn-surface-raised` | Menus, dialogs, sheets and drawers. The same as the surface in light; lighter than it in dark, so raised things read as raised without heavy black shadows. |
 | `--cn-text`, `--cn-text-soft`, `--cn-text-muted`, `--cn-text-faint` | Body text, secondary text, quiet labels, finished items. All reach 4.5:1 on every surface. |
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
 | `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
-| `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. |
-| `--cn-radius-*` | shell 18, panel 14, control 12, nav 10, check 7, pill. |
+| `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
+| `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
+| `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
+| `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
+| `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
+| `--cn-duration-fast`, `-base`, `-slow` | 120ms for hover and color changes, 180ms for panels arriving, 240ms for tiles settling. |
+| `--cn-nav-strong`, `--cn-thumb`, `--cn-shade`, `--cn-scrim` | Fixed colors: the strongest text on the dark nav, toast and hero; a switch knob; what a pressed fill darkens toward; the veil behind a dialog. |
 | `--cn-tilt` | The tilt for what is chosen, done or yours. Follows `--cn-mark-tilt` (-7deg), so `tilt: false` straightens it. |
-| `--cn-ease-snap`, `--cn-hold-duration`, `--cn-undo-duration` | Motion for the signature moments: a springy settle, 1200ms to hold, 7000ms to undo. |
+| `--cn-ease-snap`, `--cn-hold-duration`, `--cn-undo-duration` | Motion for the signature moments: a springy settle, kept for tilt; 1200ms to hold; 7000ms to undo. |
+
+Components take every size from these scales; `test/scales.test.ts` checks it. The raw values left are deliberate:
+
+- Spacing: 1px and 2px optical nudges, such as the 1px gap between nav rows.
+- Corners: `0`, `50%` for circles, and details of 4px or less (a tab's underline, a bar's foot, a speech bubble's tail).
+- Layers: small local numbers (-1 to 3) inside a component that isolates its own stacking.
+- Motion: the looping spinner and skeleton shimmer keep their own periods.
+- Color: the select chevron's grey sits inside its data URL.
 
 ## Work on Canopy itself
 

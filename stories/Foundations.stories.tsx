@@ -53,6 +53,12 @@ export const Colors: Story = {
         </section>
       ))}
       <section style={{ display: 'grid', gap: 10 }}>
+        <h2 className="cn-display cn-h2">Fixed colors</h2>
+        <div style={grid}>
+          {Object.entries(tokens.color.fixed).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+        </div>
+      </section>
+      <section style={{ display: 'grid', gap: 10 }}>
         <h2 className="cn-display cn-h2">Tag colors</h2>
         <div style={grid}>
           {Object.entries(tokens.color.tag).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
@@ -62,37 +68,85 @@ export const Colors: Story = {
   ),
 };
 
+const textUse: Record<string, string> = {
+  xs: 'Labels, counts, eyebrows',
+  sm: 'Hints, small buttons, meta',
+  md: 'Body text',
+  lg: 'Command input, coarse-pointer fields',
+  xl: 'App name, empty-state title',
+  '2xl': 'Section titles, cn-h2',
+  '3xl': 'Stat values, cn-h1',
+  '4xl': 'Largest display',
+  hero: 'Sign-in tagline only: 36px, growing to 58px on wide windows',
+};
+
+/** The eight named type steps. Every font size in canopy.css is one of them; hero is the one responsive exception. */
 export const Type: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 12 }}>
-      <h1 className="cn-display cn-h1">Display, 30px</h1>
-      <h2 className="cn-display cn-h2">Display, 23px</h2>
-      <h3 className="cn-h3">Section heading, 13px</h3>
-      <p style={{ margin: 0 }}>Body text in Figtree at 14px.</p>
+      {Object.entries(tokens.text).map(([k, v]) => (
+        <div key={k} style={{ display: 'grid', gridTemplateColumns: '220px 1fr', alignItems: 'baseline', gap: 12 }}>
+          <span className="cn-small">
+            <strong>{k}</strong> <code className="cn-muted">--cn-text-{k} · {v}</code>
+          </span>
+          <span className={k === 'md' || k === 'sm' || k === 'xs' || k === 'lg' ? undefined : 'cn-display'} style={{ fontSize: `var(--cn-text-${k})`, lineHeight: 1.15 }}>
+            {textUse[k]}
+          </span>
+        </div>
+      ))}
+      <hr style={{ border: 0, borderTop: '1px solid var(--cn-border)', width: '100%' }} />
+      <h1 className="cn-display cn-h1">Display, cn-h1 (3xl)</h1>
+      <h2 className="cn-display cn-h2">Display, cn-h2 (2xl)</h2>
+      <h3 className="cn-h3">Section heading, cn-h3 (sm)</h3>
+      <p style={{ margin: 0 }}>Body text in Figtree (md).</p>
       <p className="cn-soft" style={{ margin: 0 }}>Soft text for secondary lines.</p>
       <p className="cn-muted" style={{ margin: 0 }}>Muted text for metadata.</p>
-      <span className="cn-eyebrow">Eyebrow, 12px sentence case</span>
-      <p className="cn-small" style={{ margin: 0 }}>Small text, 12.5px, for notes beside fields.</p>
+      <span className="cn-eyebrow">Eyebrow, xs sentence case</span>
+      <p className="cn-small" style={{ margin: 0 }}>Small text (sm), for notes beside fields.</p>
       <p className="cn-small cn-muted" style={{ margin: 0 }}>Small muted text for hints.</p>
     </div>
   ),
 };
 
+function Corner({ name, value, note }: { name: string; value: string; note: string }) {
+  return (
+    <div style={{ display: 'grid', gap: 6 }}>
+      <div style={{ height: 56, borderRadius: `var(--cn-radius-${name})`, background: 'var(--cn-surface-sunk)', border: '1px solid var(--cn-border)' }} />
+      <div className="cn-small">
+        <strong>{name}</strong>
+        <br />
+        <code className="cn-muted">--cn-radius-{name} · {value}</code>
+        <br />
+        <span className="cn-muted">{note}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Five corner steps and the pill. The role names stay as aliases. An inner corner is its container's step minus the inset. */
 export const Radius: Story = {
-  render: () => (
-    <div style={grid}>
-      {Object.entries(tokens.radius).map(([k, v]) => (
-        <div key={k} style={{ display: 'grid', gap: 6 }}>
-          <div style={{ height: 56, borderRadius: `var(--cn-radius-${k})`, background: 'var(--cn-surface-sunk)', border: '1px solid var(--cn-border)' }} />
-          <div style={{ fontSize: 12 }}>
-            <strong>{k}</strong>
-            <br />
-            <code className="cn-muted">--cn-radius-{k} · {v}</code>
+  render: () => {
+    const aliases = tokens.radiusAlias as Record<string, string>;
+    const steps = Object.entries(tokens.radius).filter(([k]) => !(k in aliases));
+    const aliasOf = (step: string) => Object.entries(aliases).filter(([, s]) => s === step).map(([a]) => a);
+    return (
+      <div style={{ display: 'grid', gap: 24 }}>
+        <div style={grid}>
+          {steps.map(([k, v]) => (
+            <Corner key={k} name={k} value={v} note={aliasOf(k).length ? `alias: ${aliasOf(k).join(', ')}` : 'shape'} />
+          ))}
+        </div>
+        <div style={{ display: 'grid', gap: 8, maxWidth: 360 }}>
+          <span className="cn-eyebrow">Inner corner: lg panel, 4px inset, so lg minus space-1</span>
+          <div style={{ padding: 'var(--cn-space-1)', borderRadius: 'var(--cn-radius-lg)', background: 'var(--cn-surface-sunk)', border: '1px solid var(--cn-border)' }}>
+            <div style={{ padding: 'var(--cn-space-3) var(--cn-space-4)', borderRadius: 'calc(var(--cn-radius-lg) - var(--cn-space-1))', background: 'var(--cn-accent-soft)', color: 'var(--cn-accent-ink)' }}>
+              calc(var(--cn-radius-lg) - var(--cn-space-1))
+            </div>
           </div>
         </div>
-      ))}
-    </div>
-  ),
+      </div>
+    );
+  },
 };
 
 export const Spacing: Story = {
@@ -104,6 +158,53 @@ export const Spacing: Story = {
             <strong>{k}</strong> <code className="cn-muted">--cn-space-{k} · {v}</code>
           </span>
           <div style={{ height: 12, width: `var(--cn-space-${k})`, background: 'var(--cn-accent)', borderRadius: 3 }} />
+        </div>
+      ))}
+      <p className="cn-small cn-muted" style={{ margin: 0 }}>
+        Larger insets add two steps, such as calc(var(--cn-space-8) + var(--cn-space-5)) for 44px. Only 1px and 2px optical nudges stay raw.
+      </p>
+    </div>
+  ),
+};
+
+const elevationUse: Record<string, string> = {
+  sm: 'A switch knob, the picked segment, a flow card',
+  md: 'Menus, toasts, the tab bar',
+  lg: 'Dialogs, sheets, drawers, the side panel over the page',
+};
+
+/** Three shadows, on the raised surface. In dark mode the raised surface is lighter and the shadow adds a hairline edge. */
+export const Elevation: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', padding: 'var(--cn-space-6)', background: 'var(--cn-ground)', borderRadius: 'var(--cn-radius-lg)' }}>
+      {(['sm', 'md', 'lg'] as const).map((k) => (
+        <div key={k} style={{ display: 'grid', gap: 6, padding: 'var(--cn-space-6)', minHeight: 110, borderRadius: 'var(--cn-radius-lg)', background: 'var(--cn-surface-raised)', boxShadow: `var(--cn-shadow-${k})` }}>
+          <strong>--cn-shadow-{k}</strong>
+          <span className="cn-small cn-muted">{elevationUse[k]}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+const layerUse: Record<string, string> = {
+  sticky: 'StickyActionBar, the side panel tab',
+  float: 'Menus, the phone TabBar',
+  bar: 'TopBar, the open phone Sidebar menu',
+  overlay: 'SidePanel when it covers the page',
+  toast: 'Toasts, above everything',
+};
+
+/** Named layers, lowest first. Dialogs, sheets and drawers use the browser's top layer, above all of these. */
+export const Layers: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 8, maxWidth: 560 }}>
+      {Object.entries(tokens.layer).map(([k, v], i) => (
+        <div key={k} className="cn-small" style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 12, alignItems: 'center', marginLeft: i * 12, padding: 'var(--cn-space-3) var(--cn-space-5)', borderRadius: 'var(--cn-radius-md)', background: 'var(--cn-surface-raised)', boxShadow: 'var(--cn-shadow-sm)' }}>
+          <span>
+            <strong>{k}</strong> <code className="cn-muted">--cn-layer-{k} · {v}</code>
+          </span>
+          <span className="cn-muted">{layerUse[k]}</span>
         </div>
       ))}
     </div>
@@ -170,6 +271,9 @@ export const TiltAndMotion: Story = {
             <strong>{k}</strong> <code className="cn-muted">--cn-{kebab(k)} · {v}</code>
           </div>
         ))}
+        <p className="cn-small cn-muted" style={{ margin: 0 }}>
+          Fast for hover and color changes, base for panels arriving, slow for tiles settling. The snap easing is kept for tilt.
+        </p>
       </div>
     );
   },
