@@ -1,5 +1,5 @@
-import { useId, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
-import { Mark, type ButtonVariant, cx, Icon, type IconName, useBrand } from '@cjay-io/canopy';
+import { useId, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { CountTile, Mark, type ButtonVariant, cx, Icon, type IconName, useBrand } from '@cjay-io/canopy';
 
 /* Public site: the pieces of a product's own marketing pages. They render on a server with no browser code. */
 
@@ -30,7 +30,7 @@ export interface SitePageProps extends HTMLAttributes<HTMLDivElement> {
   footer?: ReactNode;
 }
 
-/** The frame of a public page: a header, the main content in a centred column, and a footer. */
+/** The frame of a public page: a header, full-bleed or centered bands in main, and a footer. */
 export function SitePage({ header, footer, className, children, ...rest }: SitePageProps) {
   return (
     <div className={cx('cn-site', className)} {...rest}>
@@ -66,8 +66,8 @@ export interface SiteHeaderProps {
  * header is not sticky, so an open panel scrolls away with it.
  */
 export function SiteHeader({ homeHref = '/', links = [], actions, menuLabel = 'Menu' }: SiteHeaderProps) {
-  const list = links.map((l) => (
-    <a key={l.href} href={l.href}>
+  const list = links.map((l, i) => (
+    <a key={`${l.href}-${i}`} href={l.href}>
       {l.label}
     </a>
   ));
@@ -116,8 +116,122 @@ function BrandName() {
   );
 }
 
+export interface SiteShellNavItem {
+  label: ReactNode;
+  /** One letter or short glyph for the small sidebar icon tile. */
+  glyph?: ReactNode;
+  /** Line icon shown when no glyph is given. */
+  icon?: IconName;
+  /** Optional count shown at the end of the row. */
+  count?: ReactNode;
+  /** Marks the active place with Canopy's accent tint and tilted icon tile. */
+  current?: boolean;
+  /** Optional category hue from --cn-tag-*. */
+  hue?: string;
+}
+
+export interface SiteShellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  /** Plain description of what the workspace preview shows, for assistive technology. */
+  label?: string;
+  /** Primary places in the floating dark sidebar card. */
+  nav?: SiteShellNavItem[];
+  /** Optional second group label inside the sidebar card. */
+  groupLabel?: ReactNode;
+  /** Optional second group of places inside the sidebar card. */
+  groupNav?: SiteShellNavItem[];
+  /** Heading shown inside the white work panel. */
+  title?: ReactNode;
+  /** Optional count drawn in Canopy's tilted CountTile beside the panel heading. */
+  count?: ReactNode;
+  /** Accessible label for the CountTile. Defaults to `${count} items`. */
+  countLabel?: string;
+  /** Optional badge or status shown at the end of the panel header. */
+  headerTrail?: ReactNode;
+  /** Sample rows or workspace content inside the white work panel. */
+  children?: ReactNode;
+}
+
+function ShellNavItem({ item }: { item: SiteShellNavItem }) {
+  const iconStyle = item.hue && !item.current ? ({ '--cn-shell-hue': item.hue } as CSSProperties) : undefined;
+  return (
+    <li className="cn-site-shell-item" data-current={item.current ? 'true' : undefined}>
+      <span className="cn-site-shell-icon" style={iconStyle} aria-hidden="true">
+        {item.glyph ?? (item.icon ? <Icon name={item.icon} size={13} /> : null)}
+      </span>
+      <span className="cn-site-shell-label">{item.label}</span>
+      {item.count !== undefined && item.count !== null ? <span className="cn-site-shell-count">{item.count}</span> : null}
+    </li>
+  );
+}
+
+/**
+ * Canopy's real app shell composed for a public hero: the floating dark sidebar card
+ * with the active brand's tilted mark and tilted current nav tile beside the white
+ * work panel and its peeking tilted deck card. Server-rendered with no focus traps.
+ */
+export function SiteShell({
+  label = 'App workspace preview',
+  nav = [],
+  groupLabel,
+  groupNav = [],
+  title,
+  count,
+  countLabel,
+  headerTrail,
+  className,
+  children,
+  ...rest
+}: SiteShellProps) {
+  return (
+    <figure className={cx('cn-site-shell', className)} aria-label={label} {...rest}>
+      <div className="cn-site-shell-nav">
+        <div className="cn-site-shell-brand">
+          <Mark size="sm" />
+          <span className="cn-site-shell-brand-name">
+            <BrandName />
+          </span>
+        </div>
+        {nav.length ? (
+          <ul className="cn-site-shell-list">
+            {nav.map((item, i) => (
+              <ShellNavItem key={i} item={item} />
+            ))}
+          </ul>
+        ) : null}
+        {groupNav.length ? (
+          <div className="cn-site-shell-group">
+            {groupLabel ? <p className="cn-site-shell-group-label">{groupLabel}</p> : null}
+            <ul className="cn-site-shell-list">
+              {groupNav.map((item, i) => (
+                <ShellNavItem key={i} item={item} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+      <div className="cn-site-shell-panel">
+        {title || count !== undefined || headerTrail ? (
+          <div className="cn-site-shell-head">
+            <div className="cn-site-shell-heading">
+              {title ? <span className="cn-display cn-site-shell-title">{title}</span> : null}
+              {count !== undefined && count !== null ? (
+                <CountTile label={countLabel ?? `${String(count)} items`}>{count}</CountTile>
+              ) : null}
+            </div>
+            {headerTrail ? <div className="cn-site-shell-trail">{headerTrail}</div> : null}
+          </div>
+        ) : null}
+        {children ? <div className="cn-site-shell-body">{children}</div> : null}
+      </div>
+    </figure>
+  );
+}
+
 export interface HeroProps {
-  /** A short line above the title. */
+  /**
+   * @deprecated Announcing labels before headings are deprecated.
+   * Still rendered if passed so existing callers keep working; move the plain label into `title` or put any real fact into `lead` or `note`.
+   */
   eyebrow?: ReactNode;
   /** The page's one h1. */
   title: ReactNode;
@@ -125,31 +239,37 @@ export interface HeroProps {
   actions?: ReactNode;
   /** Small print under the actions, such as "No card needed". */
   note?: ReactNode;
-  /** A picture of the product beside the words on wide screens, under them on a phone. */
+  /** The real product beside the words on wide screens (such as SiteShell or Screenshot), under them on a phone. */
   visual?: ReactNode;
 }
 
-/** The dark opening card of a public page, like the sidebar card in the app. */
+/** The opening band of a public page: statement on the ground beside the real Canopy shell or screenshot on a tilted deck. */
 export function Hero({ eyebrow, title, lead, actions, note, visual }: HeroProps) {
   return (
     <section className="cn-hero" data-visual={visual ? 'true' : undefined}>
-      <div className="cn-hero-words">
-        {eyebrow ? <p className="cn-hero-eyebrow">{eyebrow}</p> : null}
-        <h1 className="cn-display cn-hero-title">{title}</h1>
-        {lead ? <p className="cn-hero-lead">{lead}</p> : null}
-        {actions ? <div className="cn-hero-actions">{actions}</div> : null}
-        {note ? <p className="cn-hero-note">{note}</p> : null}
+      <div className="cn-hero-inner">
+        <div className="cn-hero-words">
+          {eyebrow ? <p className="cn-hero-eyebrow">{eyebrow}</p> : null}
+          <h1 className="cn-display cn-hero-title">{title}</h1>
+          {lead ? <p className="cn-hero-lead">{lead}</p> : null}
+          {actions ? <div className="cn-hero-actions">{actions}</div> : null}
+          {note ? <p className="cn-hero-note">{note}</p> : null}
+        </div>
+        {visual ? <div className="cn-hero-visual">{visual}</div> : null}
       </div>
-      {visual ? <div className="cn-hero-visual">{visual}</div> : null}
     </section>
   );
 }
 
 export interface SiteSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  /**
+   * @deprecated Announcing labels before headings are deprecated.
+   * Still rendered if passed so existing callers keep working; fold the plain name into `title` or put context in `lead`.
+   */
   eyebrow?: ReactNode;
   title: ReactNode;
   lead?: ReactNode;
-  /** sunk sets the band on the grey inset surface. */
+  /** sunk sets the band on the inset tonal surface across the page width instead of nesting cards. */
   tone?: 'plain' | 'sunk';
   /** center centres the heading, for pricing and closing calls to action. */
   align?: 'start' | 'center';
@@ -160,37 +280,49 @@ export function SiteSection({ eyebrow, title, lead, tone = 'plain', align = 'sta
   const id = useId();
   return (
     <section className={cx('cn-site-section', className)} data-tone={tone} data-align={align} aria-labelledby={id} {...rest}>
-      <div className="cn-site-section-head">
-        {eyebrow ? <p className="cn-site-eyebrow">{eyebrow}</p> : null}
-        <h2 className="cn-display cn-site-title" id={id}>
-          {title}
-        </h2>
-        {lead ? <p className="cn-site-lead">{lead}</p> : null}
+      <div className="cn-site-section-inner">
+        <div className="cn-site-section-head">
+          {eyebrow ? <p className="cn-site-eyebrow">{eyebrow}</p> : null}
+          <h2 className="cn-display cn-site-title" id={id}>
+            {title}
+          </h2>
+          {lead ? <p className="cn-site-lead">{lead}</p> : null}
+        </div>
+        {children}
       </div>
-      {children}
     </section>
   );
 }
 
-/** Features as a list of cards that wraps to fewer columns on narrow screens. */
+/** Features as hairline-divided Canopy rows led by tilted tiles. */
 export function FeatureGrid({ className, ...rest }: HTMLAttributes<HTMLUListElement>) {
   return <ul className={cx('cn-features', className)} {...rest} />;
 }
 
+/** Row-oriented alias for FeatureGrid. Both render the same hairline-divided feature rows led by tilted tiles. */
+export const FeatureList = FeatureGrid;
+
 export interface FeatureProps {
   icon?: IconName;
+  /** Optional category color (such as a --cn-tag-* token) for the tilted leading tile. Defaults to the brand accent. */
+  color?: string;
   title: ReactNode;
   /** A short label after the title, such as the plan that has it. */
   tag?: ReactNode;
   children?: ReactNode;
 }
 
-/** One feature: an icon tile, a title and a line or two. */
-export function Feature({ icon, title, tag, children }: FeatureProps) {
+/** One feature row: a tilted Canopy tile, a title with an optional plan tag, and a concise description. */
+export function Feature({ icon, color, title, tag, children }: FeatureProps) {
   return (
     <li className="cn-feature">
       {icon ? (
-        <span className="cn-feature-icon">
+        <span
+          className="cn-feature-icon"
+          data-tinted={color ? 'true' : undefined}
+          style={color ? ({ '--cn-lead': color } as CSSProperties) : undefined}
+          aria-hidden="true"
+        >
           <Icon name={icon} size={18} />
         </span>
       ) : null}
@@ -215,12 +347,12 @@ export interface PlanCardProps {
   /** What the plan includes, one line each. */
   features?: ReactNode[];
   action?: ReactNode;
-  /** The plan most people should pick: an accent edge and the badge. */
+  /** The plan most people should pick: an accent edge, tilted deck peek and the badge. */
   featured?: boolean;
   badge?: ReactNode;
 }
 
-/** One plan on a pricing page. Put them in a Grid. */
+/** One plan on a pricing page. Put them in a Grid inside a SiteSection. */
 export function PlanCard({ name, price, period, alt, description, features = [], action, featured, badge }: PlanCardProps) {
   return (
     <article className="cn-plan" data-featured={featured ? 'true' : undefined}>
@@ -260,22 +392,24 @@ export interface SiteFooterProps {
 export function SiteFooter({ homeHref = '/', note, groups = [] }: SiteFooterProps) {
   return (
     <footer className="cn-site-footer">
-      <div className="cn-site-footer-brand">
-        <SiteBrand href={homeHref} />
-        {note ? <p className="cn-site-footer-note">{note}</p> : null}
+      <div className="cn-site-footer-inner">
+        <div className="cn-site-footer-brand">
+          <SiteBrand href={homeHref} />
+          {note ? <p className="cn-site-footer-note">{note}</p> : null}
+        </div>
+        {groups.map((g, i) => (
+          <nav key={i} className="cn-site-footer-group" aria-label={typeof g.title === 'string' ? g.title : undefined}>
+            <p className="cn-site-footer-title">{g.title}</p>
+            <ul>
+              {g.links.map((l, j) => (
+                <li key={`${l.href}-${j}`}>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      {groups.map((g, i) => (
-        <nav key={i} className="cn-site-footer-group" aria-label={typeof g.title === 'string' ? g.title : undefined}>
-          <p className="cn-site-footer-title">{g.title}</p>
-          <ul>
-            {g.links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ))}
     </footer>
   );
 }
@@ -301,12 +435,22 @@ export interface ScreenshotProps {
 }
 
 /**
- * A real screenshot of the product, framed: rounded, a hairline edge and a soft
- * shadow, with an optional dark-theme copy and a caption. For the hero's
- * visual and for SiteShowcase.
+ * A real screenshot of the product, framed: rounded with a crisp hairline edge,
+ * optional dark-theme copy and a caption. For the hero's visual and for SiteShowcase.
  */
 export function Screenshot({ src, alt, darkSrc, width, height, caption, loading = 'lazy' }: ScreenshotProps) {
-  const img = <img className="cn-shot-img" src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />;
+  const img = (
+    <img
+      className="cn-shot-img"
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={loading}
+      fetchPriority={loading === 'eager' ? 'high' : undefined}
+      decoding="async"
+    />
+  );
   return (
     <figure className="cn-shot">
       {darkSrc ? (
@@ -323,7 +467,10 @@ export function Screenshot({ src, alt, darkSrc, width, height, caption, loading 
 }
 
 export interface SiteShowcaseProps {
-  /** A short line above the title, such as a step or a time of day. */
+  /**
+   * @deprecated Announcing labels before headings are deprecated.
+   * Still rendered if passed so existing callers keep working; lead with a clear heading in `title` instead.
+   */
   eyebrow?: ReactNode;
   /** The showcase's heading, an h3 under its SiteSection's h2. */
   title: ReactNode;

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import type { ControlSize } from './components.js';
 import { cx } from './cx.js';
 import { Icon, type IconName } from './icons.js';
 import { ConfirmDialog } from './overlays.js';
@@ -61,6 +62,7 @@ export interface HoldButtonProps {
   confirm?: ConfirmStyle;
   /** How long to hold, in milliseconds. Defaults to 1200, the --cn-hold-duration token. */
   duration?: number;
+  size?: ControlSize;
   icon?: IconName;
   disabled?: boolean;
   className?: string;
@@ -71,7 +73,7 @@ export interface HoldButtonProps {
  * The fill sweeps across while held; letting go early cancels. Space and Enter hold it too.
  * Set confirm="dialog" here, or confirmStyle="dialog" on Canopy, to ask with the classic dialog.
  */
-export function HoldButton({ children, question, detail, onConfirm, confirm, duration = 1200, icon = 'trash', disabled, className }: HoldButtonProps) {
+export function HoldButton({ children, question, detail, onConfirm, confirm, duration = 1200, size = 'md', icon = 'trash', disabled, className }: HoldButtonProps) {
   const preferred = useConfirmStyle();
   const style = confirm ?? preferred;
   const [holding, setHolding] = useState(false);
@@ -100,7 +102,7 @@ export function HoldButton({ children, question, detail, onConfirm, confirm, dur
   const label = (
     <>
       <span className="cn-hold-icon" aria-hidden="true">
-        <Icon name={icon} size={14} weight={2.2} />
+        <Icon name={icon} size={size === 'sm' ? 13 : 14} weight={2.2} />
       </span>
       <span className="cn-hold-text">{children}</span>
     </>
@@ -109,7 +111,7 @@ export function HoldButton({ children, question, detail, onConfirm, confirm, dur
   if (style === 'dialog') {
     return (
       <>
-        <button type="button" className={cx('cn-hold', className)} disabled={disabled} onClick={() => setAsking(true)}>
+        <button type="button" className={cx('cn-hold', size === 'sm' && 'cn-hold-sm', className)} disabled={disabled} onClick={() => setAsking(true)}>
           {label}
         </button>
         <ConfirmDialog open={asking} onClose={() => setAsking(false)} onConfirm={onConfirm} title={question} confirmLabel={children} tone="danger">
@@ -123,7 +125,7 @@ export function HoldButton({ children, question, detail, onConfirm, confirm, dur
   return (
     <button
       type="button"
-      className={cx('cn-hold', className)}
+      className={cx('cn-hold', size === 'sm' && 'cn-hold-sm', className)}
       data-holding={holding ? 'true' : undefined}
       style={{ '--cn-hold-duration': `${duration}ms` } as React.CSSProperties}
       disabled={disabled}
@@ -147,7 +149,9 @@ export function HoldButton({ children, question, detail, onConfirm, confirm, dur
       }}
       onClick={(e) => e.preventDefault()}
     >
-      <span className="cn-hold-fill" aria-hidden="true" />
+      <span className="cn-hold-track" aria-hidden="true">
+        <span className="cn-hold-fill" />
+      </span>
       {label}
       <span id={hintId} className="cn-visually-hidden">
         Press and hold to confirm.

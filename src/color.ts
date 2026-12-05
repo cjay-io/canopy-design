@@ -35,13 +35,24 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-export const NAV = '#15191C';
+export const NAV: Hex = '#191816';
+export const NAV_DARK_BASE: Hex = '#131210';
+export const NAV_DARK_RAISED_BASE: Hex = '#22201D';
+export const NAV_TEXT: Hex = '#E0DDD7';
+export const NAV_MUTED: Hex = '#A5A199';
 
 export interface AccentSet {
   accent: Hex;
   soft: Hex;
   ink: Hex;
   onDark: Hex;
+  active: Hex;
+  avatar: Hex;
+}
+
+export interface DarkNavSet {
+  nav: Hex;
+  navRaised: Hex;
   active: Hex;
   avatar: Hex;
 }
@@ -58,21 +69,40 @@ export function deriveAccent(accent: string): AccentSet {
   };
 }
 
+/** Dark-theme nav surfaces tinted 26% with the brand accent so the sidebar card stays distinct. */
+export function deriveDarkNav(accent: string): DarkNavSet {
+  const nav = mix(accent, NAV_DARK_BASE, 0.74);
+  const navRaised = mix(accent, NAV_DARK_RAISED_BASE, 0.74);
+  return {
+    nav,
+    navRaised,
+    active: mix(accent, nav, 0.62),
+    avatar: mix(accent, nav, 0.25),
+  };
+}
+
 export interface AccentCheck {
   ok: boolean;
   problems: string[];
 }
 
 /**
- * Checks that an accent keeps Canopy readable: white text on the accent and on the
- * active nav item, and accent ink on its soft tint, all at 4.5:1 or better.
+ * Checks that an accent keeps Canopy readable in light and dark themes: white text on the accent
+ * and active nav items, accent ink on its soft tint, and nav text, muted nav text and on-dark
+ * accent on the dark tinted sidebar, all at 4.5:1 or better.
  */
 export function checkAccent(accent: string): AccentCheck {
   const s = deriveAccent(accent);
+  const d = deriveDarkNav(accent);
   const pairs: Array<[string, string, string]> = [
     ['white text on the accent', '#FFFFFF', s.accent],
     ['white text on the active nav item', '#FFFFFF', s.active],
     ['accent ink on the soft tint', s.ink, s.soft],
+    ['nav text on the dark sidebar', NAV_TEXT, d.nav],
+    ['muted nav text on the dark sidebar', NAV_MUTED, d.nav],
+    ['muted nav text on a hovered dark nav item', NAV_MUTED, d.navRaised],
+    ['white text on the dark active nav item', '#FFFFFF', d.active],
+    ['on-dark accent on the dark sidebar', s.onDark, d.nav],
   ];
   const problems = pairs
     .filter(([, fg, bg]) => contrast(fg, bg) < 4.5)

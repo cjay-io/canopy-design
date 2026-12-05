@@ -1,7 +1,22 @@
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Canopy } from '../src/index.js';
-import { ButtonLink, Feature, FeatureGrid, Hero, PlanCard, Screenshot, SiteFooter, SiteHeader, SitePage, SiteSection, SiteShowcase } from '../packages/blocks/src/index.js';
+import {
+  ButtonLink,
+  Feature,
+  FeatureGrid,
+  FeatureList,
+  Hero,
+  PlanCard,
+  Screenshot,
+  SiteFooter,
+  SiteHeader,
+  SitePage,
+  SiteSection,
+  SiteShell,
+  SiteShowcase,
+} from '../packages/blocks/src/index.js';
 
 const brand = { name: 'resumate', accent: '#1F64B5', glyph: 'R' };
 const render = (node: React.ReactNode) => renderToStaticMarkup(<Canopy brand={brand}>{node}</Canopy>);
@@ -127,5 +142,52 @@ describe('public site components', () => {
     expect(html).toContain('<ul class="cn-showcase-points"><li>');
     expect(html).toContain('<div class="cn-showcase-visual"><span>pic</span></div>');
     expect(render(<SiteShowcase title="T" visual={null} />)).not.toContain('data-reverse');
+  });
+
+  it('renders SiteShell with the dark sidebar card, brand mark, work panel, and tilted deck without interactive focus traps', () => {
+    const html = render(
+      <SiteShell
+        label="Workspace preview"
+        nav={[
+          { label: 'Inbox', glyph: 'I', count: '4', current: true },
+          { label: 'Archive', glyph: 'A' },
+        ]}
+        title="Inbox"
+        count="4"
+        countLabel="4 open items"
+      >
+        <p>Sample row</p>
+      </SiteShell>,
+    );
+    expect(html).toContain('<figure class="cn-site-shell"');
+    expect(html).toContain('aria-label="Workspace preview"');
+    expect(html).toContain('cn-site-shell-nav');
+    expect(html).toContain('cn-site-shell-panel');
+    expect(html).toContain('resumate');
+    expect(html).toContain('data-current="true"');
+    expect(html).toContain('cn-count-tile');
+    expect(html).toContain('4 open items');
+    expect(html).not.toContain('<nav');
+    expect(html).not.toContain('<button');
+  });
+
+  it('exports FeatureList as the row-oriented alias for FeatureGrid and supports tilted colored feature tiles', () => {
+    expect(FeatureList).toBe(FeatureGrid);
+    const html = render(
+      <FeatureList>
+        <Feature icon="file" color="var(--cn-tag-blue)" title="One place">Every item stays together.</Feature>
+      </FeatureList>,
+    );
+    expect(html).toContain('<ul class="cn-features"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('--cn-lead:var(--cn-tag-blue)');
+  });
+
+  it('keeps blocks.css free of literal colors outside tokens and defines explicit focus-visible styles', () => {
+    const css = readFileSync(new URL('../packages/blocks/styles/blocks.css', import.meta.url), 'utf8');
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(stripped).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(stripped).not.toMatch(/\brgba?\s*\(/i);
+    expect(stripped).toContain(':focus-visible');
   });
 });
