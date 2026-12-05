@@ -5,14 +5,15 @@ import '../packages/blocks/styles/blocks.css';
 import { Canopy } from '../src/index.js';
 import { BRANDS } from '../stories/brands.js';
 
-// Every story renders inside <Canopy>, so the toolbar's brand and theme apply everywhere.
+// Every story renders inside <Canopy>, so the toolbar's brand, theme and density apply everywhere.
 // Full-page stories set `parameters.page` to drop the padding.
 const withCanopy: Decorator = (Story, { globals, parameters }) => {
   const brand = BRANDS[globals.brand as string] ?? BRANDS.tickoff!;
   const theme = globals.theme === 'light' || globals.theme === 'dark' ? globals.theme : undefined;
+  const density = globals.density === 'compact' ? 'compact' : 'comfortable';
   const page = parameters.page === true;
   return (
-    <Canopy brand={brand} theme={theme} style={{ minHeight: '100vh', padding: page ? 0 : 24 }}>
+    <Canopy brand={brand} theme={theme} density={density} style={{ minHeight: '100vh', padding: page ? 0 : 24 }}>
       <Story />
     </Canopy>
   );
@@ -35,6 +36,18 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    density: {
+      description: 'Spacing for rows, navigation and controls',
+      toolbar: {
+        title: 'Density',
+        icon: 'listunordered',
+        items: [
+          { value: 'comfortable', title: 'Comfortable' },
+          { value: 'compact', title: 'Compact' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     theme: {
       description: 'Light, dark or follow the system',
       toolbar: {
@@ -49,7 +62,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { brand: 'tickoff', theme: 'auto' },
+  initialGlobals: { brand: 'tickoff', theme: 'auto', density: 'comfortable' },
   tags: ['autodocs'],
 };
 

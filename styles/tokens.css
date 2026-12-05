@@ -81,6 +81,7 @@
   /* Control heights: buttons, fields, selects, search, hold buttons and segmented controls share these two heights. */
   --cn-control-h: 40px;
   --cn-control-h-sm: 32px;
+  --cn-touch-target: 44px;
 
   /* Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. */
   --cn-shadow-sm: 0 1px 2px rgba(25, 24, 22, 0.18);
@@ -113,6 +114,25 @@
   --cn-on-accent: #FFFFFF;
 
   color-scheme: light;
+}
+
+/* Density follows the nearest explicit setting, independently of theme. */
+:root, [data-density="comfortable"] {
+  --cn-density-control-h: initial;
+  --cn-density-row-block: var(--cn-space-3);
+  --cn-density-cell-inline: var(--cn-space-4);
+  --cn-density-nav-h: var(--cn-control-h-sm);
+  --cn-density-topbar-h: var(--cn-touch-target);
+  --cn-density-tab-h: calc(var(--cn-space-8) + var(--cn-space-2));
+}
+
+[data-density="compact"] {
+  --cn-density-control-h: var(--cn-control-h-sm);
+  --cn-density-row-block: var(--cn-space-1);
+  --cn-density-cell-inline: var(--cn-space-3);
+  --cn-density-nav-h: calc(var(--cn-space-7) + var(--cn-space-1));
+  --cn-density-topbar-h: var(--cn-control-h-sm);
+  --cn-density-tab-h: var(--cn-control-h-sm);
 }
 
 @media (prefers-color-scheme: dark) {

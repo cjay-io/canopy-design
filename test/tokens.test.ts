@@ -81,6 +81,18 @@ describe('tokens.css matches tokens.json', () => {
     expect(root).toContain('--cn-control-h-sm: 32px;');
   });
 
+  it('defines the coarse-pointer target size', () => {
+    expect(tokens.touchTarget).toBe('44px');
+    expect(root).toContain(`--cn-touch-target: ${tokens.touchTarget};`);
+  });
+
+  it.each(Object.entries(tokens.density))('matches the %s density tokens', (mode, values) => {
+    const density = block(`[data-density="${mode}"]`);
+    for (const [name, value] of Object.entries(values)) {
+      expect(density).toContain(`--cn-density-${kebab(name)}: ${value};`);
+    }
+  });
+
   it.each(Object.entries((tokens as { layer?: Record<string, number> }).layer ?? {}))('layer %s', (name, value) => {
     expect(root).toContain(`--cn-layer-${name}: ${value};`);
   });
