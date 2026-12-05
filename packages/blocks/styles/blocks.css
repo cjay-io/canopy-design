@@ -128,8 +128,8 @@
 .cn-site-shell-body .cn-row:last-child { border-bottom: 0; }
 
 /* Keep the dark sidebar card distinct from dark ground in dark theme. */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cn-site-shell-nav { box-shadow: inset 0 0 0 1px var(--cn-border); } }
-:root[data-theme="dark"] .cn-site-shell-nav, .cn-root[data-theme="dark"] .cn-site-shell-nav { box-shadow: inset 0 0 0 1px var(--cn-border); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cn-site-shell-nav { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-accent-on-dark) 16%, transparent); } }
+:root[data-theme="dark"] .cn-site-shell-nav, .cn-root[data-theme="dark"] .cn-site-shell-nav { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cn-accent-on-dark) 16%, transparent); }
 @media (max-width: 560px) {
   .cn-site-shell { grid-template-columns: minmax(0, 1fr); }
   .cn-site-shell-group { display: none; }

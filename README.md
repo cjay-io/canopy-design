@@ -157,13 +157,13 @@ The accent carries white text (primary buttons, the checked check, the mark), so
 - Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
 - Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
 
-You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, and toward white for ink and on-dark text, so the same accent works in both themes.
+You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, toward white for ink and on-dark text, and 26% into the warm dark nav base so the sidebar, top bar, tab bar and toast stay visibly distinct from ground and work panel in dark mode.
 
 ### 3. Try it out
 
-Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint, the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint (including the dark tinted sidebar), the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
 
-In code, `deriveAccent(accent)` returns the light-theme tints and `checkAccent(accent)` returns `{ ok, problems }`.
+In code, `deriveAccent(accent)` returns the light-theme tints, `deriveDarkNav(accent)` returns the dark accent-tinted nav surfaces, and `checkAccent(accent)` returns `{ ok, problems }`.
 
 ### 4. Check it
 
@@ -178,7 +178,7 @@ it('keeps the accent readable', () => {
 });
 ```
 
-`checkAccent` makes sure white text on the accent, white text on the active nav item, and accent ink on the soft tint all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+`checkAccent` makes sure white text on the accent, white text on the active nav item, accent ink on the soft tint, and nav text, muted nav text, on-dark accent and active item on the dark tinted sidebar all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
 
 ### 5. Choose the mark and name
 
@@ -346,7 +346,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | Export | Use it for |
 | --- | --- |
 | `useBrand()` | Read the app's brand inside a component. |
-| `checkAccent`, `deriveAccent`, `mix`, `contrast`, `isHex` | Accent math for tests, PDF themes and emails. |
+| `checkAccent`, `deriveAccent`, `deriveDarkNav`, `mix`, `contrast`, `isHex` | Accent and dark-nav math for tests, PDF themes and emails. |
 | `initialsOf`, `maskEmail`, `nameFromEmail` | Small helpers for account screens. |
 | `attributionLinkHtml` | Renders an escaped `<a class="cn-attribution">` string for non-React server HTML and outgoing HTML emails (`inlineStyles: true` or `'dark'`). |
 | `layoutFlow` | Pure deterministic left-to-right layered layout helper behind `FlowDiagram`, returning positioned cards and routed SVG connector paths without browser globals. |
@@ -425,7 +425,8 @@ The tokens an app reads most:
 | `--cn-ground` | The page behind the panels. |
 | `--cn-surface`, `--cn-surface-sunk`, `--cn-surface-hover` | Panels, grey insets, hover. |
 | `--cn-surface-raised` | Menus, dialogs, sheets and drawers. The same as the surface in light; lighter than it in dark, so raised things read as raised without heavy black shadows. |
-| `--cn-text`, `--cn-text-soft`, `--cn-text-muted`, `--cn-text-faint` | Body text, secondary text, quiet labels, finished items. All reach 4.5:1 on every surface. |
+| `--cn-text`, `--cn-text-soft`, `--cn-text-muted`, `--cn-text-faint` | Body text, secondary text, quiet labels, finished items, warmed to share the ground's stone hue. All reach 4.5:1 on every surface. |
+| `--cn-nav`, `--cn-nav-raised`, `--cn-nav-text`, `--cn-nav-muted` | The floating dark sidebar card, top bar, tab bar and toast. Warm charcoal in light mode; tinted 26% with `--cn-accent` in dark mode so the card stays distinct from ground and work panel. |
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
 | `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
