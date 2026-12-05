@@ -978,6 +978,39 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   padding-left: calc(var(--cn-space-6) + 1px);
 }
 
+/* Pagination wraps its controls so keyboard focus stays in view on narrow screens. */
+.cn-pagination-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cn-space-3);
+  list-style: none;
+  margin: 0;
+  padding: var(--cn-space-3);
+}
+.cn-pagination-button {
+  min-width: var(--cn-control-h);
+  padding-inline: var(--cn-space-3);
+  font-variant-numeric: tabular-nums;
+}
+.cn-btn.cn-pagination-button[aria-disabled="true"] {
+  background: var(--cn-surface-sunk);
+  color: var(--cn-text-muted);
+  cursor: default;
+  transform: none;
+}
+.cn-btn.cn-pagination-button[aria-current="page"] {
+  background: var(--cn-accent-soft);
+  border-color: var(--cn-accent-ink);
+  color: var(--cn-accent-ink);
+}
+.cn-pagination-button:dir(rtl) svg { transform: scaleX(-1); }
+.cn-pagination-gap { color: var(--cn-text-muted); }
+
+@media (max-width: 720px), (pointer: coarse) {
+  .cn-pagination-button { min-width: 44px; min-height: 44px; }
+}
+
 /* Breadcrumbs: wrapping hierarchy trail with real ancestor links and a non-interactive current page. */
 .cn-breadcrumbs {
   min-width: 0;

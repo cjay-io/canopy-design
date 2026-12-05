@@ -1,5 +1,6 @@
 export * from './theme.js';
 export * from './components.js';
+export * from './pagination.js';
 export * from './controls.js';
 export * from './layout.js';
 export * from './forms.js';
