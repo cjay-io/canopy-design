@@ -47,7 +47,7 @@ export const TabsExample: Story = {
           value={tab}
           onChange={setTab}
           tabs={[
-            { value: 'general', label: 'General', content: <Stack><Switch label="Start the week on Monday" defaultChecked /><Switch label="Compact rows" /></Stack> },
+            { value: 'general', label: 'General', count: 2, content: <Stack><Switch label="Start the week on Monday" defaultChecked /><Switch label="Compact rows" /></Stack> },
             { value: 'account', label: 'Account', content: <TextField label="Display name" defaultValue="Sam" /> },
             { value: 'data', label: 'Your data', count: 3, content: <p style={{ margin: 0 }}>Three backups from this week.</p> },
           ]}

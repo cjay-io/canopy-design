@@ -79,6 +79,10 @@ function oklchToHex([L, C, H]: [number, number, number]): Hex {
 
 /** Mixes `a` toward `b` by `t` in OKLCH (0 keeps `a`, 1 gives `b`), matching CSS `color-mix(in oklch, ...)`. */
 export function mix(a: string, b: string, t: number): Hex {
+  return mixOklch(a, b, t);
+}
+
+function mixOklch(a: string, b: string, t: number, ignoreBaseHue = false): Hex {
   channels(a);
   channels(b);
   if (t <= 0) return a.toUpperCase() as Hex;
@@ -90,7 +94,7 @@ export function mix(a: string, b: string, t: number): Hex {
   // Match tokens.css (`oklch(from base l c none)`) and Chromium: mixing a chromatic color
   // with a near-neutral surface/nav keeps the chromatic color's hue instead of rotating.
   const Ha = Ca < NEAR_NEUTRAL_CHROMA && Cb >= NEAR_NEUTRAL_CHROMA ? Number.NaN : rawHa;
-  const Hb = Cb < NEAR_NEUTRAL_CHROMA && Ca >= NEAR_NEUTRAL_CHROMA ? Number.NaN : rawHb;
+  const Hb = ignoreBaseHue || (Cb < NEAR_NEUTRAL_CHROMA && Ca >= NEAR_NEUTRAL_CHROMA) ? Number.NaN : rawHb;
 
   const L = La + (Lb - La) * t;
   const C = Ca + (Cb - Ca) * t;
@@ -126,9 +130,12 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-export const NAV: Hex = '#15191C';
-export const DARK_NAV: Hex = '#101315';
-export const DARK_SURFACE: Hex = '#171B1E';
+export const NAV: Hex = '#191816';
+export const NAV_DARK_BASE: Hex = '#131210';
+export const NAV_DARK_RAISED_BASE: Hex = '#22201D';
+export const NAV_TEXT: Hex = '#E0DDD7';
+export const NAV_MUTED: Hex = '#A5A199';
+export const DARK_SURFACE: Hex = '#1A1917';
 
 export interface AccentSet {
   accent: Hex;
@@ -139,16 +146,44 @@ export interface AccentSet {
   avatar: Hex;
 }
 
+export interface DarkNavSet {
+  nav: Hex;
+  navRaised: Hex;
+  active: Hex;
+  avatar: Hex;
+}
+
+function mixSrgb(a: string, b: string, t: number): Hex {
+  const A = channels(a);
+  const B = channels(b);
+  return `#${A.map((v, i) => Math.round(v + (B[i]! - v) * t).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+/** Dark-theme nav surfaces tinted 26% with the brand accent so the sidebar card stays distinct. */
+export function deriveDarkNav(accent: string): DarkNavSet {
+  const nav = mixSrgb(accent, NAV_DARK_BASE, 0.74);
+  const navRaised = mixSrgb(accent, NAV_DARK_RAISED_BASE, 0.74);
+  return {
+    nav,
+    navRaised,
+    active: mixOklch(accent, nav, 0.62, true),
+    avatar: mixOklch(accent, nav, 0.25, true),
+  };
+}
+
 /** Every tint Canopy derives from one accent in OKLCH, for either light (default) or dark theme. */
 export function deriveAccent(accent: string, theme: Theme = 'light'): AccentSet {
-  const nav = theme === 'dark' ? DARK_NAV : NAV;
+  const { active, avatar } = theme === 'dark' ? deriveDarkNav(accent) : {
+    active: mixOklch(accent, NAV, 0.62, true),
+    avatar: mixOklch(accent, NAV, 0.25, true),
+  };
   return {
     accent: mix(accent, accent, 0),
     soft: theme === 'dark' ? mix(accent, DARK_SURFACE, 0.78) : mix(accent, '#FFFFFF', 0.86),
     ink: theme === 'dark' ? mix(accent, '#FFFFFF', 0.5) : mix(accent, '#000000', 0.25),
     onDark: mix(accent, '#FFFFFF', 0.5),
-    active: mix(accent, nav, 0.62),
-    avatar: mix(accent, nav, 0.25),
+    active,
+    avatar,
   };
 }
 
@@ -176,6 +211,7 @@ export interface AccentCheck {
 export function checkAccent(accent: string): AccentCheck {
   const light = deriveAccent(accent, 'light');
   const dark = deriveAccent(accent, 'dark');
+  const darkNav = deriveDarkNav(accent);
   const specs: Array<[Theme, string, Hex, Hex]> = [
     ['light', 'white text on the accent', '#FFFFFF', light.accent],
     ['light', 'white text on the active nav item', '#FFFFFF', light.active],
@@ -183,10 +219,13 @@ export function checkAccent(accent: string): AccentCheck {
     ['light', 'accent ink on the light surface', light.ink, '#FFFFFF'],
     ['light', 'on-dark accent on the sidebar', light.onDark, NAV],
     ['light', 'on-dark accent on the active nav item', light.onDark, light.active],
-    ['dark', 'white text on the active nav item in dark mode', '#FFFFFF', dark.active],
+    ['dark', 'white text on the dark active nav item', '#FFFFFF', dark.active],
     ['dark', 'accent ink on the soft tint in dark mode', dark.ink, dark.soft],
     ['dark', 'accent ink on the dark surface', dark.ink, DARK_SURFACE],
-    ['dark', 'on-dark accent on the dark sidebar', dark.onDark, DARK_NAV],
+    ['dark', 'nav text on the dark sidebar', NAV_TEXT, darkNav.nav],
+    ['dark', 'muted nav text on the dark sidebar', NAV_MUTED, darkNav.nav],
+    ['dark', 'muted nav text on a hovered dark nav item', NAV_MUTED, darkNav.navRaised],
+    ['dark', 'on-dark accent on the dark sidebar', dark.onDark, darkNav.nav],
     ['dark', 'on-dark accent on the active nav item in dark mode', dark.onDark, dark.active],
   ];
   const pairs: AccentPair[] = specs.map(([theme, label, fg, bg]) => {

@@ -12,26 +12,27 @@
   --cn-surface-raised: #FFFFFF;
   --cn-line: #F0EFEB;
   --cn-border: #E2E1DC;
-  --cn-edge: #7D878B;
-  --cn-text: #16191B;
-  --cn-text-soft: #444D51;
-  --cn-text-muted: #60696D;
-  --cn-text-faint: #646D71;
-  --cn-ring-idle: #7D878B;
-  --cn-track-off: #7D878B;
+  --cn-edge: #86837C;
+  --cn-text: #191816;
+  --cn-text-soft: #4C4944;
+  --cn-text-muted: #68655F;
+  --cn-text-faint: #6C6963;
+  --cn-ring-idle: #86837C;
+  --cn-track-off: #86837C;
   --cn-danger: #B8252A;
   --cn-focus: #B4541F;
-  --cn-nav: #15191C;
-  --cn-nav-raised: #22282C;
-  --cn-nav-text: #D9DEE0;
-  --cn-nav-muted: #8A9498;
+  --cn-nav-base: #191816;
+  --cn-nav-raised-base: #282623;
+  --cn-nav-mix: 0%;
+  --cn-nav-text: #E0DDD7;
+  --cn-nav-muted: #A5A199;
 
   /* Fixed colors that do not change with the theme: the strongest text on the dark nav, toast and hero;
      the knob of a switch; what a pressed fill darkens toward; and the veil behind a dialog. */
   --cn-nav-strong: #FFFFFF;
   --cn-thumb: #FFFFFF;
   --cn-shade: #000000;
-  --cn-scrim: rgba(12, 15, 17, 0.45);
+  --cn-scrim: rgba(15, 14, 12, 0.45);
 
   --cn-tag-blue: #2B6CB0;
   --cn-tag-amber: #B7791F;
@@ -74,10 +75,14 @@
   --cn-space-7: 24px;
   --cn-space-8: 32px;
 
+  /* Control heights: buttons, fields, selects, search, hold buttons and segmented controls share these two heights. */
+  --cn-control-h: 40px;
+  --cn-control-h-sm: 32px;
+
   /* Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. */
-  --cn-shadow-sm: 0 1px 2px rgba(16, 20, 22, 0.18);
-  --cn-shadow-md: 0 1px 2px rgba(16, 20, 22, 0.08), 0 12px 32px rgba(16, 20, 22, 0.18);
-  --cn-shadow-lg: 0 24px 64px rgba(16, 20, 22, 0.28);
+  --cn-shadow-sm: 0 1px 2px rgba(25, 24, 22, 0.18);
+  --cn-shadow-md: 0 1px 2px rgba(25, 24, 22, 0.08), 0 12px 32px rgba(25, 24, 22, 0.18);
+  --cn-shadow-lg: 0 24px 64px rgba(25, 24, 22, 0.28);
 
   /* Layers, lowest first: sticky bars, floating menus and the tab bar, the top bar or open phone nav, overlay panels, toasts. */
   --cn-layer-sticky: 20;
@@ -109,26 +114,27 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --cn-ground: #0C0F11;
-    --cn-surface: #171B1E;
-    --cn-surface-sunk: #1F2427;
-    --cn-surface-hover: #1C2124;
-    --cn-surface-raised: #1D2225;
-    --cn-line: #242A2E;
-    --cn-border: #2E3539;
-    --cn-edge: #6B767B;
-    --cn-text: #E9ECED;
-    --cn-text-soft: #C3CACD;
-    --cn-text-muted: #9AA4A8;
-    --cn-text-faint: #838D91;
-    --cn-ring-idle: #6B767B;
-    --cn-track-off: #6B767B;
+    --cn-ground: #0F0E0C;
+    --cn-surface: #1A1917;
+    --cn-surface-sunk: #23211E;
+    --cn-surface-hover: #201E1B;
+    --cn-surface-raised: #211F1C;
+    --cn-line: #2A2824;
+    --cn-border: #34322E;
+    --cn-edge: #77746D;
+    --cn-text: #EEECE7;
+    --cn-text-soft: #CCC9C2;
+    --cn-text-muted: #A6A299;
+    --cn-text-faint: #8F8B83;
+    --cn-ring-idle: #77746D;
+    --cn-track-off: #77746D;
     --cn-danger: #F58A86;
     --cn-focus: #F0A46E;
-    --cn-nav: #101315;
-    --cn-nav-raised: #1E2427;
+    --cn-nav-base: #131210;
+    --cn-nav-raised-base: #22201D;
+    --cn-nav-mix: 26%;
     --cn-soft-mix: 22%;
-    --cn-soft-base: #171B1E;
+    --cn-soft-base: #1A1917;
     --cn-ink-mix: 50%;
     --cn-ink-base: #FFFFFF;
     /* In the dark, raised surfaces get lighter; the shadow adds a hairline edge rather than more black. */
@@ -140,26 +146,27 @@
 }
 
 :root[data-theme="dark"], .cn-root[data-theme="dark"] {
-  --cn-ground: #0C0F11;
-  --cn-surface: #171B1E;
-  --cn-surface-sunk: #1F2427;
-  --cn-surface-hover: #1C2124;
-  --cn-surface-raised: #1D2225;
-  --cn-line: #242A2E;
-  --cn-border: #2E3539;
-  --cn-edge: #6B767B;
-  --cn-text: #E9ECED;
-  --cn-text-soft: #C3CACD;
-  --cn-text-muted: #9AA4A8;
-  --cn-text-faint: #838D91;
-  --cn-ring-idle: #6B767B;
-  --cn-track-off: #6B767B;
+  --cn-ground: #0F0E0C;
+  --cn-surface: #1A1917;
+  --cn-surface-sunk: #23211E;
+  --cn-surface-hover: #201E1B;
+  --cn-surface-raised: #211F1C;
+  --cn-line: #2A2824;
+  --cn-border: #34322E;
+  --cn-edge: #77746D;
+  --cn-text: #EEECE7;
+  --cn-text-soft: #CCC9C2;
+  --cn-text-muted: #A6A299;
+  --cn-text-faint: #8F8B83;
+  --cn-ring-idle: #77746D;
+  --cn-track-off: #77746D;
   --cn-danger: #F58A86;
   --cn-focus: #F0A46E;
-  --cn-nav: #101315;
-  --cn-nav-raised: #1E2427;
+  --cn-nav-base: #131210;
+  --cn-nav-raised-base: #22201D;
+  --cn-nav-mix: 26%;
   --cn-soft-mix: 22%;
-  --cn-soft-base: #171B1E;
+  --cn-soft-base: #1A1917;
   --cn-ink-mix: 50%;
   --cn-ink-base: #FFFFFF;
   --cn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -170,9 +177,12 @@
 
 /* Every accent tint comes from --cn-accent. They are declared on .cn-root too, so an
    app that sets --cn-accent there gets tints of its own color, not the default's.
-   Mixing in OKLCH keeps tint strength uniform across hues; stripping the tiny hue of
-   near-neutral bases keeps Firefox and Safari aligned with Chromium. */
+   Mixing in OKLCH keeps tint strength uniform across hues; stripping the hue of
+   the mix bases keeps Firefox and Safari aligned with Chromium.
+   Dark nav surfaces retain their 26% sRGB blend for separation from the work panel. */
 :root, .cn-root {
+  --cn-nav: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-base));
+  --cn-nav-raised: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-raised-base));
   --cn-accent-soft: color-mix(in oklch, var(--cn-accent) var(--cn-soft-mix), oklch(from var(--cn-soft-base) l c none));
   --cn-accent-ink: color-mix(in oklch, var(--cn-accent) var(--cn-ink-mix), var(--cn-ink-base));
   --cn-accent-on-dark: color-mix(in oklch, var(--cn-accent) 50%, #FFFFFF);
