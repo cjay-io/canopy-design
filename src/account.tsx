@@ -24,7 +24,7 @@ export function initialsOf(nameOrEmail: string): string {
   return letters.toUpperCase() || '?';
 }
 
-/** The avatar inside a ring that shows sync: solid, dashed amber, grey, or a badge. */
+/** The avatar inside a ring that shows sync: solid, dashed warning, grey, or a badge. */
 export function SyncAvatar({ name, sync, size = 30 }: { name: string; sync: SyncState; size?: number }) {
   return (
     <span className="cn-avatar-ring" data-sync={sync} aria-hidden="true">

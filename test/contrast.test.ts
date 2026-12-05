@@ -123,19 +123,30 @@ describe('dark tinted sidebar contrast and separation', () => {
 describe.each(['light', 'dark'] as const)('%s text contrast', (scheme) => {
   const c = { ...tokens.color.light, ...tokens.color[scheme] } as Record<string, string>;
   const surfaces = { ground: c.ground!, surface: c.surface!, surfaceSunk: c.surfaceSunk!, surfaceHover: c.surfaceHover!, surfaceRaised: c.surfaceRaised! };
-  it.each(['text', 'textSoft', 'textMuted', 'textFaint', 'danger'] as const)('%s reads on every surface', (fg) => {
+  it.each(['text', 'textSoft', 'textMuted', 'textFaint', 'danger', 'success', 'warning', 'info'] as const)('%s reads on every surface', (fg) => {
     expect(c[fg], `missing token ${fg}`).toBeDefined();
     for (const [name, bg] of Object.entries(surfaces)) {
       expect(contrast(c[fg]!, bg), `${fg} on ${name}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it.each(['success', 'warning', 'info', 'danger'] as const)('%s and its derived ink read at 4.5:1 on its soft fill', (tone) => {
+    const base = c[tone];
+    expect(base, `missing token ${tone}`).toBeDefined();
+    const soft = scheme === 'light' ? mix(base!, '#FFFFFF', 0.86) : mix(base!, c.surface!, 0.78);
+    const ink = scheme === 'light' ? mix(base!, '#000000', 0.25) : mix(base!, '#FFFFFF', 0.5);
+    expect(contrast(base!, soft), `${tone} on ${tone}-soft`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, soft), `${tone}-ink on ${tone}-soft`).toBeGreaterThanOrEqual(4.5);
+  });
   it('danger reads on its notice tint', () => {
     expect(contrast(c.danger!, mix(c.danger!, c.surface!, 0.9))).toBeGreaterThanOrEqual(4.5);
   });
-  it('danger is a red and separated by at least 15 degrees from focus', () => {
+  it('danger is a red and separated by at least 15 degrees from focus; warning stays clear of focus and danger', () => {
     const h = hueOf(c.danger!);
     expect(h <= 12 || h >= 345, `danger hue ${h.toFixed(1)}° should be red`).toBe(true);
     expect(hueDistance(c.danger!, c.focus!), 'danger vs focus hue distance').toBeGreaterThanOrEqual(15);
+    expect(c.warning, 'missing token warning').toBeDefined();
+    expect(hueDistance(c.warning!, c.focus!), 'warning vs focus hue distance').toBeGreaterThanOrEqual(15);
+    expect(hueDistance(c.warning!, c.danger!), 'warning vs danger hue distance').toBeGreaterThanOrEqual(30);
   });
   it.each(['edge', 'ringIdle', 'trackOff'] as const)('%s control graphics reach 3:1 on every surface', (tok) => {
     expect(c[tok], `missing token ${tok}`).toBeDefined();
