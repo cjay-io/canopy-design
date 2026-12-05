@@ -134,6 +134,14 @@ describe('tokens.css matches tokens.json', () => {
     expect(root).toContain(`--cn-accent: ${tokens.accent.default};`);
   });
 
+  it('derives every accent tint in OKLCH', () => {
+    const derived = block(':root, .cn-root {');
+    for (const token of ['--cn-accent-soft', '--cn-accent-ink', '--cn-accent-on-dark', '--cn-accent-active', '--cn-accent-avatar']) {
+      expect(derived).toMatch(new RegExp(`${token}:\\s*color-mix\\(in oklch,`));
+    }
+    expect((tokens.accent as { space?: string }).space).toBe('oklch');
+  });
+
   const derived = block(':root, .cn-root {');
   it.each(['success', 'warning', 'info', 'danger'] as const)('status %s exists in both themes with derived soft and ink tints', (name) => {
     expect((tokens.color.light as Record<string, string>)[name], `tokens.color.light.${name}`).toBeDefined();

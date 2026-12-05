@@ -206,17 +206,18 @@
 
 /* Every accent tint comes from --cn-accent. They are declared on .cn-root too, so an
    app that sets --cn-accent there gets tints of its own color, not the default's.
-   In dark mode, --cn-nav and --cn-nav-raised take on 26% of --cn-accent so the sidebar,
-   top bar, tab bar and toast stay visibly distinct from ground and work panel. */
+   Mixing in OKLCH keeps tint strength uniform across hues; stripping the hue of
+   the mix bases keeps Firefox and Safari aligned with Chromium.
+   Dark nav surfaces retain their 26% sRGB blend for separation from the work panel. */
 :root, .cn-root {
   --cn-nav: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-base));
   --cn-nav-raised: color-mix(in srgb, var(--cn-accent) var(--cn-nav-mix), var(--cn-nav-raised-base));
-  --cn-accent-soft: color-mix(in srgb, var(--cn-accent) var(--cn-soft-mix), var(--cn-soft-base));
-  --cn-accent-ink: color-mix(in srgb, var(--cn-accent) var(--cn-ink-mix), var(--cn-ink-base));
-  --cn-accent-on-dark: color-mix(in srgb, var(--cn-accent) 50%, #FFFFFF);
-  --cn-accent-active: color-mix(in srgb, var(--cn-accent) 38%, var(--cn-nav));
-  --cn-accent-avatar: color-mix(in srgb, var(--cn-accent) 75%, var(--cn-nav));
-  /* Status tints follow the same soft/ink derivation as accent. */
+  --cn-accent-soft: color-mix(in oklch, var(--cn-accent) var(--cn-soft-mix), oklch(from var(--cn-soft-base) l c none));
+  --cn-accent-ink: color-mix(in oklch, var(--cn-accent) var(--cn-ink-mix), var(--cn-ink-base));
+  --cn-accent-on-dark: color-mix(in oklch, var(--cn-accent) 50%, #FFFFFF);
+  --cn-accent-active: color-mix(in oklch, var(--cn-accent) 38%, oklch(from var(--cn-nav) l c none));
+  --cn-accent-avatar: color-mix(in oklch, var(--cn-accent) 75%, oklch(from var(--cn-nav) l c none));
+  /* Status tints use the soft/ink mix percentages. */
   --cn-success-soft: color-mix(in srgb, var(--cn-success) var(--cn-soft-mix), var(--cn-soft-base));
   --cn-success-ink: color-mix(in srgb, var(--cn-success) var(--cn-ink-mix), var(--cn-ink-base));
   --cn-warning-soft: color-mix(in srgb, var(--cn-warning) var(--cn-soft-mix), var(--cn-soft-base));

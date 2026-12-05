@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../tokens.json' with { type: 'json' };
 import { BRANDS } from '../stories/brands.js';
-import { contrast, mix } from '../src/color.js';
+import { contrast, deriveAccent, deriveDarkNav, mix } from '../src/color.js';
 
 // Every text color a component puts on a surface must reach 4.5:1.
 function hueOf(hex: string): number {
@@ -99,10 +99,8 @@ describe('dark tinted sidebar contrast and separation', () => {
   const brandEntries = Object.entries(BRANDS).map(([id, b]) => [id, b.accent] as const);
 
   it.each(brandEntries)('%s dark tinted sidebar is distinct from ground and work panel and keeps 4.5:1 nav text and active item', (id, accent) => {
-    const tintedNav = mix(accent, dark.nav, 0.74);
-    const tintedRaised = mix(accent, dark.navRaised, 0.74);
-    const active = mix(accent, tintedNav, 0.62);
-    const onDark = mix(accent, '#FFFFFF', 0.5);
+    const { nav: tintedNav, navRaised: tintedRaised, active } = deriveDarkNav(accent);
+    const { onDark } = deriveAccent(accent, 'dark');
 
     // Perceptually distinct from both dark ground and dark work panel (Delta-E >= 15).
     expect(deltaE(tintedNav, dark.ground), `${id} nav vs ground Delta-E`).toBeGreaterThanOrEqual(15);

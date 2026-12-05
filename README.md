@@ -157,13 +157,13 @@ The accent carries white text (primary buttons, the checked check, the mark), so
 - Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
 - Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
 
-You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, toward white for ink and on-dark text, and 26% into the warm dark nav base so the sidebar, top bar, tab bar and toast stay visibly distinct from ground and work panel in dark mode.
+You do not set dark-mode colors yourself. Canopy mixes the soft, ink, on-dark, active and avatar accent tints in **OKLCH** (`color-mix(in oklch, …)`) so soft washes and ink colors come out at uniform perceptual strength across brands, instead of shifting lightness by hue. Because `--cn-accent` itself is mid-dark (the default green reaches only ~3.5:1 on a dark surface), never use `--cn-accent` directly for text: Canopy mixes `--cn-accent-soft` toward the dark surface and `--cn-accent-ink` / `--cn-accent-on-dark` toward white so the same accent reads cleanly in both themes. The dark sidebar, top bar, tab bar and toast blend 26% accent into warm nav bases in sRGB to stay distinct from the page and work panel.
 
 ### 3. Try it out
 
-Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint (including the dark tinted sidebar), the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows the light and dark OKLCH tints, every light and dark contrast check with its ratio, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
 
-In code, `deriveAccent(accent)` returns the light-theme tints, `deriveDarkNav(accent)` returns the dark accent-tinted nav surfaces, and `checkAccent(accent)` returns `{ ok, problems }`.
+In code, `deriveAccent(accent, theme)` returns the OKLCH tints for `'light'` (default) or `'dark'`, `deriveDarkNav(accent)` returns the tinted nav surfaces and their active and avatar tints, and `checkAccent(accent)` returns `{ ok, problems, pairs }` covering both themes.
 
 ### 4. Check it
 
@@ -178,7 +178,7 @@ it('keeps the accent readable', () => {
 });
 ```
 
-`checkAccent` makes sure white text on the accent, white text on the active nav item, accent ink on the soft tint, and nav text, muted nav text, on-dark accent and active item on the dark tinted sidebar all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+`checkAccent` verifies every accent text pair in **both** light and dark themes at 4.5:1 or better: white text on the accent and on the active nav item, accent ink on the soft tint and on the panel surface, and the on-dark accent on the sidebar and active nav item. It also checks nav text and muted labels on the dark tinted sidebar, including muted text on hovered items. If a light-theme check fails, darken the accent a few steps of lightness; if a dark-theme check fails, the accent is too dark — lighten it slightly or add saturation while keeping the hue.
 
 ### 5. Choose the mark and name
 
@@ -431,7 +431,7 @@ The tokens an app reads most:
 | `--cn-nav`, `--cn-nav-raised`, `--cn-nav-text`, `--cn-nav-muted` | The floating dark sidebar card, top bar, tab bar and toast. Warm charcoal in light mode; tinted 26% with `--cn-accent` in dark mode so the card stays distinct from ground and work panel. |
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
-| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
+| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived in OKLCH. |
 | `--cn-success`, `--cn-warning`, `--cn-info`, `--cn-danger` | Status colors in both themes, each with derived `-soft` fill and `-ink` text meeting 4.5:1. Never rely on status color alone: pair with an icon or words. |
 | `--cn-focus` | The warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
