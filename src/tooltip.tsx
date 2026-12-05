@@ -1,0 +1,114 @@
+import { useLayoutEffect, useRef, type HTMLAttributes, type ReactElement, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import { mergeProps } from 'react-aria/mergeProps';
+import { useIsSSR } from 'react-aria/SSRProvider';
+import { useOverlayPosition, type Placement } from 'react-aria/useOverlayPosition';
+import { useTooltip, useTooltipTrigger } from 'react-aria/useTooltipTrigger';
+import { useTooltipTriggerState, type TooltipTriggerState } from 'react-stately/useTooltipTriggerState';
+import { cx } from './cx.js';
+
+export interface TooltipProps<T extends HTMLElement = HTMLButtonElement> {
+  /** Brief, optional help only. Plain text keeps links and other controls out of the tooltip. */
+  content: string;
+  /** Spread these props and attach the ref to one named, focusable control. Compose any overlapping handlers. */
+  trigger: (props: HTMLAttributes<T>, ref: RefObject<T | null>) => ReactElement;
+  placement?: Placement;
+  /** First hover delay in ms. Keyboard focus is immediate. Default: 1500. */
+  delay?: number;
+  /** Pointer leave delay in ms, allowing travel into the help. Default: 500. */
+  closeDelay?: number;
+  /** Controlled visibility. Respond to onOpenChange to honor dismissal. */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Disables the help, not the trigger. */
+  disabled?: boolean;
+  className?: string;
+}
+
+/** Noninteractive help for an already named control. Touch users must not need it to complete a task. */
+export function Tooltip<T extends HTMLElement = HTMLButtonElement>({
+  content, trigger, placement = 'top', delay = 1500, closeDelay = 500,
+  open, defaultOpen, onOpenChange, disabled = false, className,
+}: TooltipProps<T>) {
+  const triggerRef = useRef<T>(null);
+  const isSSR = useIsSSR();
+  const unavailable = disabled || !content.trim();
+  const state = useTooltipTriggerState({ isOpen: open, defaultOpen, onOpenChange, delay, closeDelay, isDisabled: unavailable });
+  // Hidden help must not install the hook's global Escape listener, even with defaultOpen/open.
+  const { triggerProps, tooltipProps } = useTooltipTrigger({ isDisabled: unavailable }, { ...state, isOpen: !unavailable && state.isOpen }, triggerRef);
+  const visible = !isSSR && !unavailable && state.isOpen;
+  return <>
+    {trigger({ ...triggerProps, 'aria-describedby': visible ? triggerProps['aria-describedby'] : undefined } as HTMLAttributes<T>, triggerRef)}
+    {visible ? <TooltipSurface content={content} placement={placement} triggerRef={triggerRef} state={state} tooltipProps={tooltipProps} className={className} /> : null}
+  </>;
+}
+
+function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: triggerTooltipProps, className }: {
+  content: string;
+  placement: Placement;
+  triggerRef: RefObject<HTMLElement | null>;
+  state: TooltipTriggerState;
+  tooltipProps: HTMLAttributes<HTMLElement>;
+  className?: string;
+}) {
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const themeRef = useRef<HTMLDivElement>(null);
+  // A body portal is inert and painted behind a native modal's top layer.
+  // Stay in the closest dialog while escaping its inner scroll containers.
+  const portalHost = triggerRef.current?.closest('dialog') ?? triggerRef.current?.ownerDocument.body ?? document.body;
+  const { tooltipProps } = useTooltip(triggerTooltipProps, state);
+  const { overlayProps, updatePosition } = useOverlayPosition({
+    targetRef: triggerRef, overlayRef, placement, isOpen: true,
+    // Keep collision and anchor spacing on the same scale as the CSS.
+    offset: 8, containerPadding: 12, shouldFlip: true,
+    onClose: () => state.close(true),
+  });
+
+  useLayoutEffect(() => {
+    if (portalHost.tagName !== 'DIALOG') return;
+    // The tooltip hook stops Escape propagation but the browser's native modal
+    // cancel action also needs preventing. The hook still owns dismissal.
+    const preventModalCancel = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') event.preventDefault();
+    };
+    // Run before the hook's document listener can unmount this surface.
+    const ownerWindow = portalHost.ownerDocument.defaultView!;
+    ownerWindow.addEventListener('keydown', preventModalCancel, true);
+    portalHost.addEventListener('animationend', updatePosition);
+    return () => {
+      ownerWindow.removeEventListener('keydown', preventModalCancel, true);
+      portalHost.removeEventListener('animationend', updatePosition);
+    };
+  }, [portalHost, updatePosition]);
+
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    const portal = themeRef.current;
+    if (!trigger || !portal) return;
+    const syncTheme = () => {
+      const computed = getComputedStyle(trigger);
+      for (const property of computed) {
+        if (property.startsWith('--cn-')) portal.style.setProperty(property, computed.getPropertyValue(property));
+      }
+      portal.style.direction = computed.direction;
+      updatePosition();
+    };
+    syncTheme();
+    // Theme, brand and custom-token updates still reach an already open body portal.
+    const observer = new MutationObserver(syncTheme);
+    for (let ancestor: HTMLElement | null = trigger; ancestor; ancestor = ancestor.parentElement) {
+      observer.observe(ancestor, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'dir'] });
+    }
+    const media = matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', syncTheme);
+    return () => { observer.disconnect(); media.removeEventListener('change', syncTheme); };
+  }, [triggerRef, updatePosition]);
+
+  return createPortal(
+    <div ref={themeRef} className={cx('cn-root cn-tooltip-root', portalHost.tagName === 'DIALOG' && 'cn-tooltip-root-modal')}>
+      <div {...mergeProps(tooltipProps, overlayProps)} ref={overlayRef} style={{ ...overlayProps.style, zIndex: 'var(--cn-layer-float)' }} className={cx('cn-tooltip', className)}>{content}</div>
+    </div>,
+    portalHost,
+  );
+}

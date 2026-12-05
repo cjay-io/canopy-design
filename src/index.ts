@@ -9,6 +9,7 @@ export * from './data.js';
 export * from './account.js';
 export * from './attribution.js';
 export * from './flow.js';
+export * from './tooltip.js';
 export * from './icons.js';
 export * from './color.js';
 export { cx } from './cx.js';

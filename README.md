@@ -304,9 +304,39 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Feedback and overlays
 
+`Tooltip` adds brief optional text to an already named control. It uses React Aria
+hooks and React Stately (core runtime dependencies, compatible with React 19).
+
+```tsx
+<Tooltip content="Keeps a copy on this device." placement="top"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Save a copy</Button>} />
+```
+
+Spread the supplied props and attach the ref to the actual focusable control.
+Compose overlapping handlers (for example with React Aria's `mergeProps`); retain
+the control's own visible name or accessible label. For links, specify
+`Tooltip<HTMLAnchorElement>` and return a native link. Focus opens immediately;
+Escape closes without moving focus and pressing dismisses. Hover uses `delay`
+(1500ms) and `closeDelay` (500ms), including shared warm-up between controls and
+pointer travel into the help. `placement` flips at viewport edges; scrolling the
+anchor's container dismisses help. Portals retain Canopy theme/brand tokens and
+stay within a native dialog's top layer when the trigger is inside one.
+
+Use `defaultOpen` for initial uncontrolled visibility or `open` + `onOpenChange`
+for controlled visibility; the parent must accept dismissal requests. `disabled`
+disables help only. Empty/whitespace `content` produces no popup. Content is plain
+text, with no focusable controls: use Popover for interactive help. Native disabled
+controls cannot open help reliably, and touch does not open help. Keep required
+instructions, disabled reasons, loading and errors visible beside the control.
+The caller owns the trigger's hit area: keep it at least 44px on touch screens,
+as the Tooltip stories demonstrate, with room for its outward focus ring.
+Storybook's **Feedback / Tooltip** documents all eight state rows and data-state
+applicability. See [the proposal](docs/proposals/tooltip.md) for the full contract.
+
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
+| `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
 | `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too). Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
