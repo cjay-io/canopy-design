@@ -95,6 +95,14 @@ describe('tokens.css matches tokens.json', () => {
   it('default accent', () => {
     expect(root).toContain(`--cn-accent: ${tokens.accent.default};`);
   });
+
+  it('derives every accent tint in OKLCH', () => {
+    const derived = block(':root, .cn-root {');
+    for (const token of ['--cn-accent-soft', '--cn-accent-ink', '--cn-accent-on-dark', '--cn-accent-active', '--cn-accent-avatar']) {
+      expect(derived).toMatch(new RegExp(`${token}:\\s*color-mix\\(in oklch,`));
+    }
+    expect((tokens.accent as { space?: string }).space).toBe('oklch');
+  });
 });
 
 describe('character tokens', () => {

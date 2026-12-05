@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
-import { Avatar, Badge, Button, Canopy, Check, Grid, Icon, Inline, Mark, Meter, Notice, Stack, Tag, TextField, checkAccent, deriveAccent, iconNames, isHex, useBrand } from '../src/index.js';
+import { useEffect, useState } from 'react';
+import { Avatar, Badge, Button, Canopy, Check, Grid, Icon, Inline, Mark, Meter, Notice, Stack, Tag, TextField, checkAccent, deriveAccent, iconNames, isHex, useBrand, type AccentPair } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -25,17 +25,27 @@ const grid = { display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fill,
 export const Accent: Story = {
   render: function Render() {
     const { name, accent } = useBrand();
-    const set = deriveAccent(accent);
+    const light = deriveAccent(accent, 'light');
+    const dark = deriveAccent(accent, 'dark');
     const check = checkAccent(accent);
     return (
       <div style={{ display: 'grid', gap: 16 }}>
         <p className="cn-soft" style={{ margin: 0 }}>
-          Every tint is worked out from {name}'s one accent. Switch the brand in the toolbar to see another.
-          {' '}{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ')}
+          Every tint is mixed in OKLCH from {name}'s one accent. Switch the brand in the toolbar to see another.
+          {' '}{check.ok ? 'This accent passes every light and dark contrast check.' : check.problems.join('. ') + '.'}
         </p>
-        <div style={grid}>
-          {Object.entries(set).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
-        </div>
+        <section style={{ display: 'grid', gap: 10 }}>
+          <h2 className="cn-h3" style={{ margin: 0 }}>Light tints (OKLCH)</h2>
+          <div style={grid}>
+            {Object.entries(light).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+          </div>
+        </section>
+        <section style={{ display: 'grid', gap: 10 }}>
+          <h2 className="cn-h3" style={{ margin: 0 }}>Dark tints (OKLCH)</h2>
+          <div style={grid}>
+            {Object.entries(dark).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+          </div>
+        </section>
       </div>
     );
   },
@@ -279,12 +289,60 @@ export const TiltAndMotion: Story = {
   },
 };
 
-/** Try an accent before committing to it: every tint, the contrast checks, and real components in both themes. */
+function PairList({ title, pairs }: { title: string; pairs: AccentPair[] }) {
+  return (
+    <section style={{ display: 'grid', gap: 8 }}>
+      <h3 className="cn-h3" style={{ margin: 0 }}>{title}</h3>
+      <div style={{ display: 'grid', gap: 6 }}>
+        {pairs.map((pair) => (
+          <div
+            key={`${pair.theme}-${pair.label}`}
+            className="cn-small"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '44px 1fr auto auto',
+              alignItems: 'center',
+              gap: 10,
+              padding: '6px 10px',
+              borderRadius: 'var(--cn-radius-sm)',
+              background: 'var(--cn-surface)',
+              border: '1px solid var(--cn-border)',
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-grid',
+                placeItems: 'center',
+                height: 24,
+                borderRadius: 6,
+                background: pair.bg,
+                color: pair.fg,
+                fontWeight: 700,
+                fontSize: 12,
+                border: '1px solid var(--cn-border)',
+              }}
+            >
+              Aa
+            </span>
+            <span>{pair.label}</span>
+            <code className="cn-muted">{pair.ratio.toFixed(2)}:1</code>
+            <strong style={{ color: pair.ok ? 'var(--cn-accent-ink)' : 'var(--cn-danger)' }}>{pair.ok ? 'Pass' : 'Fail'}</strong>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Try an accent before committing to it: light and dark OKLCH tints, contrast checks for both themes, and real components side by side. */
 export const AccentTryout: Story = {
   name: 'Accent tryout',
   render: function Render() {
     const brand = useBrand();
     const [hex, setHex] = useState(brand.accent);
+    useEffect(() => {
+      setHex(brand.accent);
+    }, [brand.accent]);
     const valid = isHex(hex);
     const check = valid ? checkAccent(hex) : null;
     const sample = (theme: 'light' | 'dark') => (
@@ -297,22 +355,43 @@ export const AccentTryout: Story = {
           <Check label="Done" defaultChecked />
         </Inline>
         <Notice tone="accent" icon="sparkle">The soft tint with accent ink on it.</Notice>
+        <p className="cn-small" style={{ margin: 0 }}>
+          Links use accent ink:{' '}
+          <a href="#accent-link" onClick={(e) => e.preventDefault()}>View details</a>.
+        </p>
         <Meter label="Progress" value={3} max={5} />
       </Canopy>
     );
     return (
-      <Stack gap={6} style={{ maxWidth: 760 }}>
+      <Stack gap={6} style={{ maxWidth: 800 }}>
         <Inline align="end">
           <TextField label="Accent (#RRGGBB)" value={hex} onChange={(e) => setHex(e.target.value.trim())} error={valid ? undefined : 'Use six hex digits, such as #1F64B5.'} style={{ width: 180 }} />
           <input type="color" aria-label="Pick an accent" value={valid ? hex : '#000000'} onChange={(e) => setHex(e.target.value.toUpperCase())} style={{ width: 44, height: 42, border: 0, background: 'none' }} />
         </Inline>
         {check ? (
-          <Notice tone={check.ok ? 'accent' : 'danger'}>{check.ok ? 'This accent passes every contrast check.' : check.problems.join('. ') + '.'}</Notice>
+          <Notice tone={check.ok ? 'accent' : 'danger'}>{check.ok ? 'This accent passes every light and dark contrast check.' : check.problems.join('. ') + '.'}</Notice>
         ) : null}
         {valid ? (
-          <div style={grid}>
-            {Object.entries(deriveAccent(hex)).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
-          </div>
+          <Stack gap={4}>
+            <section style={{ display: 'grid', gap: 10 }}>
+              <h3 className="cn-h3" style={{ margin: 0 }}>Light tints (OKLCH)</h3>
+              <div style={grid}>
+                {Object.entries(deriveAccent(hex, 'light')).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+              </div>
+            </section>
+            <section style={{ display: 'grid', gap: 10 }}>
+              <h3 className="cn-h3" style={{ margin: 0 }}>Dark tints (OKLCH)</h3>
+              <div style={grid}>
+                {Object.entries(deriveAccent(hex, 'dark')).map(([k, v]) => <Swatch key={k} name={k} value={v} />)}
+              </div>
+            </section>
+          </Stack>
+        ) : null}
+        {check ? (
+          <Grid min={340}>
+            <PairList title="Light theme checks" pairs={check.pairs.filter((p) => p.theme === 'light')} />
+            <PairList title="Dark theme checks" pairs={check.pairs.filter((p) => p.theme === 'dark')} />
+          </Grid>
         ) : null}
         <Grid min={320}>
           {sample('light')}
