@@ -19,6 +19,7 @@ export const States: Story = {
       <TextField label="Name" hint="As it should appear" />
       <TextField label="Email" type="email" defaultValue="someone@example.com" />
       <TextField label="Company" error="Add a company name" />
+      <TextField label="Read-only" readOnly defaultValue="Shown, not editable" />
       <TextField label="Locked" disabled defaultValue="Can't change this" />
       <TextAreaField label="Notes" hint="Only you see this." defaultValue="A longer note goes here." />
     </div>
