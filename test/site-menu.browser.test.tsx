@@ -85,9 +85,30 @@ describe('SiteHeader mobile menu', () => {
     expect(contrast(rgbToHex(style.color), rgbToHex(style.backgroundColor))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('keeps plain menu links in the text color', () => {
+  it('keeps plain menu links in the text color, with the sunk background on hover', async () => {
     const { plain } = openMenu('#4E7D1E', 'light');
     expect(rgbToHex(getComputedStyle(plain).color)).toBe(resolveColor(plain, 'var(--cn-text)'));
+    await userEvent.hover(plain);
+    const hovered = getComputedStyle(plain);
+    expect(rgbToHex(hovered.color)).toBe(resolveColor(plain, 'var(--cn-text)'));
+    expect(rgbToHex(hovered.backgroundColor)).toBe(resolveColor(plain, 'var(--cn-surface-sunk)'));
+  });
+
+  it('lets a one-class link rule still set its own hover color', async () => {
+    const style = document.createElement('style');
+    style.textContent = '.custom-link:hover { color: rgb(1, 2, 3); }';
+    document.head.append(style);
+    flushSync(() =>
+      root.render(
+        <Canopy brand={{ name: 'demo', accent: '#4E7D1E', glyph: 'D' }}>
+          <a className="custom-link" href="/x">Plain</a>
+        </Canopy>,
+      ),
+    );
+    const link = host.querySelector<HTMLAnchorElement>('.custom-link')!;
+    await userEvent.hover(link);
+    expect(getComputedStyle(link).color).toBe('rgb(1, 2, 3)');
+    style.remove();
   });
 });
 

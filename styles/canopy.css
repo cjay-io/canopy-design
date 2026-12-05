@@ -8,7 +8,7 @@
 :where(.cn-root) button:disabled { cursor: not-allowed; opacity: 0.55; }
 :where(.cn-root) :focus-visible { outline: 3px solid var(--cn-focus); outline-offset: 2px; }
 :where(.cn-root) a { color: var(--cn-accent-ink); }
-:where(.cn-root) a:not(.cn-btn):hover { color: var(--cn-text); }
+:where(.cn-root) a:where(:not(.cn-btn)):hover { color: var(--cn-text); }
 
 /* Type */
 .cn-display { font-family: var(--cn-font-display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin: 0; }
