@@ -246,7 +246,7 @@ describe('Touch targets', () => {
 
   it('has a phone and touch block that gives every compact control a 44px hit area', () => {
     expect(block).toMatch(/@media \(max-width: 720px\), \(pointer: coarse\)/);
-    for (const sel of ['.cn-btn-sm', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
+    for (const sel of ['.cn-btn', '.cn-btn-sm', '.cn-hold', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
       expect(block, sel).toContain(sel);
     }
     expect(block).toMatch(/44px/);

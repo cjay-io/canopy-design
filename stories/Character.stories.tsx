@@ -24,6 +24,9 @@ export const HoldToConfirm: Story = {
           <HoldButton question="Remove this member?" icon="close" duration={800} onConfirm={() => setLog('Removed the member.')}>
             Remove member
           </HoldButton>
+          <HoldButton size="sm" question="Delete this draft?" onConfirm={() => setLog('Deleted the draft.')}>
+            Delete draft (32px)
+          </HoldButton>
           <HoldButton question="Delete this project?" disabled onConfirm={() => {}}>
             Delete project
           </HoldButton>
