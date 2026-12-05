@@ -321,16 +321,23 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 | Component | Use it for |
 | --- | --- |
-| `SitePage` | The frame: `header`, the main column (up to 1180px) and `footer`. |
+| `SitePage` | The frame: `header`, full-width bands in `main` (centered on a 1200px column) and `footer`. |
 | `SiteHeader` | The mark and name linking home, a few `links` (in a row on wide screens, behind a no-script Menu button on a phone) and `actions` such as Sign in and Start. |
-| `Hero` | The dark opening card with the page's one `h1`: `eyebrow`, `title`, `lead`, `actions`, `note`, and an optional `visual` beside the words. |
-| `SiteSection` | A titled band with an `id` to link to: `eyebrow`, `title`, `lead`; `tone="sunk"` for the grey surface, `align="center"` for pricing and closing calls to action. |
-| `FeatureGrid`, `Feature` | Features as cards: an icon tile, a title, an optional `tag` (such as the plan that has it) and a line or two. |
-| `SiteShowcase` | Words beside a picture of the product: `eyebrow`, an h3 `title`, a line or two, `points` with checks, and a `visual`. `reverse` puts the picture on the left, to alternate down a page; on a phone the words come first. Stack several in a `SiteSection` to tell a story. |
-| `Screenshot` | A real screenshot, framed (rounded, hairline, soft shadow): `src`, required `alt`, `width` and `height`, an optional `darkSrc` shown when the visitor's system is dark, a `caption`, and `loading` (`eager` for the hero's). |
-| `PlanCard` | One plan: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge and `badge`. Put plans in a `Grid`. |
+| `Hero` | The opening band on the page ground with the page's one `h1`: `title`, `lead`, `actions`, `note`, and a `visual` (such as `SiteShell` or `Screenshot`) beside the words on wide screens. |
+| `SiteShell` | Canopy's real app shell composed for a hero: the floating dark sidebar card (with the active brand's tilted mark and tilted current nav tile) beside the white work panel and its peeking tilted deck card. Server-rendered with no focus traps. |
+| `SiteSection` | A flat titled band across the surface ladder with an `id` to link to: `title`, `lead`; `tone="sunk"` shifts the band onto the inset surface without nesting cards; `align="center"` centres the heading. |
+| `FeatureList`, `FeatureGrid`, `Feature` | Features as hairline-divided Canopy rows led by tilted tiles: an `icon`, optional `color` from `--cn-tag-*`, a `title`, an optional `tag` (such as the plan that has it) and a short description. `FeatureList` is the preferred alias for `FeatureGrid`; both export the same component. |
+| `SiteShowcase` | Words beside a picture of the product: an h3 `title`, a line or two, `points` with checks, and a `visual`. `reverse` puts the picture on the left, to alternate down a page; on a phone the words come first. Stack several in a `SiteSection` to tell a story. |
+| `Screenshot` | A real screenshot, framed with a crisp hairline edge: `src`, required `alt`, `width` and `height`, an optional `darkSrc` shown when the visitor's system is dark, a `caption`, and `loading` (`eager` for the hero's, which sets `fetchPriority="high"`). |
+| `PlanCard` | One plan on a single containment layer: `name`, `price`, `period`, `alt` price, `description`, `features` and an `action`. `featured` adds the accent edge, tilted deck peek and `badge`. Put plans in a `Grid` inside a `SiteSection`. |
 | `SiteFooter` | The mark and a `note`, then `groups` of links. |
-| `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Adds `size="lg"` for heroes. |
+| `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Marketing buttons stand 44px tall; `size="lg"` stands 48px tall for heroes. |
+
+**Migration notes (`@cjay-io/canopy-blocks`):**
+- Every existing export and prop continues to work without breaking changes.
+- `eyebrow` on `Hero`, `SiteSection` and `SiteShowcase` is **deprecated**: Canopy avoids announcing labels above headings. Existing callers still render cleanly; when updating a page, fold the plain label into `title` or put any real fact in `lead` or `note`.
+- `FeatureGrid` now renders horizontal Canopy rows led by tilted tiles instead of equal bordered cards (avoiding nested cards inside `SiteSection`). You can keep importing `FeatureGrid` or switch to the `FeatureList` alias.
+- Pass `<SiteShell>` (or a `<Screenshot>`) to `Hero`'s `visual` prop so the hero shows the real workspace shell with its dark sidebar card and tilted deck above the fold.
 
 ### Helpers
 
