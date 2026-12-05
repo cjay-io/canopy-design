@@ -249,11 +249,11 @@ describe('Touch targets', () => {
     for (const sel of ['.cn-btn', '.cn-btn-sm', '.cn-hold', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
       expect(block, sel).toContain(sel);
     }
-    expect(block).toMatch(/44px/);
+    expect(block).toContain('var(--cn-touch-target)');
   });
 
   it('draws the buttons in a sticky action bar 44px tall there', () => {
-    expect(block).toMatch(/\.cn-actionbar \.cn-btn \{ min-height: 44px; \}/);
+    expect(block).toContain('.cn-actionbar .cn-btn { min-height: var(--cn-touch-target); }');
   });
 });
 
