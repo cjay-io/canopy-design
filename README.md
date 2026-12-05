@@ -435,7 +435,7 @@ The tokens an app reads most:
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
-| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px default (`size="md"`) and 32px compact (`size="sm"`), shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
+| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px comfortable and 32px compact or `size="sm"`, shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
 | `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
 | `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
 | `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
@@ -452,6 +452,24 @@ Components take every size from these scales; `test/scales.test.ts` checks it. T
 - Motion: the looping spinner and skeleton shimmer keep their own periods.
 - Color: the select chevron's grey sits inside its data URL.
 
+### Comfortable and compact density
+
+Canopy defaults to comfortable density. Choose compact density on a provider or a document root.
+
+```tsx
+<Canopy brand={brand} density="compact">
+  <App />
+</Canopy>
+```
+
+```html
+<html data-density="compact">
+```
+
+The nearest explicit setting wins. A nested provider inherits density when omitted, and `density="comfortable"` restores comfortable spacing for its subtree. Compact density reduces list and table padding and tightens sidebar links, top-bar links and tabs. Standard controls use the existing 32px height in compact mode. Explicit `size="sm"` controls keep their small styling in either mode. Controls and navigation retain 44px touch targets on coarse pointers.
+
+Use the **Density** toolbar on Storybook's **Foundations / Overview / Density** story to compare the two modes with any theme and brand.
+
 ## Work on Canopy itself
 
 Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook in the same change as anything you add or change (a story for every component, Foundations for tokens, this README for the catalog), keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
@@ -459,7 +477,7 @@ Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook 
 ```
 pnpm install
 pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
-pnpm storybook   # every component as stories, with brand and theme in the toolbar
+pnpm storybook   # every component as stories, with brand, theme and density in the toolbar
 pnpm test
 pnpm typecheck
 pnpm build       # builds core, then both optional packages to their own dist/
@@ -474,7 +492,7 @@ Each package publishes only its own `dist/`, README and license. Stories, tests 
 
 Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
 
-Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
+Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) plus theme and density, and the Accessibility panel flags contrast and labelling problems.
 
 It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on its custom domain. `.github/workflows/storybook.yml` builds it, makes sure the Access app and allow policy exist (`scripts/cloudflare-access.mjs ensure`), deploys, and then checks that an anonymous visitor is sent to sign in (`verify`). To allow more people, add their address to `ALLOWED_EMAILS` in that script.
 

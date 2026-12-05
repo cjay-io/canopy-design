@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, Mark, Meter, NavGroup, NavItem, Notice, SearchField, Segmented, Select, SelectField, Stack, Tag, TextField, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type ControlSize } from '../src/index.js';
+import { Avatar, Badge, Button, Canopy, Check, Grid, HoldButton, Icon, Inline, List, Mark, Meter, NavGroup, NavItem, Notice, Panel, Row, SearchField, Segmented, Select, SelectField, Stack, Table, Tag, TextField, TopBar, TopBarItem, checkAccent, deriveAccent, deriveDarkNav, iconNames, isHex, useBrand, type ControlSize } from '../src/index.js';
 import tokens from '../tokens.json';
 
 const meta = { title: 'Foundations/Overview' } satisfies Meta;
@@ -231,6 +231,42 @@ export const ControlHeights: Story = {
       </Stack>
     );
   },
+};
+
+/** Use the Density toolbar to switch the same navigation, fields, list and table between modes. */
+export const Density: Story = {
+  render: () => (
+    <main style={{ maxWidth: '48rem', margin: 'auto' }}>
+      <Stack gap={4}>
+        <TopBar label="Project navigation" homeHref="#queue">
+          <TopBarItem href="#queue" current>Work queue</TopBarItem>
+          <TopBarItem href="#activity">Activity</TopBarItem>
+        </TopBar>
+        <Panel id="queue">
+          <Stack gap={5}>
+            <h1 className="cn-display cn-h2">Work queue</h1>
+            <Inline align="end">
+              <TextField label="Work item" placeholder="Write a title" />
+              <Button variant="primary">Add item</Button>
+            </Inline>
+            <List label="Up next">
+              <Row title="Review the release notes" meta="Today" />
+              <Row title="Confirm the rollout checklist" meta="Tomorrow" />
+              <Row title="Share the launch update" meta="This week" />
+            </List>
+            <Table id="activity">
+              <caption>Recent activity</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr><td>Release notes</td><td>In review</td></tr>
+                <tr><td>Rollout checklist</td><td>Draft</td></tr>
+              </tbody>
+            </Table>
+          </Stack>
+        </Panel>
+      </Stack>
+    </main>
+  ),
 };
 
 const elevationUse: Record<string, string> = {
