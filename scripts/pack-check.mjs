@@ -51,8 +51,12 @@ import * as core from '${packages[0].name}';
 assert(!('RichTextField' in core) && !('Hero' in core));
 const html = renderToString(h(core.Canopy, { brand: { name: 'Pack check', accent: '#1A7F53' } }, h(core.Button, null, 'Save'), h(core.TextField, { label: 'Name' }), h(core.Breadcrumbs, { items: [{ key: 'home', label: 'Home', href: '/' }, { key: 'page', label: 'Current' }] }), h(core.Pagination, { page: 2, pageCount: 5, onPageChange() {} }), h(core.AttributionLink, { href: 'https://example.com/?ref=widget', label: 'Powered by Example', external: true }), h(core.FlowDiagram, { label: 'Pack flow', nodes: [{ id: 'a', title: 'Start step' }, { id: 'b', title: 'Next step', problems: ['Check target'] }], edges: [{ from: 'a', to: 'b', label: 'Go' }], start: 'a', selected: 'b' })));
 assert.equal(typeof core.Tooltip, 'function');
+assert.equal(typeof core.Popover, 'function');
+assert.equal(typeof core.PopoverSurface, 'function');
 const tooltipHtml = renderToString(h(core.Tooltip, { defaultOpen: true, content: 'Optional help', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Named trigger') }));
 assert(tooltipHtml.includes('Named trigger') && !tooltipHtml.includes('role="tooltip"') && !tooltipHtml.includes('aria-describedby'));
+const popoverHtml = renderToString(h(core.Popover, { defaultOpen: true, title: 'Filters', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Open filters') }, h('p', null, 'Body')));
+assert(popoverHtml.includes('Open filters') && popoverHtml.includes('aria-haspopup="dialog"') && popoverHtml.includes('aria-expanded="false"') && !popoverHtml.includes('aria-controls') && !popoverHtml.includes('role="dialog"'));
 assert(import.meta.resolve('react-aria') && import.meta.resolve('react-stately'));
 assert(html.includes('Save') && html.includes('cn-root') && html.includes('cn-breadcrumbs') && html.includes('cn-pagination') && html.includes('aria-current="page"') && html.includes('cn-attribution') && html.includes('Powered by Example') && html.includes('cn-flow') && html.includes('Start step') && html.includes('Check target'));
 assert.equal(core.layoutFlow([{ id: 'a', title: 'Start' }, { id: 'b', title: 'End' }], [{ from: 'a', to: 'b' }], 'a').layerCount, 2);
@@ -94,12 +98,12 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 for (const key of ${JSON.stringify(cssExports)}) assert(readFileSync(require.resolve('${pkg.name}/' + key.slice(2)), 'utf8').length > 0);`);
   }
-  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Tooltip, type TooltipProps, type PaginationProps, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
+  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Tooltip, Popover, PopoverSurface, type TooltipProps, type PopoverProps, type PopoverSurfaceProps, type PaginationProps, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
 import { Hero, type HeroProps } from '${packages[1].name}';
 import { RichTextField, type RichTextFieldProps } from '${packages[2].name}';
 const brand: AppBrand = { name: 'Types', accent: '#1A7F53' };
-export const ok = [Canopy, Button, Breadcrumbs, Pagination, Tooltip, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
-export type Props = TooltipProps | PaginationProps | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
+export const ok = [Canopy, Button, Breadcrumbs, Pagination, Tooltip, Popover, PopoverSurface, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
+export type Props = TooltipProps | PopoverProps | PopoverSurfaceProps | PaginationProps | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
   for (const resolution of ['NodeNext', 'Bundler']) {
     writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       target: 'ES2022', module: resolution === 'NodeNext' ? 'NodeNext' : 'ESNext', moduleResolution: resolution,
