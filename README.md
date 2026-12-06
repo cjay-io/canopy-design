@@ -339,11 +339,46 @@ as the Tooltip stories demonstrate, with room for its outward focus ring.
 Storybook's **Feedback / Tooltip** documents all eight state rows and data-state
 applicability. See [the proposal](docs/proposals/tooltip.md) for the full contract.
 
+`Popover` opens an anchored interactive modal dialog panel from a button trigger
+(using React Aria's `usePopover`, `useDialog`, `useOverlayTrigger`, and `FocusScope`).
+Use it for compact forms, filters, links, or secondary actions; use `Tooltip` for
+noninteractive help, `Menu` for action lists, and `Dialog` or `Drawer` for longer tasks.
+
+```tsx
+<Popover title="Filter items" placement="bottom start"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Filters</Button>}>
+  {(close) => (
+    <Stack gap={4}>
+      <TextField label="Keyword" />
+      <Button variant="primary" onClick={close}>Apply</Button>
+    </Stack>
+  )}
+</Popover>
+```
+
+Provide either `title` (visible heading + close button) or `aria-label` (compact
+panel without a heading). `Enter` or `Space` opens the panel; `Tab`/`Shift+Tab`
+stay contained inside; `Escape` or an outside press closes it and restores focus
+to the trigger. Nested popovers dismiss top-first, and popovers inside a native
+`<Dialog>` portal into that dialog's top layer so `Escape` closes the popover
+before the dialog. Use `defaultOpen` for uncontrolled state or `open` +
+`onOpenChange` for controlled state.
+
+`PopoverSurface` exposes the underlying anchored portal surface for widgets that
+bring their own trigger, role, and focus rules: `modal={false}` (with optional
+`matchTriggerWidth`) keeps focus on a combobox input while closing on ancestor
+scroll and outside press; `modal={true}` contains and restores focus without
+forcing initial focus, so a date calendar can focus its own date cell. Both
+preserve live Canopy theme, brand, and density tokens across portals. Storybook's
+**Feedback / Popover** covers the eight-state applicability matrix and data states.
+See [the proposal](docs/proposals/popover.md) for the full contract.
+
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
 | `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
 | `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
+| `Popover`, `PopoverSurface` | Anchored interactive modal dialog panel (`Popover`) and reusable modal/nonmodal portal positioning surface (`PopoverSurface`) for combobox listboxes and date calendars. |
 | `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
