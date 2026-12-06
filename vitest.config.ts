@@ -32,6 +32,22 @@ export default defineConfig({
       {
         plugins: [react()],
         resolve: { alias },
+        optimizeDeps: {
+          include: [
+            'react-aria/FocusScope',
+            'react-aria/Overlay',
+            'react-aria/SSRProvider',
+            'react-aria/mergeProps',
+            'react-aria/useDialog',
+            'react-aria/useInteractOutside',
+            'react-aria/useOverlayPosition',
+            'react-aria/useOverlayTrigger',
+            'react-aria/usePopover',
+            'react-aria/useTooltipTrigger',
+            'react-stately/useOverlayTriggerState',
+            'react-stately/useTooltipTriggerState',
+          ],
+        },
         test: {
           name: 'browser',
           include: ['test/**/*.browser.test.{ts,tsx}'],

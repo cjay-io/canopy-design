@@ -292,6 +292,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
 | `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
+| `SortableTable`, `sortRows` | A data table people sort from labelled column headers (React Aria table hooks). Give it `columns` (`key`, `label`, `value`, optional `sortable`, `numeric`, `render`, `compare`), `rows` and a stable `getRowKey`. The table sorts a copy itself (`sorting="local"`, the default): text naturally for the locale, numbers by size, dates by time, ties in their original order, empty values last. With `sorting="manual"` it never re-sorts, so server-sorted rows are not sorted twice: handle `onSortChange` and pass the new rows. `sortDescriptor` + `onSortChange` control the sort; `defaultSortDescriptor` starts an uncontrolled one. One Tab stop: arrows move between headers and cells, Enter, Space or a click sorts a sortable header. `empty`, `loading` + `loadingLabel` and `error` cover the data states. Keep the plain `Table` for data nobody sorts. See [the proposal](docs/proposals/sortable-table.md). |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
@@ -339,10 +340,46 @@ as the Tooltip stories demonstrate, with room for its outward focus ring.
 Storybook's **Feedback / Tooltip** documents all eight state rows and data-state
 applicability. See [the proposal](docs/proposals/tooltip.md) for the full contract.
 
+`Popover` opens an anchored interactive modal dialog panel from a button trigger
+(using React Aria's `usePopover`, `useDialog`, `useOverlayTrigger`, and `FocusScope`).
+Use it for compact forms, filters, links, or secondary actions; use `Tooltip` for
+noninteractive help, `Menu` for action lists, and `Dialog` or `Drawer` for longer tasks.
+
+```tsx
+<Popover title="Filter items" placement="bottom start"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Filters</Button>}>
+  {(close) => (
+    <Stack gap={4}>
+      <TextField label="Keyword" />
+      <Button variant="primary" onClick={close}>Apply</Button>
+    </Stack>
+  )}
+</Popover>
+```
+
+Provide either `title` (visible heading + close button) or `aria-label` (compact
+panel without a heading). `Enter` or `Space` opens the panel; `Tab`/`Shift+Tab`
+stay contained inside; `Escape` or an outside press closes it and restores focus
+to the trigger. Nested popovers dismiss top-first, and popovers inside a native
+`<Dialog>` portal into that dialog's top layer so `Escape` closes the popover
+before the dialog. Use `defaultOpen` for uncontrolled state or `open` +
+`onOpenChange` for controlled state.
+
+`PopoverSurface` exposes the underlying anchored portal surface for widgets that
+bring their own trigger, role, and focus rules: `modal={false}` (with optional
+`matchTriggerWidth`) keeps focus on a combobox input while closing on ancestor
+scroll and outside press; `modal={true}` contains and restores focus without
+forcing initial focus, so a date calendar can focus its own date cell. Both
+preserve live Canopy theme, brand, and density tokens across portals. Storybook's
+**Feedback / Popover** covers the eight-state applicability matrix and data states.
+See [the proposal](docs/proposals/popover.md) for the full contract.
+
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
 | `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
+| `Popover`, `PopoverSurface` | Anchored interactive modal dialog panel (`Popover`) and reusable modal/nonmodal portal positioning surface (`PopoverSurface`) for combobox listboxes and date calendars. |
 | `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
@@ -350,6 +387,19 @@ applicability. See [the proposal](docs/proposals/tooltip.md) for the full contra
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
+
+Use Banner when the message must stay in the page until resolved or dismissed;
+use Notice for a short inline hint and Toast for a recent event. Banner takes
+`heading` and body `children`, plus an optional `action` containing a named Button
+or link. To dismiss, supply all of `onDismiss`, `dismissLabel` and
+`dismissFocusRef` (a surviving enabled element outside the banner). The app removes
+the banner; focus inside it moves to that target, and focus elsewhere stays put.
+Static banners have no live role, including danger messages. For dynamic messages,
+mount an empty Banner with `announcement="polite"` first, then update its body;
+use `"assertive"` only for urgent interruptions. Keep the live instance mounted and
+avoid announcing the same event through another live region. Place actions outside
+the message body with `action`. See **Feedback / Banner** for the complete state
+matrix, data examples and keyboard demonstrations.
 
 ### Public site (`@cjay-io/canopy-blocks`)
 

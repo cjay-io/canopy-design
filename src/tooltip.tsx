@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type HTMLAttributes, type ReactElement, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { mergeProps } from 'react-aria/mergeProps';
 import { useIsSSR } from 'react-aria/SSRProvider';
@@ -6,6 +6,7 @@ import { useOverlayPosition, type Placement } from 'react-aria/useOverlayPositio
 import { useTooltip, useTooltipTrigger } from 'react-aria/useTooltipTrigger';
 import { useTooltipTriggerState, type TooltipTriggerState } from 'react-stately/useTooltipTriggerState';
 import { cx } from './cx.js';
+import { usePortalHost, usePortalThemeSync } from './portal.js';
 
 export interface TooltipProps<T extends HTMLElement = HTMLButtonElement> {
   /** Brief, optional help only. Plain text keeps links and other controls out of the tooltip. */
@@ -67,27 +68,14 @@ interface SurfaceProps {
 }
 
 function TooltipHost(props: SurfaceProps) {
-  const { triggerRef } = props;
-  const [host, setHost] = useState<{ element: HTMLElement; key: number } | null>(null);
-  // The trigger's ref is only attached after commit, so the portal host is
-  // resolved here rather than during render. A default or controlled open
-  // tooltip would otherwise mount into the body first, then move.
-  useLayoutEffect(() => {
-    const trigger = triggerRef.current;
-    if (!trigger) return;
-    // A body portal is inert and painted behind a native modal's top layer.
-    // Stay in the closest dialog while escaping its inner scroll containers.
-    const element = trigger.closest('dialog') ?? trigger.ownerDocument.body;
-    setHost((current) => current?.element === element ? current : { element, key: (current?.key ?? 0) + 1 });
-  });
+  const host = usePortalHost(props.triggerRef);
   // Remount on a new host so the portal, observers and positioning bind to it.
-  return host ? <TooltipSurface key={host.key} {...props} portalHost={host.element} /> : null;
+  return host ? <TooltipSurface key={host.key} {...props} portalHost={host.element} modal={host.modal} /> : null;
 }
 
-function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: triggerTooltipProps, className, portalHost }: SurfaceProps & { portalHost: HTMLElement }) {
+function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: triggerTooltipProps, className, portalHost, modal }: SurfaceProps & { portalHost: HTMLElement; modal: boolean }) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const themeRef = useRef<HTMLDivElement>(null);
-  const modal = portalHost.tagName === 'DIALOG';
   const { tooltipProps } = useTooltip(triggerTooltipProps, state);
   const { overlayProps, updatePosition } = useOverlayPosition({
     targetRef: triggerRef, overlayRef, placement, isOpen: true,
@@ -143,34 +131,10 @@ function TooltipSurface({ content, placement, triggerRef, state, tooltipProps: t
     };
   }, [modal, portalHost, triggerRef, state, updatePosition]);
 
-  useLayoutEffect(() => {
-    const trigger = triggerRef.current;
-    const portal = themeRef.current;
-    if (!trigger || !portal) return;
-    const syncTheme = () => {
-      const computed = getComputedStyle(trigger);
-      for (const property of Array.from(portal.style)) {
-        if (property.startsWith('--cn-') && !computed.getPropertyValue(property)) portal.style.removeProperty(property);
-      }
-      for (const property of computed) {
-        if (property.startsWith('--cn-')) portal.style.setProperty(property, computed.getPropertyValue(property));
-      }
-      portal.style.direction = computed.direction;
-      updatePosition();
-    };
-    syncTheme();
-    // Theme, brand and custom-token updates still reach an already open body portal.
-    const observer = new MutationObserver(syncTheme);
-    for (let ancestor: HTMLElement | null = trigger; ancestor; ancestor = ancestor.parentElement) {
-      observer.observe(ancestor, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'dir'] });
-    }
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    media.addEventListener('change', syncTheme);
-    return () => { observer.disconnect(); media.removeEventListener('change', syncTheme); };
-  }, [triggerRef, portalHost, updatePosition]);
+  usePortalThemeSync(triggerRef, themeRef, portalHost, updatePosition);
 
   return createPortal(
-    <div ref={themeRef} className={cx('cn-root cn-tooltip-root', modal && 'cn-tooltip-root-modal')}>
+    <div ref={themeRef} className={cx('cn-root cn-portal-root', modal && 'cn-portal-root-modal')}>
       <div {...mergeProps(tooltipProps, overlayProps)} ref={overlayRef} style={{ ...overlayProps.style, zIndex: 'var(--cn-layer-float)' }} className={cx('cn-tooltip', className)}>{content}</div>
     </div>,
     portalHost,
