@@ -10,6 +10,12 @@
 :where(.cn-root) a { color: var(--cn-accent-ink); }
 :where(.cn-root) a:where(:not(.cn-btn)):hover { color: var(--cn-text); }
 
+/* Tooltip portals escape clipping; the root receives the trigger's computed Canopy variables. */
+.cn-tooltip-root { display: contents; }
+.cn-tooltip-root-modal { display: block; position: fixed; inset: 0; background: transparent; pointer-events: none; z-index: var(--cn-layer-float); }
+.cn-tooltip-root-modal .cn-tooltip { pointer-events: auto; }
+.cn-tooltip { z-index: var(--cn-layer-float); max-width: min(calc(var(--cn-space-8) * 8), calc(100% - var(--cn-space-7))); padding: var(--cn-space-3) var(--cn-space-5); border: 0; border-radius: var(--cn-radius-xs); background: var(--cn-surface-raised); color: var(--cn-text); box-shadow: var(--cn-shadow-md); font-size: var(--cn-text-sm); line-height: 1.4; overflow-wrap: anywhere; }
+
 /* Type */
 .cn-display { font-family: var(--cn-font-display); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; margin: 0; }
 .cn-h1 { font-size: var(--cn-text-3xl); }

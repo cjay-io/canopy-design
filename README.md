@@ -157,13 +157,13 @@ The accent carries white text (primary buttons, the checked check, the mark), so
 - Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
 - Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
 
-You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, toward white for ink and on-dark text, and 26% into the warm dark nav base so the sidebar, top bar, tab bar and toast stay visibly distinct from ground and work panel in dark mode.
+You do not set dark-mode colors yourself. Canopy mixes the soft, ink, on-dark, active and avatar accent tints in **OKLCH** (`color-mix(in oklch, …)`) so soft washes and ink colors come out at uniform perceptual strength across brands, instead of shifting lightness by hue. Because `--cn-accent` itself is mid-dark (the default green reaches only ~3.5:1 on a dark surface), never use `--cn-accent` directly for text: Canopy mixes `--cn-accent-soft` toward the dark surface and `--cn-accent-ink` / `--cn-accent-on-dark` toward white so the same accent reads cleanly in both themes. The dark sidebar, top bar, tab bar and toast blend 26% accent into warm nav bases in sRGB to stay distinct from the page and work panel.
 
 ### 3. Try it out
 
-Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint (including the dark tinted sidebar), the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows the light and dark OKLCH tints, every light and dark contrast check with its ratio, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
 
-In code, `deriveAccent(accent)` returns the light-theme tints, `deriveDarkNav(accent)` returns the dark accent-tinted nav surfaces, and `checkAccent(accent)` returns `{ ok, problems }`.
+In code, `deriveAccent(accent, theme)` returns the OKLCH tints for `'light'` (default) or `'dark'`, `deriveDarkNav(accent)` returns the tinted nav surfaces and their active and avatar tints, and `checkAccent(accent)` returns `{ ok, problems, pairs }` covering both themes.
 
 ### 4. Check it
 
@@ -178,7 +178,7 @@ it('keeps the accent readable', () => {
 });
 ```
 
-`checkAccent` makes sure white text on the accent, white text on the active nav item, accent ink on the soft tint, and nav text, muted nav text, on-dark accent and active item on the dark tinted sidebar all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+`checkAccent` verifies every accent text pair in **both** light and dark themes at 4.5:1 or better: white text on the accent and on the active nav item, accent ink on the soft tint and on the panel surface, and the on-dark accent on the sidebar and active nav item. It also checks nav text and muted labels on the dark tinted sidebar, including muted text on hovered items. If a light-theme check fails, darken the accent a few steps of lightness; if a dark-theme check fails, the accent is too dark — lighten it slightly or add saturation while keeping the hue.
 
 ### 5. Choose the mark and name
 
@@ -306,10 +306,43 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Feedback and overlays
 
+`Tooltip` adds brief optional text to an already named control. It uses React Aria
+hooks and React Stately (core runtime dependencies, compatible with React 19).
+
+```tsx
+<Tooltip content="Keeps a copy on this device." placement="top"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Save a copy</Button>} />
+```
+
+Spread the supplied props and attach the ref to the actual focusable control.
+Compose overlapping handlers (for example with React Aria's `mergeProps`); retain
+the control's own visible name or accessible label. If the control already has
+descriptions, pass their space-separated IDs as `aria-describedby` on `Tooltip`
+and spread the resulting props onto the control. The existing descriptions stay
+attached when help opens and closes. For links, specify
+`Tooltip<HTMLAnchorElement>` and return a native link. Focus opens immediately;
+Escape closes without moving focus and pressing dismisses. Hover uses `delay`
+(1500ms) and `closeDelay` (500ms), including shared warm-up between controls and
+pointer travel into the help. `placement` flips at viewport edges; scrolling the
+anchor's container dismisses help. Portals retain Canopy theme/brand tokens and
+stay within a native dialog's top layer when the trigger is inside one.
+
+Use `defaultOpen` for initial uncontrolled visibility or `open` + `onOpenChange`
+for controlled visibility; the parent must accept dismissal requests. `disabled`
+disables help only. Empty/whitespace `content` produces no popup. Content is plain
+text, with no focusable controls: use Popover for interactive help. Native disabled
+controls cannot open help reliably, and touch does not open help. Keep required
+instructions, disabled reasons, loading and errors visible beside the control.
+The caller owns the trigger's hit area: keep it at least 44px on touch screens,
+as the Tooltip stories demonstrate, with room for its outward focus ring.
+Storybook's **Feedback / Tooltip** documents all eight state rows and data-state
+applicability. See [the proposal](docs/proposals/tooltip.md) for the full contract.
+
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
 | `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
+| `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
 | `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
@@ -445,7 +478,7 @@ The tokens an app reads most:
 | `--cn-nav`, `--cn-nav-raised`, `--cn-nav-text`, `--cn-nav-muted` | The floating dark sidebar card, top bar, tab bar and toast. Warm charcoal in light mode; tinted 26% with `--cn-accent` in dark mode so the card stays distinct from ground and work panel. |
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
-| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
+| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived in OKLCH. |
 | `--cn-success`, `--cn-warning`, `--cn-info`, `--cn-danger` | Status colors in both themes, each with derived `-soft` fill and `-ink` text meeting 4.5:1. Never rely on status color alone: pair with an icon or words. |
 | `--cn-focus` | The warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
