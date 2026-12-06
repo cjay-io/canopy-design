@@ -53,6 +53,9 @@ const html = renderToString(h(core.Canopy, { brand: { name: 'Pack check', accent
 assert.equal(typeof core.Tooltip, 'function');
 const tooltipHtml = renderToString(h(core.Tooltip, { defaultOpen: true, content: 'Optional help', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Named trigger') }));
 assert(tooltipHtml.includes('Named trigger') && !tooltipHtml.includes('role="tooltip"') && !tooltipHtml.includes('aria-describedby'));
+const sortableHtml = renderToString(h(core.SortableTable, { label: 'Packed rows', columns: [{ key: 'n', label: 'Name', sortable: true, value: (r) => r.n }], rows: [{ n: 'Item 10' }, { n: 'Item 2' }], getRowKey: (r) => r.n, defaultSortDescriptor: { column: 'n', direction: 'ascending' } }));
+assert(sortableHtml.includes('role="grid"') && sortableHtml.includes('aria-sort="ascending"') && sortableHtml.indexOf('Item 2') < sortableHtml.indexOf('Item 10'));
+assert.deepEqual(core.sortRows([{ v: 2 }, { v: 1 }], [{ key: 'v', label: 'V', value: (r) => r.v }], { column: 'v', direction: 'ascending' }).map((r) => r.v), [1, 2]);
 assert(import.meta.resolve('react-aria') && import.meta.resolve('react-stately'));
 assert(html.includes('Save') && html.includes('cn-root') && html.includes('cn-breadcrumbs') && html.includes('cn-pagination') && html.includes('cn-banner') && html.includes('Packed banner body') && html.includes('aria-current="page"') && html.includes('cn-attribution') && html.includes('Powered by Example') && html.includes('cn-flow') && html.includes('Start step') && html.includes('Check target'));
 assert.equal(core.layoutFlow([{ id: 'a', title: 'Start' }, { id: 'b', title: 'End' }], [{ from: 'a', to: 'b' }], 'a').layerCount, 2);

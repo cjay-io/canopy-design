@@ -585,6 +585,23 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 .cn-table tbody tr:hover { background: var(--cn-surface-hover); }
 .cn-table [data-numeric], .cn-table .cn-num { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Sortable table: header and body cells take focus inside the scrolling wrapper, so the ring is drawn inside each cell. */
+.cn-sortable-table { display: flex; flex-direction: column; gap: var(--cn-space-3); min-width: 0; }
+.cn-sortable-table .cn-table :is([role="columnheader"], [role="rowheader"], [role="gridcell"]):focus-visible { outline-offset: -3px; }
+.cn-sortable-table tbody [role="rowheader"] { font-weight: 600; }
+.cn-sort-header { height: var(--cn-touch-target); white-space: nowrap; }
+.cn-sort-header[data-sortable] { cursor: pointer; user-select: none; }
+.cn-sort-header[data-sortable]:hover { background: var(--cn-surface-hover); color: var(--cn-text); }
+.cn-sort-header[data-sortable]:active { background: var(--cn-surface-sunk); }
+.cn-sort-header[aria-sort="ascending"], .cn-sort-header[aria-sort="descending"] { color: var(--cn-text); }
+.cn-sort-header-inner { display: flex; align-items: center; gap: var(--cn-space-2); }
+.cn-sort-header[data-numeric] .cn-sort-header-inner { flex-direction: row-reverse; }
+.cn-sort-icon { flex: none; color: var(--cn-text-muted); }
+.cn-sort-icon[data-active] { color: var(--cn-accent-ink); }
+.cn-sortable-table .cn-table .cn-sortable-table-message { padding-block: var(--cn-space-6); text-align: center; color: var(--cn-text-muted); }
+.cn-sortable-table-loading, .cn-sortable-table-status { display: inline-flex; align-items: center; gap: var(--cn-space-3); }
+.cn-sortable-table-status { margin: 0; font-size: var(--cn-text-sm); color: var(--cn-text-muted); }
+
 /* Loading */
 .cn-spinner { display: inline-block; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--cn-border); border-top-color: var(--cn-accent); animation: cn-spin 700ms linear infinite; }
 .cn-spinner-sm { width: 13px; height: 13px; border-width: 2px; }

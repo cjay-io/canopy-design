@@ -16,3 +16,4 @@ export * from './tooltip.js';
 export * from './icons.js';
 export * from './color.js';
 export { cx } from './cx.js';
+export * from './sortable-table.js';
