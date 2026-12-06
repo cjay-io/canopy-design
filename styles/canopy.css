@@ -214,6 +214,25 @@ textarea.cn-input { height: auto; min-height: 96px; padding: var(--cn-space-3) v
 .cn-notice[data-tone="info"] { background: var(--cn-info-soft); color: var(--cn-info-ink); }
 .cn-notice[data-tone="danger"] { background: var(--cn-danger-soft); color: var(--cn-danger-ink); }
 
+/* Banner shares Notice's semantic fill and ink, with persistent page-level controls. */
+.cn-banner { display: grid; grid-template-columns: var(--cn-space-6) minmax(0, 1fr) auto auto; align-items: start; gap: var(--cn-space-5); padding: var(--cn-space-6); }
+.cn-banner-icon { grid-column: 1; grid-row: 1; margin-top: var(--cn-space-1); }
+.cn-banner-message { grid-column: 2; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
+.cn-banner-message a { color: inherit; text-decoration: underline; }
+.cn-banner-message a:hover { color: var(--cn-text); }
+.cn-banner-heading { font-size: var(--cn-text-md); font-weight: 700; margin-bottom: var(--cn-space-1); }
+.cn-banner-action { grid-column: 3; grid-row: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--cn-space-3); }
+.cn-banner-action > :where(button, a) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+.cn-banner-dismiss { grid-column: 4; grid-row: 1; color: inherit; }
+.cn-banner[data-empty] { padding: 0; gap: 0; background: transparent; }
+@media (max-width: 720px), (pointer: coarse) {
+  .cn-banner { grid-template-columns: var(--cn-space-6) minmax(0, 1fr) auto; }
+  .cn-banner-action { grid-column: 2 / -1; grid-row: 2; }
+  .cn-banner-dismiss { grid-column: 3; }
+  .cn-banner :where(button, a) { min-inline-size: var(--cn-touch-target); min-block-size: var(--cn-touch-target); }
+  .cn-banner-message a { display: inline-flex; align-items: center; max-inline-size: 100%; }
+}
+
 /* Divider with words */
 .cn-divider { display: flex; align-items: center; gap: var(--cn-space-5); color: var(--cn-text-muted); font-size: var(--cn-text-xs); }
 .cn-divider::before, .cn-divider::after { content: ""; flex: 1; height: 1px; background: var(--cn-border); }

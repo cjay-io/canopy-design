@@ -309,6 +309,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
 | `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
@@ -316,6 +317,19 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
+
+Use Banner when the message must stay in the page until resolved or dismissed;
+use Notice for a short inline hint and Toast for a recent event. Banner takes
+`heading` and body `children`, plus an optional `action` containing a named Button
+or link. To dismiss, supply all of `onDismiss`, `dismissLabel` and
+`dismissFocusRef` (a surviving enabled element outside the banner). The app removes
+the banner; focus inside it moves to that target, and focus elsewhere stays put.
+Static banners have no live role, including danger messages. For dynamic messages,
+mount an empty Banner with `announcement="polite"` first, then update its body;
+use `"assertive"` only for urgent interruptions. Keep the live instance mounted and
+avoid announcing the same event through another live region. Place actions outside
+the message body with `action`. See **Feedback / Banner** for the complete state
+matrix, data examples and keyboard demonstrations.
 
 ### Public site (`@cjay-io/canopy-blocks`)
 
