@@ -55,6 +55,9 @@ assert.equal(typeof core.Popover, 'function');
 assert.equal(typeof core.PopoverSurface, 'function');
 const tooltipHtml = renderToString(h(core.Tooltip, { defaultOpen: true, content: 'Optional help', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Named trigger') }));
 assert(tooltipHtml.includes('Named trigger') && !tooltipHtml.includes('role="tooltip"') && !tooltipHtml.includes('aria-describedby'));
+assert.equal(typeof core.Slider, 'function');
+const sliderHtml = renderToString(h(core.Slider, { label: 'Volume', min: 10, max: 90, step: 5, defaultValue: 45, name: 'volume', formatValue: (v) => v + '%' }));
+assert(sliderHtml.includes('Volume') && sliderHtml.includes('type="range"') && sliderHtml.includes('value="45"') && sliderHtml.includes('45%</output>'));
 const popoverHtml = renderToString(h(core.Popover, { defaultOpen: true, title: 'Filters', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Open filters') }, h('p', null, 'Body')));
 assert(popoverHtml.includes('Open filters') && popoverHtml.includes('aria-haspopup="dialog"') && popoverHtml.includes('aria-expanded="false"') && !popoverHtml.includes('aria-controls') && !popoverHtml.includes('role="dialog"'));
 const sortableHtml = renderToString(h(core.SortableTable, { label: 'Packed rows', columns: [{ key: 'n', label: 'Name', sortable: true, value: (r) => r.n }], rows: [{ n: 'Item 10' }, { n: 'Item 2' }], getRowKey: (r) => r.n, defaultSortDescriptor: { column: 'n', direction: 'ascending' } }));
@@ -101,12 +104,12 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 for (const key of ${JSON.stringify(cssExports)}) assert(readFileSync(require.resolve('${pkg.name}/' + key.slice(2)), 'utf8').length > 0);`);
   }
-  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Popover, PopoverSurface, type TooltipProps, type BannerProps, type PopoverProps, type PopoverSurfaceProps, type PaginationProps, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
+  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, type TooltipProps, type SliderProps, type BannerProps, type PopoverProps, type PopoverSurfaceProps, type PaginationProps, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
 import { Hero, type HeroProps } from '${packages[1].name}';
 import { RichTextField, type RichTextFieldProps } from '${packages[2].name}';
 const brand: AppBrand = { name: 'Types', accent: '#1A7F53' };
-export const ok = [Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Popover, PopoverSurface, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
-export type Props = BannerProps | TooltipProps | PopoverProps | PopoverSurfaceProps | PaginationProps | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
+export const ok = [Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
+export type Props = BannerProps | TooltipProps | SliderProps | PopoverProps | PopoverSurfaceProps | PaginationProps | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
   for (const resolution of ['NodeNext', 'Bundler']) {
     writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       target: 'ES2022', module: resolution === 'NodeNext' ? 'NodeNext' : 'ESNext', moduleResolution: resolution,
