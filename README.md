@@ -291,6 +291,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
 | `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
+| `SortableTable`, `sortRows` | A data table people sort from labelled column headers (React Aria table hooks). Give it `columns` (`key`, `label`, `value`, optional `sortable`, `numeric`, `render`, `compare`), `rows` and a stable `getRowKey`. The table sorts a copy itself (`sorting="local"`, the default): text naturally for the locale, numbers by size, dates by time, ties in their original order, empty values last. With `sorting="manual"` it never re-sorts, so server-sorted rows are not sorted twice: handle `onSortChange` and pass the new rows. `sortDescriptor` + `onSortChange` control the sort; `defaultSortDescriptor` starts an uncontrolled one. One Tab stop: arrows move between headers and cells, Enter, Space or a click sorts a sortable header. `empty`, `loading` + `loadingLabel` and `error` cover the data states. Keep the plain `Table` for data nobody sorts. See [the proposal](docs/proposals/sortable-table.md). |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
@@ -375,6 +376,7 @@ See [the proposal](docs/proposals/popover.md) for the full contract.
 | Component | Use it for |
 | --- | --- |
 | `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
 | `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
 | `Popover`, `PopoverSurface` | Anchored interactive modal dialog panel (`Popover`) and reusable modal/nonmodal portal positioning surface (`PopoverSurface`) for combobox listboxes and date calendars. |
 | `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
@@ -384,6 +386,19 @@ See [the proposal](docs/proposals/popover.md) for the full contract.
 | `ConfirmDialog` | Asks before an action. Focus starts on Cancel. `tone="danger"` for what cannot be undone. |
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
+
+Use Banner when the message must stay in the page until resolved or dismissed;
+use Notice for a short inline hint and Toast for a recent event. Banner takes
+`heading` and body `children`, plus an optional `action` containing a named Button
+or link. To dismiss, supply all of `onDismiss`, `dismissLabel` and
+`dismissFocusRef` (a surviving enabled element outside the banner). The app removes
+the banner; focus inside it moves to that target, and focus elsewhere stays put.
+Static banners have no live role, including danger messages. For dynamic messages,
+mount an empty Banner with `announcement="polite"` first, then update its body;
+use `"assertive"` only for urgent interruptions. Keep the live instance mounted and
+avoid announcing the same event through another live region. Place actions outside
+the message body with `action`. See **Feedback / Banner** for the complete state
+matrix, data examples and keyboard demonstrations.
 
 ### Public site (`@cjay-io/canopy-blocks`)
 

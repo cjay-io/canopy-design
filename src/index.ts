@@ -1,5 +1,6 @@
 export * from './theme.js';
 export * from './components.js';
+export * from './banner.js';
 export * from './pagination.js';
 export * from './controls.js';
 export * from './layout.js';
@@ -16,3 +17,4 @@ export * from './popover.js';
 export * from './icons.js';
 export * from './color.js';
 export { cx } from './cx.js';
+export * from './sortable-table.js';
