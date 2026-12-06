@@ -267,6 +267,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Select` | A bare native select in the control shape, for toolbars (`size="sm"` for compact rows). Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
 | `TriSwitch` | A setting with a real middle choice (Off, Weekly, Daily). A radio group: the arrow keys move it, and the thumb tile tilts a little more at each step. |
+| `Slider` | Labelled horizontal single-value slider (`min`, `max`, `step`, `value`/`defaultValue`, `onChange`, `onChangeEnd`, optional `formatValue`, `showValue`, `description`, `error`, `disabled`, `readOnly`). Built on React Aria slider hooks with a real native range input for assistive technology and raw numeric form submission (`FormData` submits the number independently of `formatValue`). Always a slider, never a scrub field. See [Slider proposal and behavior](docs/proposals/slider.md). |
 | `CheckboxField` | A check with a visible label, for forms and settings. |
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |

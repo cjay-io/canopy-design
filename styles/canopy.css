@@ -1125,7 +1125,183 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   }
 }
 
+/* Slider: labelled horizontal single-value control built on React Aria hooks. */
+.cn-slider {
+  min-width: 0;
+  max-width: 100%;
+}
+.cn-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cn-space-2);
+  min-width: 0;
+}
+.cn-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cn-space-1) var(--cn-space-4);
+  min-width: 0;
+}
+.cn-slider-label {
+  color: var(--cn-text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cn-slider-value {
+  font-size: var(--cn-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--cn-text-soft);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cn-slider-control {
+  padding-inline: var(--cn-space-6);
+  box-sizing: border-box;
+  width: 100%;
+}
+.cn-slider-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--cn-density-control-h, var(--cn-control-h));
+  cursor: pointer;
+  touch-action: none;
+}
+.cn-slider-rail {
+  position: relative;
+  width: 100%;
+  height: var(--cn-space-2);
+  border-radius: var(--cn-radius-pill);
+  background: var(--cn-track-off);
+}
+.cn-slider-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--cn-radius-pill);
+  background: var(--cn-accent);
+}
+.cn-slider-thumb {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--cn-control-h-sm);
+  height: var(--cn-control-h-sm);
+  cursor: grab;
+  touch-action: none;
+}
+.cn-slider-thumb[data-dragging="true"] {
+  cursor: grabbing;
+}
+.cn-slider-knob {
+  width: calc(var(--cn-space-6) + var(--cn-space-1));
+  height: calc(var(--cn-space-6) + var(--cn-space-1));
+  border-radius: 50%;
+  border: 2px solid var(--cn-accent);
+  background: var(--cn-thumb);
+  box-shadow: var(--cn-shadow-sm);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: transform var(--cn-duration-fast) ease, background-color var(--cn-duration-fast) ease, border-color var(--cn-duration-fast) ease, box-shadow var(--cn-duration-fast) ease;
+}
+.cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb:hover .cn-slider-knob {
+  box-shadow: var(--cn-shadow-sm), 0 0 0 4px var(--cn-accent-soft);
+  transform: scale(1.06);
+}
+.cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb[data-dragging="true"] .cn-slider-knob {
+  background: var(--cn-accent);
+  border-color: var(--cn-accent);
+  box-shadow: var(--cn-shadow-sm), 0 0 0 5px var(--cn-accent-soft);
+  transform: scale(1.1);
+}
+.cn-slider-thumb[data-focus-visible="true"] .cn-slider-knob,
+.cn-slider-thumb:has(.cn-slider-input:focus-visible) .cn-slider-knob {
+  outline: 3px solid var(--cn-focus);
+  outline-offset: 2px;
+}
+.cn-slider-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+}
+.cn-slider-description {
+  overflow-wrap: anywhere;
+}
+.cn-slider-error {
+  color: var(--cn-danger);
+  overflow-wrap: anywhere;
+}
+.cn-field[data-invalid="true"] .cn-slider-description {
+  color: var(--cn-text-muted);
+}
+.cn-slider[data-invalid="true"] .cn-slider-fill {
+  background: var(--cn-danger);
+}
+.cn-slider[data-invalid="true"] .cn-slider-knob {
+  border-color: var(--cn-danger);
+}
+.cn-slider[data-invalid="true"]:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb:hover .cn-slider-knob {
+  box-shadow: var(--cn-shadow-sm), 0 0 0 4px var(--cn-danger-soft);
+}
+.cn-slider[data-invalid="true"]:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb[data-dragging="true"] .cn-slider-knob {
+  background: var(--cn-danger);
+  border-color: var(--cn-danger);
+  box-shadow: var(--cn-shadow-sm), 0 0 0 5px var(--cn-danger-soft);
+}
+.cn-slider[data-readonly="true"] .cn-slider-track,
+.cn-slider[data-readonly="true"] .cn-slider-thumb {
+  cursor: default;
+}
+.cn-slider[data-readonly="true"] .cn-slider-fill {
+  background: var(--cn-edge);
+}
+.cn-slider[data-readonly="true"] .cn-slider-knob {
+  background: var(--cn-surface-sunk);
+  border-color: var(--cn-edge);
+}
+.cn-slider[data-disabled="true"] .cn-slider-label,
+.cn-slider[data-disabled="true"] .cn-slider-value {
+  color: var(--cn-text-muted);
+}
+.cn-slider[data-disabled="true"] .cn-slider-track,
+.cn-slider[data-disabled="true"] .cn-slider-thumb {
+  cursor: not-allowed;
+}
+.cn-slider[data-disabled="true"] .cn-slider-rail {
+  background: var(--cn-border);
+}
+.cn-slider[data-disabled="true"] .cn-slider-fill {
+  background: var(--cn-edge);
+}
+.cn-slider[data-disabled="true"] .cn-slider-knob {
+  background: var(--cn-surface-sunk);
+  border-color: var(--cn-edge);
+  box-shadow: none;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .cn-slider-control {
+    padding-inline: var(--cn-space-7);
+  }
+  .cn-slider-track {
+    min-height: var(--cn-touch-target);
+  }
+  .cn-slider-thumb {
+    width: var(--cn-touch-target);
+    height: var(--cn-touch-target);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cn-breadcrumb-link { transition: none; }
-  .cn-btn:active:not(:disabled), .cn-icon-btn:active:not(:disabled), .cn-chip:active:not(:disabled), .cn-seg > button:active:not(:disabled), .cn-nav-item:active, .cn-topbar-item:active, .cn-tabbar-item:active, .cn-undo .cn-undo-btn:active, .cn-breadcrumb-link:active, .cn-flow-node:active { transform: none; }
+  .cn-breadcrumb-link, .cn-slider-knob { transition: none; }
+  .cn-btn:active:not(:disabled), .cn-icon-btn:active:not(:disabled), .cn-chip:active:not(:disabled), .cn-seg > button:active:not(:disabled), .cn-nav-item:active, .cn-topbar-item:active, .cn-tabbar-item:active, .cn-undo .cn-undo-btn:active, .cn-breadcrumb-link:active, .cn-flow-node:active, .cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb:hover .cn-slider-knob, .cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb[data-dragging="true"] .cn-slider-knob { transform: none; }
 }
