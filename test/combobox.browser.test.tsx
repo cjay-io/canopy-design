@@ -380,6 +380,17 @@ it('shows empty, no-match, loading and load-error states, announces them, and re
   expect(status.closest('[aria-hidden="true"]')).toBeNull();
   await userEvent.keyboard('{Escape}');
 
+  render(<Combobox label="City" options={[]} filter="none" emptyMessage="Nothing to choose yet" noMatchesMessage="No server matches" />);
+  await userEvent.click(host.querySelector<HTMLButtonElement>('.cn-combobox-button')!);
+  await tick();
+  expect(document.querySelector('.cn-combobox-popover')?.textContent).toContain('Nothing to choose yet');
+  await userEvent.keyboard('qz');
+  await tick();
+  expect(document.querySelector('.cn-combobox-popover')?.textContent).toContain('No server matches');
+  expect(host.querySelector('[role="status"]')!.textContent).toContain('No server matches');
+  await userEvent.keyboard('{Escape}');
+  await userEvent.tab();
+
   render(<Combobox label="City" options={[]} filter="none" loading />);
   await userEvent.click(input());
   await userEvent.keyboard('a');
@@ -395,6 +406,32 @@ it('shows empty, no-match, loading and load-error states, announces them, and re
   const retry = page.getByRole('button', { name: 'Retry' }).element() as HTMLButtonElement;
   await userEvent.click(retry);
   expect(onRetry).toHaveBeenCalledTimes(1);
+
+  // When a remote search fails while the list is open, Retry is rendered inside the popup,
+  // stays exposed to assistive technology, and invokes onRetry on click without losing focus.
+  const openRetry = vi.fn();
+  render(<Combobox label="City" options={[]} filter="none" loadError="Could not load cities." onRetry={openRetry} />);
+  const field = input();
+  await userEvent.click(field);
+  await userEvent.keyboard('err');
+  await tick();
+  expect(field.getAttribute('aria-expanded')).toBe('true');
+  const popupRetry = document.querySelector<HTMLButtonElement>('.cn-combobox-popover .cn-combobox-message .cn-combobox-retry')!;
+  expect(popupRetry).not.toBeNull();
+  expect(popupRetry.closest('[aria-hidden="true"]')).toBeNull();
+  expect(page.getByRole('button', { name: 'Retry' }).element()).toBe(popupRetry);
+  const retryBox = popupRetry.getBoundingClientRect();
+  expect(document.elementFromPoint(retryBox.left + retryBox.width / 2, retryBox.top + retryBox.height / 2)).toBe(popupRetry);
+  await userEvent.click(popupRetry);
+  await tick();
+  expect(openRetry).toHaveBeenCalledTimes(1);
+  expect(field.getAttribute('aria-expanded')).toBe('true');
+  expect(document.activeElement).toBe(field);
+  const openErrorAxe = await axe.run(document.body, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+    rules: { 'aria-hidden-focus': { enabled: false }, region: { enabled: false } },
+  });
+  expect(openErrorAxe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) }))).toEqual([]);
 });
 
 it('wires required, invalid, read-only and disabled semantics and submits the option id', async () => {
@@ -411,6 +448,10 @@ it('wires required, invalid, read-only and disabled semantics and submits the op
   const described = (from!.getAttribute('aria-describedby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '');
   expect(described.join(' ')).toContain('Pick a city we fly from.');
   expect(described.join(' ')).toContain('Departure city.');
+  const invalidGroup = host.querySelector<HTMLElement>('.cn-combobox[data-invalid="true"] .cn-combobox-group')!;
+  const dangerBeforeHover = getComputedStyle(invalidGroup).borderTopColor;
+  await userEvent.hover(invalidGroup);
+  expect(getComputedStyle(invalidGroup).borderTopColor).toBe(dangerBeforeHover);
 
   expect(fixed!.readOnly).toBe(true);
   await userEvent.click(fixed!);

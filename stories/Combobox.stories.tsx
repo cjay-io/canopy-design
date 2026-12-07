@@ -122,19 +122,22 @@ export function StateMatrix() {
       <p className="cn-soft">
         Explicit eight-state applicability matrix. Each state is a live combobox, so hover, keyboard and focus can be tried directly.
       </p>
-      {states.map(({ state, example, behavior }) => (
-        <section key={state} aria-labelledby={`state-${state}`}>
-          <Stack gap={4}>
-            <h2 id={`state-${state}`} className="cn-h3" style={{ margin: 0 }}>
-              {state}
-            </h2>
-            {example}
-            <p className="cn-soft" style={{ margin: 0 }}>
-              {behavior}
-            </p>
-          </Stack>
-        </section>
-      ))}
+      {states.map(({ state, example, behavior }) => {
+        const headingId = `state-${state.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+        return (
+          <section key={state} aria-labelledby={headingId}>
+            <Stack gap={4}>
+              <h2 id={headingId} className="cn-h3" style={{ margin: 0 }}>
+                {state}
+              </h2>
+              {example}
+              <p className="cn-soft" style={{ margin: 0 }}>
+                {behavior}
+              </p>
+            </Stack>
+          </section>
+        );
+      })}
     </Stack>
   );
 }

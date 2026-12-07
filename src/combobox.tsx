@@ -58,7 +58,7 @@ export interface ComboboxProps {
   filter?: 'contains' | 'startsWith' | 'none';
   /** App-owned: results are loading. */
   loading?: boolean;
-  /** App-owned: loading failed. Shown under the field with a Retry button when `onRetry` is set. */
+  /** App-owned: loading failed. Shown under the field and in the open list with a Retry button when `onRetry` is set. */
   loadError?: ReactNode;
   /** Called by the Retry button. */
   onRetry?: () => void;
@@ -271,8 +271,9 @@ export function Combobox({
   let status: ReactNode = null;
   if (loading) status = 'Loading options';
   else if (hasLoadError) status = loadError;
-  else if (options.length === 0) status = emptyMessage;
-  else if (shown.length === 0) status = noMatchesMessage;
+  else if (shown.length === 0) {
+    status = options.length === 0 && (filter !== 'none' || text === '') ? emptyMessage : noMatchesMessage;
+  }
 
   return (
     <div
@@ -342,6 +343,20 @@ export function Combobox({
           <div className="cn-combobox-message" data-tone={hasLoadError && !loading ? 'danger' : undefined}>
             {loading ? <span className="cn-spinner cn-spinner-sm" aria-hidden="true" /> : null}
             <span>{status}</span>
+            {hasLoadError && !loading && onRetry ? (
+              <Button
+                size="sm"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  inputRef.current?.focus();
+                  onRetry();
+                }}
+                disabled={disabled}
+                className="cn-combobox-retry"
+              >
+                Retry
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </PopoverSurface>

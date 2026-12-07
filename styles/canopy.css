@@ -1371,7 +1371,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   color: var(--cn-text);
   transition: border-color var(--cn-duration-fast) ease;
 }
-.cn-combobox:not([data-disabled="true"]):not([data-readonly="true"]) .cn-combobox-group:hover {
+.cn-combobox:not([data-disabled="true"]):not([data-readonly="true"]):not([data-invalid="true"]) .cn-combobox-group:hover {
   border-color: var(--cn-text-muted);
 }
 .cn-combobox-group:has(.cn-combobox-input:focus-visible) {
@@ -1537,6 +1537,7 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
 }
 .cn-combobox-message {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--cn-space-3);
   padding: var(--cn-space-3) var(--cn-space-4);
