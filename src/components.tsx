@@ -15,6 +15,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { cx } from './cx.js';
+import { NAV } from './color.js';
 import { Icon, type IconName } from './icons.js';
 import { useBrand } from './theme.js';
 
@@ -47,24 +48,98 @@ export function Avatar({ initials, className, style }: { initials: string; class
 /* Layout */
 
 export interface AppShellProps {
-  nav: ReactNode;
+  /** A `Sidebar`, drawn beside the work panel. Leave it out when the app uses `top`. */
+  nav?: ReactNode;
+  /** A `TopBar`, drawn above the work panel in place of a sidebar. Under 720px use a `TabBar` instead. */
+  top?: ReactNode;
   aside?: ReactNode;
   asideLabel?: string;
   children: ReactNode;
 }
 
-/** Dark sidebar card, white work panel and an optional details panel. */
-export function AppShell({ nav, aside, asideLabel = 'Details', children }: AppShellProps) {
-  return (
-    <div className="cn-shell">
-      {nav}
+/** Dark sidebar card (or a top bar), white work panel and an optional details panel. */
+export function AppShell({ nav, top, aside, asideLabel = 'Details', children }: AppShellProps) {
+  const content = (
+    <>
       <main className="cn-shell-main">{children}</main>
       {aside ? (
         <aside className="cn-shell-aside" aria-label={asideLabel}>
           {aside}
         </aside>
       ) : null}
+    </>
+  );
+  if (top) {
+    return (
+      <div className="cn-shell" data-top="true">
+        {top}
+        <div className="cn-shell-column">{content}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="cn-shell">
+      {nav}
+      {content}
     </div>
+  );
+}
+
+export interface TopBarProps {
+  /** The nav's accessible name. */
+  label?: string;
+  /** Where the mark and name lead. */
+  homeHref: string;
+  /** Right-hand area: buttons, a status link, an `AccountMenu variant="bar"`. */
+  actions?: ReactNode;
+  id?: string;
+  className?: string;
+  /** `TopBarItem`s. */
+  children: ReactNode;
+}
+
+/**
+ * A one-row dark bar for an app with a few top-level places: the mark and name as a home link, a nav of
+ * links, and an actions area. It never wraps. Between 720px and 1100px the name hides and `TopBarLabel`s
+ * shorten. Below 720px use a `TabBar`.
+ */
+export function TopBar({ label = 'Main', homeHref, actions, id, className, children }: TopBarProps) {
+  const { name, label: stage } = useBrand();
+  return (
+    <header id={id} className={cx('cn-topbar', className)}>
+      <a className="cn-topbar-home" href={homeHref}>
+        <Mark size="md" />
+        <span className="cn-topbar-name" aria-hidden="true">
+          {name}
+          {stage ? <> <span className="cn-brand-label">{stage}</span></> : null}
+        </span>
+        <span className="cn-visually-hidden">{`${name} home`}</span>
+      </a>
+      <nav className="cn-topbar-nav" aria-label={label}>
+        {children}
+      </nav>
+      {actions ? <div className="cn-topbar-actions">{actions}</div> : null}
+    </header>
+  );
+}
+
+export interface TopBarItemProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
+  /** Marks the page you are on: aria-current and the accent tint. */
+  current?: boolean;
+}
+
+export function TopBarItem({ current, className, ...rest }: TopBarItemProps) {
+  return <a className={cx('cn-topbar-item', className)} aria-current={current ? 'page' : undefined} {...rest} />;
+}
+
+/** Text with a long and a short form. The short one shows between 720px and 1100px, such as "Helper" for "Ask the helper". */
+export function TopBarLabel({ long, short }: { long: string; short: string }) {
+  return (
+    <>
+      <span className="cn-topbar-long">{long}</span>
+      <span className="cn-topbar-short">{short}</span>
+    </>
   );
 }
 
@@ -267,7 +342,7 @@ interface NavItemOwnProps {
 export type NavItemProps = NavItemOwnProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children'>;
 
 export function NavItem({ current, glyph, icon, count, hue, children, className, ...rest }: NavItemProps) {
-  const tileStyle = hue && !current ? { background: hue, color: '#15191C' } : undefined;
+  const tileStyle = hue && !current ? { background: hue, color: NAV } : undefined;
   return (
     <a className={cx('cn-nav-item', className)} aria-current={current ? 'page' : undefined} {...rest}>
       <span className="cn-nav-icon" style={tileStyle} aria-hidden="true">
@@ -281,11 +356,14 @@ export function NavItem({ current, glyph, icon, count, hue, children, className,
 
 /* Controls */
 
+/** Shared height step for buttons, fields, selects, search, hold buttons and segmented controls: md (40px) or sm (32px). */
+export type ControlSize = 'md' | 'sm';
+
 export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'quiet' | 'danger';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  size?: 'sm' | 'md';
+  size?: ControlSize;
   icon?: IconName;
   block?: boolean;
 }
@@ -525,13 +603,15 @@ function FieldFrame({ id, hintId, label, hint, error, children }: FieldOwnProps 
   );
 }
 
-export type TextFieldProps = FieldOwnProps & InputHTMLAttributes<HTMLInputElement>;
+export type TextFieldProps = FieldOwnProps & Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
+  size?: ControlSize;
+};
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, className, ...rest }, ref) {
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField({ label, hint, error, size = 'md', className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <input ref={ref} id={id} className={cx('cn-input', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <input ref={ref} id={id} className={cx('cn-input', size === 'sm' && 'cn-input-sm', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
 });
@@ -547,14 +627,16 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
   );
 });
 
-export type SelectFieldProps = FieldOwnProps & SelectHTMLAttributes<HTMLSelectElement>;
+export type SelectFieldProps = FieldOwnProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
+  size?: ControlSize;
+};
 
 /** A labelled native select, laid out like TextField. */
-export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, hint, error, className, ...rest }, ref) {
+export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField({ label, hint, error, size = 'md', className, ...rest }, ref) {
   const { id, hintId } = useField(hint, error);
   return (
     <FieldFrame id={rest.id ?? id} hintId={hintId} label={label} hint={hint} error={error}>
-      <select ref={ref} id={id} className={cx('cn-select', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
+      <select ref={ref} id={id} className={cx('cn-select', size === 'sm' && 'cn-select-sm', className)} aria-describedby={hintId} aria-invalid={error ? true : undefined} {...rest} />
     </FieldFrame>
   );
 });
@@ -564,6 +646,7 @@ export interface ColorFieldProps extends FieldOwnProps {
   value: string;
   /** Hears every change: a picked color, or the text in the hex box (a code typed without # gets one). */
   onChange: (value: string) => void;
+  size?: ControlSize;
   disabled?: boolean;
   required?: boolean;
   name?: string;
@@ -576,7 +659,7 @@ const HEX6 = /^#?[0-9a-fA-F]{6}$/;
  * A color picked from a swatch or typed as a hex code, laid out like TextField.
  * Both inputs show the same color; a half-typed code stays in the box and leaves the swatch where it was.
  */
-export function ColorField({ label, hint, error, value, onChange, disabled, required, name, className }: ColorFieldProps) {
+export function ColorField({ label, hint, error, value, onChange, size = 'md', disabled, required, name, className }: ColorFieldProps) {
   const { id, hintId } = useField(hint, error);
   // The swatch holds on to the last whole code, so typing never makes it jump to black.
   const whole = HEX6.test(value) ? (value.startsWith('#') ? value : `#${value}`) : null;
@@ -587,7 +670,7 @@ export function ColorField({ label, hint, error, value, onChange, disabled, requ
   const shown = (whole ?? last).toLowerCase();
   return (
     <FieldFrame id={id} hintId={hintId} label={label} hint={hint} error={error}>
-      <div className={cx('cn-color', className)}>
+      <div className={cx('cn-color', className)} data-size={size === 'sm' ? 'sm' : undefined}>
         <input
           type="color"
           className="cn-color-swatch"
@@ -600,7 +683,7 @@ export function ColorField({ label, hint, error, value, onChange, disabled, requ
           type="text"
           id={id}
           name={name}
-          className="cn-input cn-color-hex"
+          className={cx('cn-input', 'cn-color-hex', size === 'sm' && 'cn-input-sm')}
           value={value}
           placeholder="#RRGGBB"
           maxLength={7}

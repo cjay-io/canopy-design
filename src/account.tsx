@@ -53,8 +53,8 @@ export interface AccountMenuProps {
   detail?: string;
   sync: SyncState;
   items: MenuItem[];
-  /** footer: in the sidebar foot, opening upward. sheet: a phone tab, opening as a bottom sheet. */
-  variant?: 'footer' | 'sheet';
+  /** footer: in the sidebar foot, opening upward. sheet: a phone tab, opening as a bottom sheet. bar: the avatar alone at the end of a `TopBar`, opening downward. */
+  variant?: 'footer' | 'sheet' | 'bar';
   /** The button's accessible name, before the sync state. */
   label?: string;
 }
@@ -122,17 +122,21 @@ export function AccountMenu({ name, detail, sync, items, variant = 'footer', lab
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-label={`${label}: ${name}, ${words}`}
         onClick={() => (open ? close() : show('first'))}
         onKeyDown={onButtonKey}
       >
         <SyncAvatar name={name} sync={sync} />
         {variant === 'footer' ? (
-          <span className="cn-account-text" aria-hidden="true">
+          <span className="cn-account-text">
             <span className="cn-account-name">{name}</span>
             <span className="cn-account-detail">{detail ?? words}</span>
+            <span className="cn-visually-hidden">{`, ${label}${detail ? `, ${words}` : ''}`}</span>
           </span>
-        ) : null}
+        ) : (
+          // Name avatar-only buttons with visually hidden text instead of aria-label so the decorative
+          // monogram inside SyncAvatar does not trip WCAG 2.5.3 label-content-name-mismatch.
+          <span className="cn-visually-hidden">{`${label}: ${name}, ${words}`}</span>
+        )}
       </button>
       {open ? (
         <div ref={menu} id={id} role="menu" aria-label={label} className="cn-menu" onKeyDown={onMenuKey}>

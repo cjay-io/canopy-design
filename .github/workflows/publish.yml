@@ -1,6 +1,6 @@
 name: Publish
 
-# Publishes @cjay-io/canopy to GitHub Packages. A pushed vX.Y.Z tag publishes that
+# Publishes core and both optional packages to GitHub Packages. A vX.Y.Z tag publishes that
 # version; a manual run publishes the version in package.json from the chosen branch.
 # Apps in the org read it with their own GITHUB_TOKEN once the package grants their
 # repository read access (README, "Use it in an app").
@@ -33,6 +33,7 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           version=$(node -p "require('./package.json').version")
+          node --input-type=module -e "import fs from 'node:fs'; const version = JSON.parse(fs.readFileSync('package.json')).version; for (const name of ['rich-text', 'blocks']) { if (JSON.parse(fs.readFileSync('packages/' + name + '/package.json')).version !== version) throw new Error(name + ' version differs from core'); }"
           if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
             exit 1
@@ -41,6 +42,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm publish --no-git-checks
+      - run: pnpm check:pack
+      - run: pnpm -r --include-workspace-root publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

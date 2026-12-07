@@ -40,11 +40,24 @@ describe('nameFromEmail', () => {
 });
 
 describe('account components', () => {
-  it('names the account button with the person and the sync state', () => {
-    const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" items={[]} />);
-    expect(html).toContain('aria-label="Account: Sam Lee, Offline"');
+  it('names the footer account button from what it shows, then the menu and the sync state', () => {
+    const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" detail="notes.example" sync="offline" items={[]} />);
+    // No aria-label: it would replace the visible name, which voice control users say (WCAG 2.5.3).
+    expect(html).not.toContain('aria-label="Account');
+    expect(html).toContain('<span class="cn-account-name">Sam Lee</span><span class="cn-account-detail">notes.example</span><span class="cn-visually-hidden">, Account, Offline</span>');
     expect(html).toContain('aria-haspopup="menu"');
     expect(html).toContain('data-sync="offline"');
+  });
+
+  it('says the sync state once when it is the detail line', () => {
+    const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" items={[]} />);
+    expect(html).toContain('<span class="cn-account-detail">Offline</span><span class="cn-visually-hidden">, Account</span>');
+  });
+
+  it('names the avatar-only account button with visually hidden text', () => {
+    const html = renderToStaticMarkup(<AccountMenu name="Sam Lee" sync="offline" variant="sheet" items={[]} />);
+    expect(html).not.toContain('aria-label="Account');
+    expect(html).toContain('<span class="cn-visually-hidden">Account: Sam Lee, Offline</span>');
   });
 
   it('offers "Continue as" for a remembered account, in the brand frame', () => {

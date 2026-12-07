@@ -1,0 +1,53 @@
+/* Rich text: RichTextField, RichText and AttachedFiles */
+.cn-rt { border: 1px solid var(--cn-edge); border-radius: var(--cn-radius-control); background: var(--cn-surface); }
+.cn-rt:focus-within { outline: 3px solid var(--cn-focus); outline-offset: 2px; }
+.cn-field[data-invalid="true"] .cn-rt { border-color: var(--cn-danger); }
+.cn-rt[data-disabled="true"] { background: var(--cn-surface-sunk); border-color: var(--cn-border); color: var(--cn-text-muted); }
+.cn-rt[data-disabled="true"] .cn-rt-content { cursor: not-allowed; }
+.cn-rt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px 6px; border-bottom: 1px solid var(--cn-line); }
+.cn-rt .cn-rt-tool { width: 28px; height: 28px; border-radius: 7px; }
+.cn-rt .cn-rt-tool[aria-pressed="true"] { background: var(--cn-accent-soft); color: var(--cn-accent-ink); }
+.cn-rt-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--cn-line); }
+.cn-rt-body { position: relative; }
+.cn-rt-content { min-height: 140px; padding: 10px 12px; outline: none; }
+.cn-rt-content:focus-visible { outline: none; }
+.cn-rt-placeholder { position: absolute; top: 10px; left: 12px; margin: 0; color: var(--cn-text-muted); pointer-events: none; }
+.cn-prose { line-height: 1.55; overflow-wrap: anywhere; }
+.cn-prose > :first-child { margin-top: 0; }
+.cn-prose > :last-child { margin-bottom: 0; }
+.cn-prose p, .cn-prose ul, .cn-prose ol, .cn-prose blockquote, .cn-prose pre, .cn-prose table { margin: 0 0 10px; }
+.cn-prose h2, .cn-prose h3 { margin: 14px 0 6px; font-family: var(--cn-font-display); font-weight: 700; line-height: 1.25; }
+.cn-prose h2 { font-size: 1.2em; }
+.cn-prose h3 { font-size: 1.05em; }
+.cn-prose ul, .cn-prose ol { padding-left: 22px; }
+.cn-prose li > p { margin: 0; }
+.cn-prose ul[data-type="taskList"] { padding-left: 2px; list-style: none; }
+.cn-prose ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 8px; }
+.cn-prose ul[data-type="taskList"] li > label { margin-top: 3px; }
+.cn-prose ul[data-type="taskList"] input { accent-color: var(--cn-accent); }
+.cn-prose blockquote { padding-left: 12px; border-left: 3px solid var(--cn-border); color: var(--cn-text-soft); }
+.cn-prose code { padding: 1px 5px; border-radius: 5px; background: var(--cn-surface-sunk); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.cn-prose pre { padding: 10px 12px; border-radius: var(--cn-radius-control); background: var(--cn-surface-sunk); overflow-x: auto; white-space: pre; }
+.cn-prose pre code { padding: 0; background: none; }
+.cn-prose hr { margin: 14px 0; border: 0; border-top: 1px solid var(--cn-line); }
+.cn-prose a { color: var(--cn-accent-ink); text-decoration: underline; }
+.cn-prose .tableWrapper { overflow-x: auto; margin: 0 0 10px; }
+.cn-prose table { border-collapse: collapse; }
+.cn-prose th, .cn-prose td { min-width: 60px; padding: 5px 8px; border: 1px solid var(--cn-line); text-align: left; vertical-align: top; }
+.cn-prose th { background: var(--cn-surface-sunk); font-weight: 600; }
+.cn-prose .selectedCell { background: var(--cn-accent-soft); }
+.cn-rt-image { display: inline-block; max-width: 100%; vertical-align: bottom; }
+.cn-rt-image img { display: block; max-width: 100%; max-height: 360px; border-radius: var(--cn-radius-control); }
+.cn-rt-image.ProseMirror-selectednode img { outline: 2px solid var(--cn-accent); outline-offset: 2px; }
+.cn-rt-image-missing { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px; background: var(--cn-surface-sunk); color: var(--cn-text-muted); font-size: 13px; }
+.cn-attached { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cn-attached-file { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 4px 4px 8px; border: 1px solid var(--cn-border); border-radius: var(--cn-radius-control); background: var(--cn-surface); font-size: 13px; }
+.cn-attached-file img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+.cn-attached-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-attached-size { color: var(--cn-text-muted); white-space: nowrap; }
+.cn-attached .cn-attached-remove { width: 26px; height: 26px; border-radius: 7px; }
+
+/* Prevent iOS Safari zoom when focusing the editor on touch screens. */
+@media (pointer: coarse) {
+  .cn-rt-content { font-size: 16px; }
+}

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BottomSheet, Disclosure, NavItem, NavList, SidePanel, Sidebar, StickyActionBar } from '../src/index.js';
+import { BottomSheet, Disclosure, NavItem, NavList, SidePanel, Sidebar, StickyActionBar, Tabs } from '../src/index.js';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -246,7 +246,7 @@ describe('Touch targets', () => {
 
   it('has a phone and touch block that gives every compact control a 44px hit area', () => {
     expect(block).toMatch(/@media \(max-width: 720px\), \(pointer: coarse\)/);
-    for (const sel of ['.cn-btn-sm', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
+    for (const sel of ['.cn-btn', '.cn-btn-sm', '.cn-hold', '.cn-icon-btn', '.cn-chip', '.cn-seg > button', '.cn-check input', '.cn-switch input', '.cn-tab', '.cn-nav-item']) {
       expect(block, sel).toContain(sel);
     }
     expect(block).toMatch(/44px/);
@@ -254,5 +254,41 @@ describe('Touch targets', () => {
 
   it('draws the buttons in a sticky action bar 44px tall there', () => {
     expect(block).toMatch(/\.cn-actionbar \.cn-btn \{ min-height: 44px; \}/);
+  });
+});
+
+describe('Tabs on a narrow screen', () => {
+  // happy-dom has no layout: give the list and each 100px tab a place, as a 250px-wide phone would.
+  function layOut() {
+    const list = host.querySelector<HTMLElement>('[role=tablist]')!;
+    Object.defineProperty(list, 'clientWidth', { configurable: true, value: 250 });
+    Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 500 });
+    list.getBoundingClientRect = () => ({ left: 0, right: 250 }) as DOMRect;
+    host.querySelectorAll<HTMLElement>('[role=tab]').forEach((tab, i) => {
+      tab.getBoundingClientRect = () => ({ left: i * 100 - list.scrollLeft, right: i * 100 + 100 - list.scrollLeft }) as DOMRect;
+      Object.defineProperty(tab, 'offsetWidth', { configurable: true, value: 100 });
+    });
+    return list;
+  }
+  const tabs = ['a', 'b', 'c', 'd', 'e'].map((v) => ({ value: v, label: v.toUpperCase(), content: v }));
+
+  it('scrolls the chosen tab into the list, and back', () => {
+    const show = (value: string) => act(() => root.render(<Tabs label="Settings" value={value} onChange={() => {}} tabs={tabs} />));
+    show('a');
+    const list = layOut();
+    show('e');
+    // Tab e spans 400 to 500: the list scrolls just far enough to show its right edge.
+    expect(list.scrollLeft).toBe(250);
+    show('b');
+    expect(list.scrollLeft).toBe(100);
+    show('c');
+    // Already in sight: left alone.
+    expect(list.scrollLeft).toBe(100);
+  });
+
+  it('takes any tab value, quotes and backslashes included', () => {
+    const odd = [{ value: 'say "hi"', label: 'Quote', content: 'q' }, { value: 'a\\b', label: 'Slash', content: 's' }];
+    expect(() => act(() => root.render(<Tabs label="Odd" value={'say "hi"'} onChange={() => {}} tabs={odd} />))).not.toThrow();
+    expect(host.querySelector('[aria-selected=true]')?.textContent).toBe('Quote');
   });
 });
