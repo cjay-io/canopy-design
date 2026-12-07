@@ -37,6 +37,7 @@ try {
     else {
       assert(packed.dependencies?.['react-aria'], 'React Aria must be a core runtime dependency');
       assert(packed.dependencies?.['react-stately'], 'React Stately must be a core runtime dependency');
+      assert(packed.dependencies?.['@internationalized/date'], '@internationalized/date must be a core runtime dependency');
     }
     return tarball;
   });
@@ -61,6 +62,11 @@ assert(sliderHtml.includes('Volume') && sliderHtml.includes('type="range"') && s
 assert.equal(typeof core.Combobox, 'function');
 const comboHtml = renderToString(h(core.Combobox, { label: 'City', options: [{ id: 'lis', label: 'Lisbon' }, { id: 'lon', label: 'London' }], defaultValue: 'lon', name: 'city' }));
 assert(comboHtml.includes('City') && comboHtml.includes('role="combobox"') && comboHtml.includes('value="London"') && comboHtml.includes('value="lon"') && !comboHtml.includes('role="listbox"'));
+assert.equal(typeof core.DatePicker, 'function');
+const dateHtml = renderToString(h(core.DatePicker, { label: 'Start date', defaultValue: '2024-02-29', name: 'start', locale: 'en-GB' }));
+assert(dateHtml.includes('Start date') && dateHtml.includes('role="spinbutton"') && dateHtml.includes('value="2024-02-29"') && dateHtml.includes('aria-haspopup="dialog"') && !dateHtml.includes('role="dialog"'));
+assert.equal(core.toIsoDate(new Date(2024, 1, 29, 23, 30)), '2024-02-29');
+assert.equal(core.fromIsoDate('2023-02-29'), null);
 const popoverHtml = renderToString(h(core.Popover, { defaultOpen: true, title: 'Filters', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Open filters') }, h('p', null, 'Body')));
 assert(popoverHtml.includes('Open filters') && popoverHtml.includes('aria-haspopup="dialog"') && popoverHtml.includes('aria-expanded="false"') && !popoverHtml.includes('aria-controls') && !popoverHtml.includes('role="dialog"'));
 const sortableHtml = renderToString(h(core.SortableTable, { label: 'Packed rows', columns: [{ key: 'n', label: 'Name', sortable: true, value: (r) => r.n }], rows: [{ n: 'Item 10' }, { n: 'Item 2' }], getRowKey: (r) => r.n, defaultSortDescriptor: { column: 'n', direction: 'ascending' } }));
