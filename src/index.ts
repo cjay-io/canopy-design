@@ -15,6 +15,7 @@ export * from './flow.js';
 export * from './tooltip.js';
 export * from './slider.js';
 export * from './popover.js';
+export * from './combobox.js';
 export * from './icons.js';
 export * from './color.js';
 export { cx } from './cx.js';

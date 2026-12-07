@@ -58,6 +58,9 @@ assert(tooltipHtml.includes('Named trigger') && !tooltipHtml.includes('role="too
 assert.equal(typeof core.Slider, 'function');
 const sliderHtml = renderToString(h(core.Slider, { label: 'Volume', min: 10, max: 90, step: 5, defaultValue: 45, name: 'volume', formatValue: (v) => v + '%' }));
 assert(sliderHtml.includes('Volume') && sliderHtml.includes('type="range"') && sliderHtml.includes('value="45"') && sliderHtml.includes('45%</output>'));
+assert.equal(typeof core.Combobox, 'function');
+const comboHtml = renderToString(h(core.Combobox, { label: 'City', options: [{ id: 'lis', label: 'Lisbon' }, { id: 'lon', label: 'London' }], defaultValue: 'lon', name: 'city' }));
+assert(comboHtml.includes('City') && comboHtml.includes('role="combobox"') && comboHtml.includes('value="London"') && comboHtml.includes('value="lon"') && !comboHtml.includes('role="listbox"'));
 const popoverHtml = renderToString(h(core.Popover, { defaultOpen: true, title: 'Filters', trigger: (props, ref) => h(core.Button, { ...props, ref }, 'Open filters') }, h('p', null, 'Body')));
 assert(popoverHtml.includes('Open filters') && popoverHtml.includes('aria-haspopup="dialog"') && popoverHtml.includes('aria-expanded="false"') && !popoverHtml.includes('aria-controls') && !popoverHtml.includes('role="dialog"'));
 const sortableHtml = renderToString(h(core.SortableTable, { label: 'Packed rows', columns: [{ key: 'n', label: 'Name', sortable: true, value: (r) => r.n }], rows: [{ n: 'Item 10' }, { n: 'Item 2' }], getRowKey: (r) => r.n, defaultSortDescriptor: { column: 'n', direction: 'ascending' } }));

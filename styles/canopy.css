@@ -1349,3 +1349,221 @@ body:has(.cn-tabbar) .cn-actionbar { bottom: calc(var(--cn-tabbar-h) + var(--cn-
   .cn-breadcrumb-link, .cn-slider-knob { transition: none; }
   .cn-btn:active:not(:disabled), .cn-icon-btn:active:not(:disabled), .cn-chip:active:not(:disabled), .cn-seg > button:active:not(:disabled), .cn-nav-item:active, .cn-topbar-item:active, .cn-tabbar-item:active, .cn-undo .cn-undo-btn:active, .cn-breadcrumb-link:active, .cn-flow-node:active, .cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb:hover .cn-slider-knob, .cn-slider:not([data-disabled="true"]):not([data-readonly="true"]) .cn-slider-thumb[data-dragging="true"] .cn-slider-knob { transform: none; }
 }
+
+/* Combobox: labelled single-select searchable field built on React Aria combobox hooks. */
+.cn-combobox {
+  min-width: 0;
+  max-width: 100%;
+}
+.cn-combobox-label {
+  overflow-wrap: anywhere;
+}
+.cn-combobox-group {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cn-density-control-h, var(--cn-control-h));
+  padding-inline-end: var(--cn-space-1);
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-surface);
+  color: var(--cn-text);
+  transition: border-color var(--cn-duration-fast) ease;
+}
+.cn-combobox:not([data-disabled="true"]):not([data-readonly="true"]) .cn-combobox-group:hover {
+  border-color: var(--cn-text-muted);
+}
+.cn-combobox-group:has(.cn-combobox-input:focus-visible) {
+  outline: 3px solid var(--cn-focus);
+  outline-offset: 2px;
+}
+.cn-combobox-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--cn-space-4) 0 var(--cn-space-5);
+  border: 0;
+  border-radius: var(--cn-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.cn-combobox-input::placeholder {
+  color: var(--cn-text-muted);
+}
+.cn-combobox-input:focus,
+.cn-combobox-input:focus-visible {
+  outline: none;
+}
+.cn-combobox-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: var(--cn-control-h-sm);
+  height: var(--cn-control-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cn-radius-xs);
+  background: transparent;
+  color: var(--cn-text-soft);
+  cursor: pointer;
+}
+.cn-combobox-button:hover:not(:disabled) {
+  background: var(--cn-surface-hover);
+  color: var(--cn-text);
+}
+.cn-combobox-button[data-pressed="true"],
+.cn-combobox[data-open="true"] .cn-combobox-button {
+  background: var(--cn-accent-soft);
+  color: var(--cn-accent-ink);
+}
+.cn-combobox-button:disabled {
+  color: var(--cn-text-muted);
+  cursor: not-allowed;
+}
+.cn-combobox-description,
+.cn-combobox-error {
+  overflow-wrap: anywhere;
+}
+.cn-combobox-error {
+  color: var(--cn-danger);
+}
+.cn-field[data-invalid="true"] .cn-combobox-description {
+  color: var(--cn-text-muted);
+}
+.cn-combobox[data-invalid="true"] .cn-combobox-group {
+  border-color: var(--cn-danger);
+}
+.cn-combobox[data-readonly="true"] .cn-combobox-group {
+  background: var(--cn-surface-sunk);
+  border-color: var(--cn-border);
+  color: var(--cn-text-soft);
+}
+.cn-combobox[data-disabled="true"] .cn-combobox-group {
+  background: var(--cn-surface-sunk);
+  border-color: var(--cn-border);
+  color: var(--cn-text-muted);
+  cursor: not-allowed;
+}
+.cn-combobox[data-disabled="true"] .cn-combobox-input {
+  cursor: not-allowed;
+}
+.cn-combobox[data-disabled="true"] .cn-combobox-label {
+  color: var(--cn-text-muted);
+}
+.cn-combobox-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cn-space-3);
+  font-size: var(--cn-text-sm);
+  color: var(--cn-danger);
+}
+.cn-combobox-load-error-text {
+  overflow-wrap: anywhere;
+}
+/* The listbox is the scroller, so React Aria scrolls the active option into view. */
+.cn-combobox-popover {
+  display: flex;
+  flex-direction: column;
+  max-height: min(calc(var(--cn-space-8) * 8), 60vh);
+  overflow: hidden;
+}
+.cn-combobox-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--cn-space-1);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cn-combobox-list:empty {
+  display: none;
+}
+.cn-combobox-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cn-space-3);
+  min-height: var(--cn-control-h-sm);
+  padding: var(--cn-space-2) var(--cn-space-4) var(--cn-space-2) var(--cn-space-2);
+  box-sizing: border-box;
+  border-radius: calc(var(--cn-radius-lg) - var(--cn-space-1));
+  color: var(--cn-text);
+  cursor: pointer;
+}
+.cn-combobox-option[data-focused="true"] {
+  background: var(--cn-accent-soft);
+  color: var(--cn-accent-ink);
+}
+.cn-combobox-option[data-pressed="true"] {
+  background: var(--cn-accent-soft);
+  color: var(--cn-accent-ink);
+  box-shadow: inset 0 0 0 2px var(--cn-accent-ink);
+}
+.cn-combobox-option[data-selected="true"] {
+  font-weight: 600;
+}
+.cn-combobox-option[data-disabled="true"] {
+  color: var(--cn-text-muted);
+  cursor: not-allowed;
+}
+.cn-combobox-check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--cn-space-6);
+  min-height: calc(var(--cn-control-h-sm) - 2 * var(--cn-space-2));
+  color: currentColor;
+}
+.cn-combobox-option-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc(var(--cn-control-h-sm) - 2 * var(--cn-space-2));
+}
+.cn-combobox-option-label {
+  overflow-wrap: anywhere;
+}
+.cn-combobox-option-description {
+  font-size: var(--cn-text-sm);
+  font-weight: 400;
+  color: var(--cn-text-muted);
+}
+.cn-combobox-option[data-focused="true"] .cn-combobox-option-description {
+  color: inherit;
+}
+.cn-combobox-message {
+  display: flex;
+  align-items: center;
+  gap: var(--cn-space-3);
+  padding: var(--cn-space-3) var(--cn-space-4);
+  font-size: var(--cn-text-sm);
+  color: var(--cn-text-muted);
+  overflow-wrap: anywhere;
+}
+.cn-combobox-message[data-tone="danger"] {
+  color: var(--cn-danger);
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .cn-combobox-group {
+    min-height: var(--cn-touch-target);
+    padding-inline-end: 0;
+  }
+  .cn-combobox-button {
+    width: var(--cn-touch-target);
+    height: var(--cn-touch-target);
+  }
+  .cn-combobox-option {
+    min-height: var(--cn-touch-target);
+    align-items: center;
+  }
+  .cn-combobox-retry {
+    min-height: var(--cn-touch-target);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cn-combobox-group { transition: none; }
+}
