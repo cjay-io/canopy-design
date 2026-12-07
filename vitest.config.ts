@@ -5,7 +5,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { chromium } from 'playwright';
 import { defineConfig } from 'vitest/config';
 
-const alias = { '@cjay-io/canopy': fileURLToPath(new URL('./src/index.ts', import.meta.url)) };
+const alias = { '@canopy-design/react': fileURLToPath(new URL('./src/index.ts', import.meta.url)) };
 
 function resolveChromiumPath(): string | undefined {
   if (existsSync(chromium.executablePath())) return undefined;

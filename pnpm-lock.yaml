@@ -72,7 +72,7 @@ importers:
 
   packages/blocks:
     dependencies:
-      '@cjay-io/canopy':
+      '@canopy-design/react':
         specifier: workspace:^
         version: link:../..
       react:
@@ -84,7 +84,7 @@ importers:
 
   packages/rich-text:
     dependencies:
-      '@cjay-io/canopy':
+      '@canopy-design/react':
         specifier: workspace:^
         version: link:../..
       '@tiptap/extension-image':

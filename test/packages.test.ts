@@ -15,13 +15,13 @@ describe('optional package boundaries', () => {
   it('gives each optional package its own build and public CSS', () => {
     for (const [folder, css] of [['rich-text', 'rich-text.css'], ['blocks', 'blocks.css']]) {
       const pkg = manifest(`packages/${folder}/package.json`);
-      expect(pkg.name).toBe(`@cjay-io/canopy-${folder}`);
+      expect(pkg.name).toBe(`@canopy-design/${folder}`);
       expect(pkg.private).not.toBe(true);
-      expect(pkg.peerDependencies['@cjay-io/canopy']).toBe('workspace:^');
+      expect(pkg.peerDependencies['@canopy-design/react']).toBe('workspace:^');
       expect(pkg.exports['.'].default).toBe('./dist/index.js');
       expect(pkg.exports[`./${css}`]).toBe(`./dist/${css}`);
       expect(pkg.scripts.build).toBeTruthy();
-      expect(pkg.publishConfig.registry).toBe('https://npm.pkg.github.com');
+      expect(pkg.publishConfig).toEqual({ access: 'public', registry: 'https://registry.npmjs.org/' });
     }
     expect(Object.keys(manifest('packages/rich-text/package.json').dependencies)).toHaveLength(7);
   });

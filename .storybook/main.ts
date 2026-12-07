@@ -9,7 +9,7 @@ const config: StorybookConfig = {
   core: { disableTelemetry: true },
   // Use one source instance of the provider across workspace packages.
   viteFinal: (config) => mergeConfig(config, {
-    resolve: { alias: { '@cjay-io/canopy': fileURLToPath(new URL('../src/index.ts', import.meta.url)) } },
+    resolve: { alias: { '@canopy-design/react': fileURLToPath(new URL('../src/index.ts', import.meta.url)) } },
   }),
 };
 

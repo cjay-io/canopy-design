@@ -4,7 +4,7 @@ The before-code proposal was posted on CANDES-62 before implementation. `DatePic
 
 ## Public API and value contract
 
-Core (`@cjay-io/canopy`) exports `DatePicker`, `DatePickerProps`, `toIsoDate` and `fromIsoDate`.
+Core (`@canopy-design/react`) exports `DatePicker`, `DatePickerProps`, `toIsoDate` and `fromIsoDate`.
 
 | Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
