@@ -127,6 +127,7 @@ export const AccountWithoutSync: Story = {
     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', minHeight: 420, padding: 10 }}>
       <Sidebar
         brandHref="#"
+        label="Account with detail"
         footer={
           <AccountMenu
             name="Sam Rivera"
@@ -145,6 +146,7 @@ export const AccountWithoutSync: Story = {
       </Sidebar>
       <Sidebar
         brandHref="#"
+        label="Account name only"
         footer={
           <AccountMenu
             name="Sam Rivera"
