@@ -24,13 +24,17 @@ export function initialsOf(nameOrEmail: string): string {
   return letters.toUpperCase() || '?';
 }
 
-/** The avatar inside a ring that shows sync: solid, dashed warning, grey, or a badge. */
-export function SyncAvatar({ name, sync, size = 30 }: { name: string; sync: SyncState; size?: number }) {
+/** The avatar inside a ring that shows sync: solid, dashed warning, grey, or a badge. Without sync, draws the avatar alone with no ring. */
+export function SyncAvatar({ name, sync, size = 30 }: { name: string; sync?: SyncState; size?: number }) {
+  const avatar = (
+    <span className="cn-avatar" style={{ width: size, height: size, borderRadius: '50%' }} aria-hidden={sync ? undefined : true}>
+      {initialsOf(name)}
+    </span>
+  );
+  if (!sync) return avatar;
   return (
     <span className="cn-avatar-ring" data-sync={sync} aria-hidden="true">
-      <span className="cn-avatar" style={{ width: size, height: size, borderRadius: '50%' }}>
-        {initialsOf(name)}
-      </span>
+      {avatar}
       {sync === 'signin' ? <span className="cn-avatar-badge">!</span> : null}
     </span>
   );
@@ -49,13 +53,14 @@ export interface MenuItem {
 
 export interface AccountMenuProps {
   name: string;
-  /** The second line under the name, such as "Synced just now". */
+  /** The second line under the name, such as "Synced just now" or a role. */
   detail?: string;
-  sync: SyncState;
+  /** Local sync state for the avatar ring and label. Omit for apps without local sync. */
+  sync?: SyncState;
   items: MenuItem[];
   /** footer: in the sidebar foot, opening upward. sheet: a phone tab, opening as a bottom sheet. bar: the avatar alone at the end of a `TopBar`, opening downward. */
   variant?: 'footer' | 'sheet' | 'bar';
-  /** The button's accessible name, before the sync state. */
+  /** The button's accessible name, before any sync state. */
   label?: string;
 }
 
@@ -112,7 +117,8 @@ export function AccountMenu({ name, detail, sync, items, variant = 'footer', lab
     e.preventDefault();
   }
 
-  const words = SYNC_WORDS[sync];
+  const words = sync ? SYNC_WORDS[sync] : undefined;
+  const subline = detail || words;
   return (
     <div className="cn-account" data-variant={variant}>
       <button
@@ -129,13 +135,13 @@ export function AccountMenu({ name, detail, sync, items, variant = 'footer', lab
         {variant === 'footer' ? (
           <span className="cn-account-text">
             <span className="cn-account-name">{name}</span>
-            <span className="cn-account-detail">{detail ?? words}</span>
-            <span className="cn-visually-hidden">{`, ${label}${detail ? `, ${words}` : ''}`}</span>
+            {subline ? <span className="cn-account-detail">{subline}</span> : null}
+            <span className="cn-visually-hidden">{`, ${label}${detail && words ? `, ${words}` : ''}`}</span>
           </span>
         ) : (
           // Name avatar-only buttons with visually hidden text instead of aria-label so the decorative
           // monogram inside SyncAvatar does not trip WCAG 2.5.3 label-content-name-mismatch.
-          <span className="cn-visually-hidden">{`${label}: ${name}, ${words}`}</span>
+          <span className="cn-visually-hidden">{words ? `${label}: ${name}, ${words}` : `${label}: ${name}`}</span>
         )}
       </button>
       {open ? (
