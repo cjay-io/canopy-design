@@ -4,7 +4,7 @@ The proposal summary was posted to CANDES-58 before implementation. Popover is a
 
 ## Exports and public API
 
-Core exports two components from `@cjay-io/canopy`:
+Core exports two components from `@canopy-design/react`:
 
 - `Popover`: a button-triggered, labelled modal dialog panel built on `PopoverSurface`.
 - `PopoverSurface`: the reusable anchored portal surface underneath, consumed by `Popover` and designed for upcoming `Combobox` listboxes and `DatePicker` calendars that supply their own trigger, state, role, and focus behavior.

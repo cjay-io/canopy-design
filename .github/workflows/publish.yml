@@ -1,9 +1,12 @@
 name: Publish
 
-# Publishes core and both optional packages to GitHub Packages. A vX.Y.Z tag publishes that
-# version; a manual run publishes the version in package.json from the chosen branch.
-# Apps in the org read it with their own GITHUB_TOKEN once the package grants their
-# repository read access (README, "Use it in an app").
+# Publishes @canopy-design/react, @canopy-design/rich-text and @canopy-design/blocks to the
+# public npm registry. A vX.Y.Z tag publishes that version; a manual run publishes the version
+# in package.json from the chosen branch.
+#
+# No npm token: each package trusts this workflow as its publisher (npm trusted publishing,
+# OIDC). npm accepts OIDC only from GitHub-hosted runners, so this job does not use Blacksmith.
+# When the repository is public, npm adds a provenance statement to every version on its own.
 on:
   push:
     tags: ["v*"]
@@ -15,11 +18,11 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 jobs:
   publish:
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,8 +30,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://npm.pkg.github.com
-          scope: "@cjay-io"
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - run: npm install -g npm@^11.5.1
       - name: Tag matches package.json
         if: github.ref_type == 'tag'
         run: |
@@ -39,10 +43,19 @@ jobs:
             exit 1
           fi
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
       - run: pnpm check:pack
-      - run: pnpm -r --include-workspace-root publish --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # pnpm pack turns workspace:^ peers into real version ranges; npm then publishes each
+      # tarball with OIDC. Core goes first so the siblings' peer range already resolves.
+      - name: Publish to npm
+        run: |
+          mkdir -p "$RUNNER_TEMP/packs"
+          for dir in . packages/rich-text packages/blocks; do
+            (cd "$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/packs" >/dev/null)
+          done
+          for name in canopy-design-react canopy-design-rich-text canopy-design-blocks; do
+            npm publish "$RUNNER_TEMP"/packs/${name}-*.tgz --access public
+          done

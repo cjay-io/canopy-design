@@ -11,7 +11,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "paths": {
-      "@cjay-io/canopy": [
+      "@canopy-design/react": [
         "./src/index.ts"
       ]
     }

@@ -18,25 +18,21 @@ The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Cano
 
 ## Use it in an app
 
-Canopy ships as compiled ES modules with type declarations, published to GitHub Packages as `@cjay-io/canopy`. Any React 19 app can use it, with or without TypeScript or Vite. Every module starts with `'use client'`, so React Server Component frameworks such as the Next.js App Router treat Canopy as client code.
+Canopy ships as compiled ES modules with type declarations, published on the public npm registry as `@canopy-design/react`. It is MIT licensed. Any React 19 app can use it, with or without TypeScript or Vite. Every module starts with `'use client'`, so React Server Component frameworks such as the Next.js App Router treat Canopy as client code.
 
-1. Point the `@cjay-io` scope at GitHub Packages. Add an `.npmrc` next to the app's `package.json`:
-
-   ```
-   @cjay-io:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-   ```
-
-2. Add it, pinned to a version. Apps import it as `@cjaymartin/canopy`, so install it under that name:
+1. Add it. No `.npmrc`, token or registry setup is needed:
 
    ```
-   pnpm add "@cjaymartin/canopy@npm:@cjay-io/canopy@0.1.0"
+   pnpm add @canopy-design/react
    ```
 
-   The package is private to the cjay-io org. Nothing needs a token secret:
+   npm and yarn work the same way (`npm install @canopy-design/react`).
 
-   - **On your machine:** let the GitHub CLI read packages once with `gh auth refresh -h github.com -s read:packages`. Then run `export NODE_AUTH_TOKEN=$(gh auth token)` before `pnpm install`.
-   - **In GitHub Actions:** give the job `permissions: packages: read`, and set `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` on the install step. The built-in token can read the package once the app's repo has been granted access. To grant it, open the [package settings](https://github.com/orgs/cjay-io/packages/npm/canopy/settings). Under **Manage Actions access**, click **Add repository**, pick the app and choose the **Read** role. Do this once per app.
+2. Add the optional packages only if the app uses them (see [Packages](#packages)):
+
+   ```
+   pnpm add @canopy-design/rich-text @canopy-design/blocks
+   ```
 
 3. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
 
@@ -44,13 +40,13 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
    ```tsx
    // src/brand.ts: the only place the app's look is decided
-   import type { AppBrand } from '@cjaymartin/canopy';
+   import type { AppBrand } from '@canopy-design/react';
    export const BRAND: AppBrand = { name: 'tailorleaf', accent: '#4E7D1E', glyph: <StitchedLeaf /> };
    ```
 
    ```tsx
-   import '@cjaymartin/canopy/canopy.css';
-   import { AppShell, Canopy, NavGroup, NavItem, PageHeader, Sidebar } from '@cjaymartin/canopy';
+   import '@canopy-design/react/canopy.css';
+   import { AppShell, Canopy, NavGroup, NavItem, PageHeader, Sidebar } from '@canopy-design/react';
    import { BRAND } from './brand';
 
    export function App() {
@@ -77,38 +73,33 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
-### Packages and the post-split migration
+### Packages
 
 The pnpm workspace has three separately built and published packages. The repository root is core; the optional packages live under `packages/`.
 
 | Package | What it provides | CSS import |
 | --- | --- | --- |
-| `@cjay-io/canopy` | Core components, icons, tokens and the brand provider; no Tiptap dependencies | `@cjay-io/canopy/canopy.css` |
-| `@cjay-io/canopy-rich-text` | `RichTextField`, `RichText`, `AttachedFiles`, their types, `formatBytes`, `filesOf` and `safeImageUrl`; owns all seven Tiptap dependencies | `@cjay-io/canopy-rich-text/rich-text.css` |
-| `@cjay-io/canopy-blocks` | All public-site components, including `Screenshot` and `SiteShowcase`, and their types | `@cjay-io/canopy-blocks/blocks.css` |
+| `@canopy-design/react` | Core components, icons, tokens and the brand provider; no Tiptap dependencies | `@canopy-design/react/canopy.css` |
+| `@canopy-design/rich-text` | `RichTextField`, `RichText`, `AttachedFiles`, their types, `formatBytes`, `filesOf` and `safeImageUrl`; owns all seven Tiptap dependencies | `@canopy-design/rich-text/rich-text.css` |
+| `@canopy-design/blocks` | All public-site components, including `Screenshot` and `SiteShowcase`, and their types | `@canopy-design/blocks/blocks.css` |
 
-Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it. These GitHub Packages names remain in use until the public npm scope described in [the charter](docs/charter.md) is available.
-
-**Git-pinned consumers (such as Supportress, Tickoff and Tailorleaf):** before upgrading past the package split (`CANDES-22`, commit `d19b49d`), replace any git dependency pinned to a commit or tag with published registry packages if your app uses rich text or public-site blocks. A git install points only at the root `@cjay-io/canopy` package and cannot install the sibling packages or resolve their `workspace:^` peers. Core-only consumers may pin a post-split commit directly (or adopt the next release). Existing pre-split git pins keep working at their old commits. Because `0.3.0` (`cd8ced3`) was already published pre-split and GitHub Packages versions cannot be republished, the split packages (including `AttributionLink`) ship together in the next release (for example `0.4.0`):
-
-```sh
-pnpm add @cjay-io/canopy@0.4.0
-# Add only what the app uses:
-pnpm add @cjay-io/canopy-rich-text@0.4.0 @cjay-io/canopy-blocks@0.4.0
-```
-
-Change all core imports from `@cjaymartin/canopy` to `@cjay-io/canopy`, including CSS and token imports, then remove the old dependency with `pnpm remove @cjaymartin/canopy`. Use the canonical core name for the siblings' peer dependency and keep a single core instance for the brand provider.
+Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it.
 
 ```tsx
-import '@cjay-io/canopy/canopy.css';
-import '@cjay-io/canopy-rich-text/rich-text.css';
-import '@cjay-io/canopy-blocks/blocks.css';
-import { Canopy, Button } from '@cjay-io/canopy';
-import { RichTextField, RichText, AttachedFiles, type InlineImage } from '@cjay-io/canopy-rich-text';
-import { Hero, SiteHeader, SiteShowcase, Screenshot } from '@cjay-io/canopy-blocks';
+import '@canopy-design/react/canopy.css';
+import '@canopy-design/rich-text/rich-text.css';
+import '@canopy-design/blocks/blocks.css';
+import { Canopy, Button } from '@canopy-design/react';
+import { RichTextField, RichText, AttachedFiles, type InlineImage } from '@canopy-design/rich-text';
+import { Hero, SiteHeader, SiteShowcase, Screenshot } from '@canopy-design/blocks';
 ```
 
-Move rich-text and public-site imports (including types and helpers) out of the old core import; component props are unchanged. Keep one core CSS import, and add the optional CSS wherever those components render. An app using neither optional package needs only core. Grant each app repository Read access to all packages it installs under each package's **Manage Actions access**, using the same registry and token setup above. Publish the split release before updating app dependencies; these commands describe the target release, not packages already available.
+**Moving from the private package.** Before 0.5.0, Canopy was installed from the private git repository (`@cjaymartin/canopy`) or from GitHub Packages (`@cjay-io/canopy`, `@cjay-io/canopy-rich-text`, `@cjay-io/canopy-blocks`), which needed a read token. To move:
+
+1. Replace the old dependency with `pnpm remove @cjaymartin/canopy && pnpm add @canopy-design/react` (and the optional packages the app uses).
+2. Change every import, including CSS and token imports, from `@cjaymartin/canopy` or `@cjay-io/canopy` to `@canopy-design/react`. Rich-text and public-site components now come from `@canopy-design/rich-text` and `@canopy-design/blocks`; their props are unchanged.
+3. Remove the `@cjay-io` lines from `.npmrc`, any step that gives git or the registry a Canopy token, and the token secret itself.
+
 
 ## Rules for building on Canopy
 
@@ -170,7 +161,7 @@ In code, `deriveAccent(accent, theme)` returns the OKLCH tints for `'light'` (de
 Add this test to the app, so a later change to the accent cannot break contrast:
 
 ```ts
-import { checkAccent } from '@cjaymartin/canopy';
+import { checkAccent } from '@canopy-design/react';
 import { BRAND } from '../src/brand';
 
 it('keeps the accent readable', () => {
@@ -208,7 +199,7 @@ If an app genuinely needs one of these, change Canopy so every app gets it: open
 
 ## Component catalog
 
-Core entries are exported from `@cjay-io/canopy`; rich text and public-site entries come from the optional packages named below. Props are typed and documented in the source, and each component's story shows it in use.
+Core entries are exported from `@canopy-design/react`; rich text and public-site entries come from the optional packages named below. Props are typed and documented in the source, and each component's story shows it in use.
 
 ### Root and shell
 
@@ -257,7 +248,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Forms
 
-`RichTextField` and `AttachedFiles` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`RichTextField` and `AttachedFiles` come from `@canopy-design/rich-text`; the other entries come from core.
 
 | Component | Use it for |
 | --- | --- |
@@ -282,7 +273,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Content
 
-`RichText` comes from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`RichText` comes from `@canopy-design/rich-text`; the other entries come from core.
 
 | Component | Use it for |
 | --- | --- |
@@ -403,7 +394,7 @@ avoid announcing the same event through another live region. Place actions outsi
 the message body with `action`. See **Feedback / Banner** for the complete state
 matrix, data examples and keyboard demonstrations.
 
-### Public site (`@cjay-io/canopy-blocks`)
+### Public site (`@canopy-design/blocks`)
 
 For an app's own marketing pages. They use no browser code, so a static site generator can render them at build time (wrap the page in one `<Canopy>` so the brand reaches every piece).
 
@@ -421,7 +412,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `SiteFooter` | The mark and a `note`, then `groups` of links. |
 | `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Marketing buttons stand 44px tall; `size="lg"` stands 48px tall for heroes. |
 
-**Migration notes (`@cjay-io/canopy-blocks`):**
+**Migration notes (`@canopy-design/blocks`):**
 - Every existing export and prop continues to work without breaking changes.
 - `eyebrow` on `Hero`, `SiteSection` and `SiteShowcase` is **deprecated**: Canopy avoids announcing labels above headings. Existing callers still render cleanly; when updating a page, fold the plain label into `title` or put any real fact in `lead` or `note`.
 - `FeatureGrid` now renders horizontal Canopy rows led by tilted tiles instead of equal bordered cards (avoiding nested cards inside `SiteSection`). You can keep importing `FeatureGrid` or switch to the `FeatureList` alias.
@@ -429,7 +420,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### Helpers
 
-`formatBytes`, `filesOf` and `safeImageUrl` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`formatBytes`, `filesOf` and `safeImageUrl` come from `@canopy-design/rich-text`; the other entries come from core.
 
 | Export | Use it for |
 | --- | --- |
@@ -572,7 +563,7 @@ pnpm build       # builds core, then both optional packages to their own dist/
 pnpm check:pack  # installs tarballs outside the workspace; checks core alone and both siblings
 ```
 
-Each package publishes only its own `dist/`, README and license. Stories, tests and the demo import source directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc`, adds `'use client'` and copies each package's CSS (plus the core tokens). `pnpm --filter @cjay-io/canopy-rich-text build` or `pnpm --filter @cjay-io/canopy-blocks build` builds one sibling after core has been built. Each package also rebuilds itself on pack.
+Each package publishes only its own `dist/`, README and license. Stories, tests and the demo import source directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc`, adds `'use client'` and copies each package's CSS (plus the core tokens). `pnpm --filter @canopy-design/rich-text build` or `pnpm --filter @canopy-design/blocks build` builds one sibling after core has been built. Each package also rebuilds itself on pack.
 
 `scripts/pack-check.mjs` installs the core tarball alone and rejects any Tiptap in its installed dependency tree, then installs all three tarballs together. It checks server rendering, shared branding, CSS exports, and types under both `NodeNext` and `Bundler`.
 
@@ -595,9 +586,9 @@ One-time setup:
 Bump `version` in all three package manifests together on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
 
 ```
-git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
+git fetch origin && git tag v0.5.0 origin/main && git push origin v0.5.0
 ```
 
-Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages separately to GitHub Packages with the workflow's own token. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
+Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages to npm. It holds no npm token: each package names this workflow as its trusted publisher, and npm checks the workflow's OIDC identity instead. npm accepts that only from GitHub-hosted runners, so the publish job runs on `ubuntu-latest`. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.

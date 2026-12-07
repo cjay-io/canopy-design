@@ -40,13 +40,13 @@ Checked on 2026-11-02 against registry.npmjs.org:
 
 Why a scope: "Canopy" is a common word, so a scope keeps every package under one owner and leaves room for `rich-text`, `blocks` and `icons`. The `@canopy-design` org must be created on npmjs.com by a person before the first publish. A trademark search on "Canopy" for software is also a person's job and should happen before the announcement.
 
-Until then the package stays `@cjay-io/canopy` on GitHub Packages, and the apps keep importing it as `@cjaymartin/canopy`.
+The `@canopy-design` org exists on npm (CANDES-23), and from 0.5.0 the packages publish there publicly with npm trusted publishing from `publish.yml` (CANDES-69). The earlier private names (`@cjay-io/canopy` on GitHub Packages, `@cjaymartin/canopy` from git) are retired.
 
 ## License
 
 **Decided:** MIT. It is the license used by MUI, Radix, Chakra, Mantine and React Aria, so companies can adopt Canopy without a legal review. The fonts (Bricolage Grotesque and Figtree) are under the SIL Open Font License and are loaded from Google Fonts, not bundled, so they add no terms.
 
-`LICENSE` holds the MIT text and `package.json` says `"license": "MIT"`. The package is still published only to the private GitHub Packages registry until the `@canopy-design` npm org exists.
+`LICENSE` holds the MIT text and `package.json` says `"license": "MIT"`. The packages are published publicly on npm under the `@canopy-design` scope.
 
 ## Theming
 

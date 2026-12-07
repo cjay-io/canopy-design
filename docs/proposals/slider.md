@@ -4,7 +4,7 @@ The before-code proposal was posted on CANDES-59 before implementation. `Slider`
 
 ## Public API and state ownership
 
-`Slider` exports `Slider` and `SliderProps` from core (`@cjay-io/canopy`).
+`Slider` exports `Slider` and `SliderProps` from core (`@canopy-design/react`).
 
 | Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
