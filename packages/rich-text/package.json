@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -14,13 +14,15 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cjay-io/canopy-design.git"
+    "url": "git+https://github.com/cjay-io/canopy-design.git",
+    "directory": "packages/rich-text"
   },
-  "name": "@cjay-io/canopy-rich-text",
+  "name": "@canopy-design/rich-text",
   "description": "Optional Canopy rich-text components.",
   "exports": {
     ".": {
@@ -35,7 +37,7 @@
     "prepack": "node ../../scripts/build.mjs ."
   },
   "peerDependencies": {
-    "@cjay-io/canopy": "workspace:^",
+    "@canopy-design/react": "workspace:^",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -47,5 +49,18 @@
     "@tiptap/pm": "^3.32.0",
     "@tiptap/react": "^3.32.0",
     "@tiptap/starter-kit": "^3.32.0"
-  }
+  },
+  "homepage": "https://github.com/cjay-io/canopy-design#readme",
+  "bugs": {
+    "url": "https://github.com/cjay-io/canopy-design/issues"
+  },
+  "author": "CJay Martin",
+  "keywords": [
+    "react",
+    "design-system",
+    "components",
+    "accessible",
+    "tokens",
+    "canopy"
+  ]
 }

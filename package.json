@@ -1,6 +1,6 @@
 {
-  "name": "@cjay-io/canopy",
-  "version": "0.4.0",
+  "name": "@canopy-design/react",
+  "version": "0.5.0",
   "description": "Canopy core: shared tokens, CSS and React components, without optional editors or marketing blocks.",
   "license": "MIT",
   "type": "module",
@@ -27,7 +27,8 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "repository": {
     "type": "git",
@@ -71,5 +72,18 @@
     "@internationalized/date": "^3.12.4",
     "react-aria": "^3.54.0",
     "react-stately": "^3.52.0"
-  }
+  },
+  "homepage": "https://github.com/cjay-io/canopy-design#readme",
+  "bugs": {
+    "url": "https://github.com/cjay-io/canopy-design/issues"
+  },
+  "author": "CJay Martin",
+  "keywords": [
+    "react",
+    "design-system",
+    "components",
+    "accessible",
+    "tokens",
+    "canopy"
+  ]
 }

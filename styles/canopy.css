@@ -1,4 +1,4 @@
-/* Canopy components. Import once: `import '@cjaymartin/canopy/canopy.css'`. Load the fonts from tokens.json googleFontsHref. */
+/* Canopy components. Import once: `import '@canopy-design/react/canopy.css'`. Load the fonts from tokens.json googleFontsHref. */
 @import "./tokens.css";
 
 .cn-root, :where(.cn-root) *, :where(.cn-root) *::before, :where(.cn-root) *::after { box-sizing: border-box; }
