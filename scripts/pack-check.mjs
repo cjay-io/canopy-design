@@ -59,6 +59,9 @@ assert(tooltipHtml.includes('Named trigger') && !tooltipHtml.includes('role="too
 assert.equal(typeof core.Slider, 'function');
 const sliderHtml = renderToString(h(core.Slider, { label: 'Volume', min: 10, max: 90, step: 5, defaultValue: 45, name: 'volume', formatValue: (v) => v + '%' }));
 assert(sliderHtml.includes('Volume') && sliderHtml.includes('type="range"') && sliderHtml.includes('value="45"') && sliderHtml.includes('45%</output>'));
+assert.equal(typeof core.Combobox, 'function');
+const comboHtml = renderToString(h(core.Combobox, { label: 'City', options: [{ id: 'lis', label: 'Lisbon' }, { id: 'lon', label: 'London' }], defaultValue: 'lon', name: 'city' }));
+assert(comboHtml.includes('City') && comboHtml.includes('role="combobox"') && comboHtml.includes('value="London"') && comboHtml.includes('value="lon"') && !comboHtml.includes('role="listbox"'));
 assert.equal(typeof core.DatePicker, 'function');
 const dateHtml = renderToString(h(core.DatePicker, { label: 'Start date', defaultValue: '2024-02-29', name: 'start', locale: 'en-GB' }));
 assert(dateHtml.includes('Start date') && dateHtml.includes('role="spinbutton"') && dateHtml.includes('value="2024-02-29"') && dateHtml.includes('aria-haspopup="dialog"') && !dateHtml.includes('role="dialog"'));

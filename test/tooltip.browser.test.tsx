@@ -51,10 +51,13 @@ it('focus describes an already named control; Escape preserves focus and caller 
 
 it('waits on first hover, stays during close delay and pointer travel to help, and warms the next trigger', async () => {
   await render(<><Tooltip delay={800} closeDelay={500} content="First help" trigger={(props, ref) => <Button {...props} ref={ref}>First</Button>} /><Tooltip delay={800} closeDelay={500} content="Second help" trigger={(props, ref) => <Button {...props} ref={ref}>Second</Button>} /><span data-outside>Outside</span></>);
-  // Allow React Stately's shared cooldown from the preceding test to expire.
-  await pause(550);
   const [first, second] = host.querySelectorAll('button');
+  // Move the pointer off the triggers first: a cursor parked at top-left by an
+  // earlier test file lands on First at mount, so hovering Outside afterward
+  // fires hover-end and starts React Stately's 500ms closeDelay. Pause after
+  // parking so both that closeDelay and the prior test's 500ms cooldown expire.
   await userEvent.hover(host.querySelector('[data-outside]')!);
+  await pause(600);
   await userEvent.hover(first!);
   expect(tip()).toBeNull();
   await expect.poll(() => tip()?.textContent).toBe('First help');
