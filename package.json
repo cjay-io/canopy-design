@@ -1,6 +1,6 @@
 {
   "name": "@cjay-io/canopy",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Canopy core: shared tokens, CSS and React components, without optional editors or marketing blocks.",
   "license": "MIT",
   "type": "module",
