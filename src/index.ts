@@ -21,3 +21,4 @@ export * from './icons.js';
 export * from './color.js';
 export { cx } from './cx.js';
 export * from './sortable-table.js';
+export * from './chat.js';

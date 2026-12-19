@@ -293,6 +293,12 @@ Core entries are exported from `@canopy-design/react`; rich text and public-site
 | `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. Use `Breadcrumbs` for hierarchical location. |
 | `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
+| `ChatPanel` | An agent conversation: optional `header`, a transcript that stays pinned to the newest words while streaming unless the person scrolls up ("Jump to latest" brings them back), an `empty` state and a `composer`. A screen reader hears each assistant message once it is complete, never every streamed word. With `working`, Escape anywhere in the panel calls `onInterrupt` (and a `SidePanel` around it stays open). `layout="docked"` for a narrow column beside a page. Give it a height. |
+| `ChatMessage` | One turn: `from` `person`, `assistant` or `system` (a quiet notice), `author`, `time`, `streaming` (a caret, and the announcement waits), `copyText` for a Copy button, and `error` with `onRetry`. Pass `RichText` as children for an assistant's Markdown. |
+| `ToolCallCard` | One tool call the agent made: `name`, a `summary` of its arguments, `status` (`running`, `done`, `failed`, `approval`) and the result folded inside. With `approval`, `onApprove` and `onReject` add buttons named for the action. |
+| `ChatComposer` | The message box: Enter sends, Shift+Enter breaks the line, `attachments` above, `tools` below, and Send becomes Stop (`onInterrupt`) while `working`; the person can keep typing and `onSend` still runs, so the app queues or interrupts. `renderField={(f) => <RichTextField {...f} tools="basic" />}` uses the rich-text field. `dictation` adds the microphone. |
+| `SuggestedPrompts` | A row of starting prompts as buttons, for an empty chat or after a reply. |
+| `useDictation`, `DictationButton`, `DictationStatusText`, `webSpeechDictation` | Dictation: the Web Speech API where the browser has it, or your own `DictationAdapter` (`isSupported`, `start(handlers)` returning `{ stop }`) for server transcription. Shows the words heard so far, and says what to do when the microphone is blocked or the browser cannot dictate. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
 | `Kbd` | A key cap, such as the K in ⌘K. |
@@ -484,6 +490,31 @@ For an app's own marketing pages. They use no browser code, so a static site gen
     </Stack>
   ))}
 </Conversation>
+```
+
+### An agent chat
+
+```tsx
+<ChatPanel
+  label="Conversation with the assistant"
+  working={working}
+  onInterrupt={stop}
+  empty={<SuggestedPrompts prompts={prompts} onPick={send} />}
+  composer={
+    <ChatComposer value={draft} onChange={setDraft} onSend={() => send(draft)} working={working} onInterrupt={stop} dictation
+      renderField={(f) => <RichTextField {...f} tools="basic" rows={1} maxRows={8} />} />
+  }
+>
+  {turns.map((t) =>
+    t.kind === 'tool' ? (
+      <ToolCallCard key={t.id} name={t.name} summary={t.summary} status={t.status} onApprove={() => approve(t.id)} onReject={() => reject(t.id)}>{t.result}</ToolCallCard>
+    ) : (
+      <ChatMessage key={t.id} from={t.from} author={t.from === 'person' ? 'You' : 'Assistant'} time={t.time} streaming={t.streaming} copyText={t.text}>
+        {t.from === 'assistant' ? <RichText value={t.text} /> : t.text}
+      </ChatMessage>
+    ),
+  )}
+</ChatPanel>
 ```
 
 ### On a phone
