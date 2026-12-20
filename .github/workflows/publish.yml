@@ -1,15 +1,17 @@
 name: Publish
 
 # Publishes @canopy-design/react, @canopy-design/rich-text and @canopy-design/blocks to the
-# public npm registry. A vX.Y.Z tag publishes that version; a manual run publishes the version
-# in package.json from the chosen branch.
+# public npm registry. A release tag (X.Y.Z or vX.Y.Z) publishes that version; a manual run
+# publishes the version in package.json from the chosen branch.
 #
 # No npm token: each package trusts this workflow as its publisher (npm trusted publishing,
-# OIDC). npm accepts OIDC only from GitHub-hosted runners, so this job does not use Blacksmith.
-# When the repository is public, npm adds a provenance statement to every version on its own.
+# OIDC). Do not pass registry-url to actions/setup-node, because its placeholder NODE_AUTH_TOKEN
+# in .npmrc suppresses npm's OIDC exchange. npm accepts OIDC only from GitHub-hosted runners,
+# so this job does not use Blacksmith. When the repository is public, npm adds a provenance
+# statement to every version on its own.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "[0-9]*"]
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +32,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
       - run: npm install -g npm@^11.5.1
       - name: Tag matches package.json
@@ -38,7 +39,7 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           node --input-type=module -e "import fs from 'node:fs'; const version = JSON.parse(fs.readFileSync('package.json')).version; for (const name of ['rich-text', 'blocks']) { if (JSON.parse(fs.readFileSync('packages/' + name + '/package.json')).version !== version) throw new Error(name + ' version differs from core'); }"
-          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+          if [ "${GITHUB_REF_NAME}" != "${version}" ] && [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
             exit 1
           fi
@@ -52,6 +53,7 @@ jobs:
       # tarball with OIDC. Core goes first so the siblings' peer range already resolves.
       - name: Publish to npm
         run: |
+          unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
           mkdir -p "$RUNNER_TEMP/packs"
           for dir in . packages/rich-text packages/blocks; do
             (cd "$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/packs" >/dev/null)

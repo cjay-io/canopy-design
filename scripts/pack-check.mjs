@@ -72,6 +72,12 @@ assert(popoverHtml.includes('Open filters') && popoverHtml.includes('aria-haspop
 const sortableHtml = renderToString(h(core.SortableTable, { label: 'Packed rows', columns: [{ key: 'n', label: 'Name', sortable: true, value: (r) => r.n }], rows: [{ n: 'Item 10' }, { n: 'Item 2' }], getRowKey: (r) => r.n, defaultSortDescriptor: { column: 'n', direction: 'ascending' } }));
 assert(sortableHtml.includes('role="grid"') && sortableHtml.includes('aria-sort="ascending"') && sortableHtml.indexOf('Item 2') < sortableHtml.indexOf('Item 10'));
 assert.deepEqual(core.sortRows([{ v: 2 }, { v: 1 }], [{ key: 'v', label: 'V', value: (r) => r.v }], { column: 'v', direction: 'ascending' }).map((r) => r.v), [1, 2]);
+assert.equal(typeof core.ChatPanel, 'function');
+assert.equal(typeof core.ToolCallCard, 'function');
+assert.equal(typeof core.ChatComposer, 'function');
+assert.equal(typeof core.useDictation, 'function');
+const chatHtml = renderToString(h(core.Canopy, { brand: { name: 'Pack chat', accent: '#1A7F53' } }, h(core.ChatPanel, { label: 'Conversation', composer: h(core.ChatComposer, { value: '', onChange() {}, onSend() {}, dictation: true }) }, h(core.ToolCallCard, { name: 'Search ledger', status: 'done' }))));
+assert(chatHtml.includes('cn-chat') && chatHtml.includes('Search ledger') && chatHtml.includes('cn-chat-composer'));
 assert(import.meta.resolve('react-aria') && import.meta.resolve('react-stately'));
 assert(html.includes('Save') && html.includes('cn-root') && html.includes('cn-breadcrumbs') && html.includes('cn-pagination') && html.includes('cn-banner') && html.includes('Packed banner body') && html.includes('aria-current="page"') && html.includes('cn-attribution') && html.includes('Powered by Example') && html.includes('cn-flow') && html.includes('Start step') && html.includes('Check target'));
 assert.equal(core.layoutFlow([{ id: 'a', title: 'Start' }, { id: 'b', title: 'End' }], [{ from: 'a', to: 'b' }], 'a').layerCount, 2);
@@ -113,12 +119,12 @@ import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 for (const key of ${JSON.stringify(cssExports)}) assert(readFileSync(require.resolve('${pkg.name}/' + key.slice(2)), 'utf8').length > 0);`);
   }
-  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, type TooltipProps, type SliderProps, type BannerProps, type PopoverProps, type PopoverSurfaceProps, type PaginationProps, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
+  writeFileSync(join(work, 'types.ts'), `import { Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, ChatPanel, ToolCallCard, ChatComposer, useDictation, type TooltipProps, type SliderProps, type BannerProps, type PopoverProps, type PopoverSurfaceProps, type PaginationProps, type ChatPanelProps, type ToolCallCardProps, type ChatComposerProps, type DictationControls, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, type AppBrand, type BreadcrumbsProps, type BreadcrumbItem, type AttributionLinkProps, type AttributionLinkHtmlOptions, type FlowDiagramProps, type FlowNode, type FlowEdge, type FlowLayout } from '${packages[0].name}';
 import { Hero, type HeroProps } from '${packages[1].name}';
 import { RichTextField, type RichTextFieldProps } from '${packages[2].name}';
 const brand: AppBrand = { name: 'Types', accent: '#1A7F53' };
-export const ok = [Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
-export type Props = BannerProps | TooltipProps | SliderProps | PopoverProps | PopoverSurfaceProps | PaginationProps | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
+export const ok = [Canopy, Button, Breadcrumbs, Pagination, Banner, Tooltip, Slider, Popover, PopoverSurface, ChatPanel, ToolCallCard, ChatComposer, useDictation, AttributionLink, attributionLinkHtml, FlowDiagram, layoutFlow, Hero, RichTextField, brand];
+export type Props = BannerProps | TooltipProps | SliderProps | PopoverProps | PopoverSurfaceProps | PaginationProps | ChatPanelProps | ToolCallCardProps | ChatComposerProps | DictationControls | BreadcrumbsProps | BreadcrumbItem | AttributionLinkProps | AttributionLinkHtmlOptions | FlowDiagramProps | FlowNode | FlowEdge | FlowLayout | HeroProps | RichTextFieldProps;`);
   for (const resolution of ['NodeNext', 'Bundler']) {
     writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
       target: 'ES2022', module: resolution === 'NodeNext' ? 'NodeNext' : 'ESNext', moduleResolution: resolution,
