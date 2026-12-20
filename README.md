@@ -614,12 +614,12 @@ One-time setup:
 
 ### Release
 
-Bump `version` in all three package manifests together on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
+Bump `version` in all three package manifests together on `develop`, merge `develop` to `main`, and tag the merge commit `X.Y.Z` or `vX.Y.Z`:
 
 ```
-git fetch origin && git tag v0.5.0 origin/main && git push origin v0.5.0
+git fetch origin && git tag 0.5.0 origin/main && git push origin 0.5.0
 ```
 
-Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages to npm. It holds no npm token: each package names this workflow as its trusted publisher, and npm checks the workflow's OIDC identity instead. npm accepts that only from GitHub-hosted runners, so the publish job runs on `ubuntu-latest`. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
+Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages to npm. It holds no npm token: each package names this workflow as its trusted publisher, and npm checks the workflow's OIDC identity instead (so `actions/setup-node` must not set `registry-url`, whose placeholder auth token would suppress OIDC). npm accepts that only from GitHub-hosted runners, so the publish job runs on `ubuntu-latest`. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.
