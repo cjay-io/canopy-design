@@ -11,6 +11,9 @@ export const Notices: Story = {
     <div style={{ display: 'grid', gap: 10, maxWidth: 560 }}>
       <Notice>Your changes are saved.</Notice>
       <Notice tone="accent" icon="sparkle">Three items look like duplicates. Review them before you continue.</Notice>
+      <Notice tone="info">Imports run in the background and appear here once ready.</Notice>
+      <Notice tone="success">Backup finished. All 24 items are synced.</Notice>
+      <Notice tone="warning">Storage is 90% full. Remove old exports to make room.</Notice>
       <Notice tone="danger">That did not save. Check your connection and try again.</Notice>
     </div>
   ),
@@ -86,6 +89,19 @@ export const Toasts: Story = {
       </>
     );
   },
+};
+
+export const ToastTones: Story = {
+  name: 'Toast tones',
+  render: () => (
+    <Stack gap={3} align="start">
+      <Toast action={<Button size="sm">Undo</Button>}>Moved 3 items to Done.</Toast>
+      <Toast tone="info">Sync started in the background.</Toast>
+      <Toast tone="success">Export ready to download.</Toast>
+      <Toast tone="warning">Offline: changes will sync when you reconnect.</Toast>
+      <Toast tone="danger" action={<Button size="sm">Retry</Button>}>Could not save changes.</Toast>
+    </Stack>
+  ),
 };
 
 export const Loading: Story = {

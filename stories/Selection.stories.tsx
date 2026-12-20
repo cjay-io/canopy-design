@@ -31,6 +31,20 @@ export const Tags: Story = {
   ),
 };
 
+export const Badges: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Badge>12 open</Badge>
+      <Badge tone="neutral">Draft</Badge>
+      <Badge tone="info">Syncing</Badge>
+      <Badge tone="success">Synced</Badge>
+      <Badge tone="warning">Expiring soon</Badge>
+      <Badge tone="danger">Failed</Badge>
+      <Badge tone="success" icon={false}>Verified</Badge>
+    </div>
+  ),
+};
+
 export const Checks: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>

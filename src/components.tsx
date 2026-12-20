@@ -445,8 +445,35 @@ export function Tag({ color, className, style, ...rest }: TagProps) {
   return <span className={cx('cn-tag', className)} style={{ ...(color ? { '--cn-tag': color } : {}), ...style } as CSSProperties} {...rest} />;
 }
 
-export function Badge({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span className={cx('cn-badge', className)} {...rest} />;
+export type StatusTone = 'success' | 'warning' | 'info' | 'danger';
+export type BadgeTone = 'accent' | 'neutral' | StatusTone;
+export type NoticeTone = 'neutral' | 'accent' | StatusTone;
+
+const STATUS_ICON: Record<StatusTone, IconName> = {
+  success: 'check',
+  warning: 'warning',
+  info: 'info',
+  danger: 'danger',
+};
+
+export function statusIconFor(tone: string): IconName | undefined {
+  return tone in STATUS_ICON ? STATUS_ICON[tone as StatusTone] : undefined;
+}
+
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+  tone?: BadgeTone;
+  /** Leading icon. Status tones show their matching icon by default; pass false when words alone carry the status. */
+  icon?: IconName | false;
+}
+
+export function Badge({ tone = 'accent', icon, className, children, ...rest }: BadgeProps) {
+  const glyph = icon === false ? undefined : (icon ?? statusIconFor(tone));
+  return (
+    <span className={cx('cn-badge', className)} data-tone={tone !== 'accent' ? tone : undefined} {...rest}>
+      {glyph ? <Icon name={glyph} size={13} weight={2.2} /> : null}
+      {children}
+    </span>
+  );
 }
 
 export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
@@ -522,14 +549,16 @@ export function Tile({ label, value, accent }: { label: ReactNode; value: ReactN
 }
 
 export interface NoticeProps extends HTMLAttributes<HTMLDivElement> {
-  tone?: 'neutral' | 'accent' | 'danger';
-  icon?: IconName;
+  tone?: NoticeTone;
+  /** Leading icon. Status tones show their matching icon by default; pass false when words alone carry the status. */
+  icon?: IconName | false;
 }
 
 export function Notice({ tone = 'neutral', icon, className, children, ...rest }: NoticeProps) {
+  const glyph = icon === false ? undefined : (icon ?? statusIconFor(tone));
   return (
     <div className={cx('cn-notice', className)} data-tone={tone} role={tone === 'danger' ? 'alert' : 'status'} {...rest}>
-      {icon ? <Icon name={icon} size={16} style={{ flex: 'none', marginTop: 1 }} /> : null}
+      {glyph ? <Icon name={glyph} size={16} style={{ flex: 'none', marginTop: 1 }} /> : null}
       <div>{children}</div>
     </div>
   );

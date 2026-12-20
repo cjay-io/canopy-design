@@ -46,27 +46,13 @@ async function nextFrame() {
 }
 
 function rgbStringToHex(colorStr: string): string {
-  const rgbMatch = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (rgbMatch) {
-    return (
-      '#' +
-      [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])]
-        .map((n) => n.toString(16).padStart(2, '0'))
-        .join('')
-        .toUpperCase()
-    );
-  }
-  const srgbMatch = colorStr.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
-  if (srgbMatch) {
-    return (
-      '#' +
-      [Number(srgbMatch[1]), Number(srgbMatch[2]), Number(srgbMatch[3])]
-        .map((f) => Math.max(0, Math.min(255, Math.round(f * 255))).toString(16).padStart(2, '0'))
-        .join('')
-        .toUpperCase()
-    );
-  }
-  throw new Error(`Expected rgb(...) or color(srgb ...) color, got: ${colorStr}`);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = colorStr;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  return ('#' + [r, g, b].map((n) => n!.toString(16).padStart(2, '0')).join('')).toUpperCase();
 }
 
 function luminance(hex: string): number {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import tokens from '../tokens.json' with { type: 'json' };
 import { BRANDS } from '../stories/brands.js';
-import { contrast, mix } from '../src/color.js';
+import { contrast, deriveAccent, deriveDarkNav, mix } from '../src/color.js';
 
 // Every text color a component puts on a surface must reach 4.5:1.
 function hueOf(hex: string): number {
@@ -99,10 +99,8 @@ describe('dark tinted sidebar contrast and separation', () => {
   const brandEntries = Object.entries(BRANDS).map(([id, b]) => [id, b.accent] as const);
 
   it.each(brandEntries)('%s dark tinted sidebar is distinct from ground and work panel and keeps 4.5:1 nav text and active item', (id, accent) => {
-    const tintedNav = mix(accent, dark.nav, 0.74);
-    const tintedRaised = mix(accent, dark.navRaised, 0.74);
-    const active = mix(accent, tintedNav, 0.62);
-    const onDark = mix(accent, '#FFFFFF', 0.5);
+    const { nav: tintedNav, navRaised: tintedRaised, active } = deriveDarkNav(accent);
+    const { onDark } = deriveAccent(accent, 'dark');
 
     // Perceptually distinct from both dark ground and dark work panel (Delta-E >= 15).
     expect(deltaE(tintedNav, dark.ground), `${id} nav vs ground Delta-E`).toBeGreaterThanOrEqual(15);
@@ -123,19 +121,30 @@ describe('dark tinted sidebar contrast and separation', () => {
 describe.each(['light', 'dark'] as const)('%s text contrast', (scheme) => {
   const c = { ...tokens.color.light, ...tokens.color[scheme] } as Record<string, string>;
   const surfaces = { ground: c.ground!, surface: c.surface!, surfaceSunk: c.surfaceSunk!, surfaceHover: c.surfaceHover!, surfaceRaised: c.surfaceRaised! };
-  it.each(['text', 'textSoft', 'textMuted', 'textFaint', 'danger'] as const)('%s reads on every surface', (fg) => {
+  it.each(['text', 'textSoft', 'textMuted', 'textFaint', 'danger', 'success', 'warning', 'info'] as const)('%s reads on every surface', (fg) => {
     expect(c[fg], `missing token ${fg}`).toBeDefined();
     for (const [name, bg] of Object.entries(surfaces)) {
       expect(contrast(c[fg]!, bg), `${fg} on ${name}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it.each(['success', 'warning', 'info', 'danger'] as const)('%s and its derived ink read at 4.5:1 on its soft fill', (tone) => {
+    const base = c[tone];
+    expect(base, `missing token ${tone}`).toBeDefined();
+    const soft = scheme === 'light' ? mix(base!, '#FFFFFF', 0.86) : mix(base!, c.surface!, 0.78);
+    const ink = scheme === 'light' ? mix(base!, '#000000', 0.25) : mix(base!, '#FFFFFF', 0.5);
+    expect(contrast(base!, soft), `${tone} on ${tone}-soft`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, soft), `${tone}-ink on ${tone}-soft`).toBeGreaterThanOrEqual(4.5);
+  });
   it('danger reads on its notice tint', () => {
     expect(contrast(c.danger!, mix(c.danger!, c.surface!, 0.9))).toBeGreaterThanOrEqual(4.5);
   });
-  it('danger is a red and separated by at least 15 degrees from focus', () => {
+  it('danger is a red and separated by at least 15 degrees from focus; warning stays clear of focus and danger', () => {
     const h = hueOf(c.danger!);
     expect(h <= 12 || h >= 345, `danger hue ${h.toFixed(1)}° should be red`).toBe(true);
     expect(hueDistance(c.danger!, c.focus!), 'danger vs focus hue distance').toBeGreaterThanOrEqual(15);
+    expect(c.warning, 'missing token warning').toBeDefined();
+    expect(hueDistance(c.warning!, c.focus!), 'warning vs focus hue distance').toBeGreaterThanOrEqual(15);
+    expect(hueDistance(c.warning!, c.danger!), 'warning vs danger hue distance').toBeGreaterThanOrEqual(30);
   });
   it.each(['edge', 'ringIdle', 'trackOff'] as const)('%s control graphics reach 3:1 on every surface', (tok) => {
     expect(c[tok], `missing token ${tok}`).toBeDefined();

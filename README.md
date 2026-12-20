@@ -18,25 +18,21 @@ The source design is the "Tickoff new looks" canvas, boards 7 (Canopy), 10 (Cano
 
 ## Use it in an app
 
-Canopy ships as compiled ES modules with type declarations, published to GitHub Packages as `@cjay-io/canopy`. Any React 19 app can use it, with or without TypeScript or Vite. Every module starts with `'use client'`, so React Server Component frameworks such as the Next.js App Router treat Canopy as client code.
+Canopy ships as compiled ES modules with type declarations, published on the public npm registry as `@canopy-design/react`. It is MIT licensed. Any React 19 app can use it, with or without TypeScript or Vite. Every module starts with `'use client'`, so React Server Component frameworks such as the Next.js App Router treat Canopy as client code.
 
-1. Point the `@cjay-io` scope at GitHub Packages. Add an `.npmrc` next to the app's `package.json`:
-
-   ```
-   @cjay-io:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-   ```
-
-2. Add it, pinned to a version. Apps import it as `@cjaymartin/canopy`, so install it under that name:
+1. Add it. No `.npmrc`, token or registry setup is needed:
 
    ```
-   pnpm add "@cjaymartin/canopy@npm:@cjay-io/canopy@0.1.0"
+   pnpm add @canopy-design/react
    ```
 
-   The package is private to the cjay-io org. Nothing needs a token secret:
+   npm and yarn work the same way (`npm install @canopy-design/react`).
 
-   - **On your machine:** let the GitHub CLI read packages once with `gh auth refresh -h github.com -s read:packages`. Then run `export NODE_AUTH_TOKEN=$(gh auth token)` before `pnpm install`.
-   - **In GitHub Actions:** give the job `permissions: packages: read`, and set `NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` on the install step. The built-in token can read the package once the app's repo has been granted access. To grant it, open the [package settings](https://github.com/orgs/cjay-io/packages/npm/canopy/settings). Under **Manage Actions access**, click **Add repository**, pick the app and choose the **Read** role. Do this once per app.
+2. Add the optional packages only if the app uses them (see [Packages](#packages)):
+
+   ```
+   pnpm add @canopy-design/rich-text @canopy-design/blocks
+   ```
 
 3. Load the fonts in `index.html`. The link is `font.googleFontsHref` in `tokens.json`.
 
@@ -44,13 +40,13 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
    ```tsx
    // src/brand.ts: the only place the app's look is decided
-   import type { AppBrand } from '@cjaymartin/canopy';
+   import type { AppBrand } from '@canopy-design/react';
    export const BRAND: AppBrand = { name: 'tailorleaf', accent: '#4E7D1E', glyph: <StitchedLeaf /> };
    ```
 
    ```tsx
-   import '@cjaymartin/canopy/canopy.css';
-   import { AppShell, Canopy, NavGroup, NavItem, PageHeader, Sidebar } from '@cjaymartin/canopy';
+   import '@canopy-design/react/canopy.css';
+   import { AppShell, Canopy, NavGroup, NavItem, PageHeader, Sidebar } from '@canopy-design/react';
    import { BRAND } from './brand';
 
    export function App() {
@@ -77,38 +73,33 @@ Canopy ships as compiled ES modules with type declarations, published to GitHub 
 
 Theme follows the system setting. Set `data-theme="light"` or `"dark"` on `<html>`, or pass `theme` to `<Canopy>`, to force one.
 
-### Packages and the post-split migration
+### Packages
 
 The pnpm workspace has three separately built and published packages. The repository root is core; the optional packages live under `packages/`.
 
 | Package | What it provides | CSS import |
 | --- | --- | --- |
-| `@cjay-io/canopy` | Core components, icons, tokens and the brand provider; no Tiptap dependencies | `@cjay-io/canopy/canopy.css` |
-| `@cjay-io/canopy-rich-text` | `RichTextField`, `RichText`, `AttachedFiles`, their types, `formatBytes`, `filesOf` and `safeImageUrl`; owns all seven Tiptap dependencies | `@cjay-io/canopy-rich-text/rich-text.css` |
-| `@cjay-io/canopy-blocks` | All public-site components, including `Screenshot` and `SiteShowcase`, and their types | `@cjay-io/canopy-blocks/blocks.css` |
+| `@canopy-design/react` | Core components, icons, tokens and the brand provider; no Tiptap dependencies | `@canopy-design/react/canopy.css` |
+| `@canopy-design/rich-text` | `RichTextField`, `RichText`, `AttachedFiles`, their types, `formatBytes`, `filesOf` and `safeImageUrl`; owns all seven Tiptap dependencies | `@canopy-design/rich-text/rich-text.css` |
+| `@canopy-design/blocks` | All public-site components, including `Screenshot` and `SiteShowcase`, and their types | `@canopy-design/blocks/blocks.css` |
 
-Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it. These GitHub Packages names remain in use until the public npm scope described in [the charter](docs/charter.md) is available.
-
-**Git-pinned consumers (such as Supportress, Tickoff and Tailorleaf):** before upgrading past the package split (`CANDES-22`, commit `d19b49d`), replace any git dependency pinned to a commit or tag with published registry packages if your app uses rich text or public-site blocks. A git install points only at the root `@cjay-io/canopy` package and cannot install the sibling packages or resolve their `workspace:^` peers. Core-only consumers may pin a post-split commit directly (or adopt the next release). Existing pre-split git pins keep working at their old commits. Because `0.3.0` (`cd8ced3`) was already published pre-split and GitHub Packages versions cannot be republished, the split packages (including `AttributionLink`) ship together in the next release (for example `0.4.0`):
-
-```sh
-pnpm add @cjay-io/canopy@0.4.0
-# Add only what the app uses:
-pnpm add @cjay-io/canopy-rich-text@0.4.0 @cjay-io/canopy-blocks@0.4.0
-```
-
-Change all core imports from `@cjaymartin/canopy` to `@cjay-io/canopy`, including CSS and token imports, then remove the old dependency with `pnpm remove @cjaymartin/canopy`. Use the canonical core name for the siblings' peer dependency and keep a single core instance for the brand provider.
+Install only the optional packages your app uses, alongside core at the same version. Load core CSS first, then each optional package's CSS. The optional packages share core's `Canopy` provider and theme; they do not bundle another copy of it.
 
 ```tsx
-import '@cjay-io/canopy/canopy.css';
-import '@cjay-io/canopy-rich-text/rich-text.css';
-import '@cjay-io/canopy-blocks/blocks.css';
-import { Canopy, Button } from '@cjay-io/canopy';
-import { RichTextField, RichText, AttachedFiles, type InlineImage } from '@cjay-io/canopy-rich-text';
-import { Hero, SiteHeader, SiteShowcase, Screenshot } from '@cjay-io/canopy-blocks';
+import '@canopy-design/react/canopy.css';
+import '@canopy-design/rich-text/rich-text.css';
+import '@canopy-design/blocks/blocks.css';
+import { Canopy, Button } from '@canopy-design/react';
+import { RichTextField, RichText, AttachedFiles, type InlineImage } from '@canopy-design/rich-text';
+import { Hero, SiteHeader, SiteShowcase, Screenshot } from '@canopy-design/blocks';
 ```
 
-Move rich-text and public-site imports (including types and helpers) out of the old core import; component props are unchanged. Keep one core CSS import, and add the optional CSS wherever those components render. An app using neither optional package needs only core. Grant each app repository Read access to all packages it installs under each package's **Manage Actions access**, using the same registry and token setup above. Publish the split release before updating app dependencies; these commands describe the target release, not packages already available.
+**Moving from the private package.** Before 0.5.0, Canopy was installed from the private git repository (`@cjaymartin/canopy`) or from GitHub Packages (`@cjay-io/canopy`, `@cjay-io/canopy-rich-text`, `@cjay-io/canopy-blocks`), which needed a read token. To move:
+
+1. Replace the old dependency with `pnpm remove @cjaymartin/canopy && pnpm add @canopy-design/react` (and the optional packages the app uses).
+2. Change every import, including CSS and token imports, from `@cjaymartin/canopy` or `@cjay-io/canopy` to `@canopy-design/react`. Rich-text and public-site components now come from `@canopy-design/rich-text` and `@canopy-design/blocks`; their props are unchanged.
+3. Remove the `@cjay-io` lines from `.npmrc`, any step that gives git or the registry a Canopy token, and the token secret itself.
+
 
 ## Rules for building on Canopy
 
@@ -157,20 +148,20 @@ The accent carries white text (primary buttons, the checked check, the mark), so
 - Yellows, limes and light cyans almost never pass with white text. Use a deeper amber, olive or teal instead.
 - Very dark, greyish accents pass but look flat in the dark sidebar. Add saturation before you add darkness.
 
-You do not set dark-mode colors yourself. Canopy mixes the accent toward the dark surface for the soft tint, toward white for ink and on-dark text, and 26% into the warm dark nav base so the sidebar, top bar, tab bar and toast stay visibly distinct from ground and work panel in dark mode.
+You do not set dark-mode colors yourself. Canopy mixes the soft, ink, on-dark, active and avatar accent tints in **OKLCH** (`color-mix(in oklch, …)`) so soft washes and ink colors come out at uniform perceptual strength across brands, instead of shifting lightness by hue. Because `--cn-accent` itself is mid-dark (the default green reaches only ~3.5:1 on a dark surface), never use `--cn-accent` directly for text: Canopy mixes `--cn-accent-soft` toward the dark surface and `--cn-accent-ink` / `--cn-accent-on-dark` toward white so the same accent reads cleanly in both themes. The dark sidebar, top bar, tab bar and toast blend 26% accent into warm nav bases in sRGB to stay distinct from the page and work panel.
 
 ### 3. Try it out
 
-Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows every derived tint (including the dark tinted sidebar), the contrast checks, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
+Open **Foundations / Overview / Accent tryout** in Storybook. Type or pick a hex value and it shows the light and dark OKLCH tints, every light and dark contrast check with its ratio, and real components in light and dark side by side. Switch the brand in the toolbar to compare with the other apps.
 
-In code, `deriveAccent(accent)` returns the light-theme tints, `deriveDarkNav(accent)` returns the dark accent-tinted nav surfaces, and `checkAccent(accent)` returns `{ ok, problems }`.
+In code, `deriveAccent(accent, theme)` returns the OKLCH tints for `'light'` (default) or `'dark'`, `deriveDarkNav(accent)` returns the tinted nav surfaces and their active and avatar tints, and `checkAccent(accent)` returns `{ ok, problems, pairs }` covering both themes.
 
 ### 4. Check it
 
 Add this test to the app, so a later change to the accent cannot break contrast:
 
 ```ts
-import { checkAccent } from '@cjaymartin/canopy';
+import { checkAccent } from '@canopy-design/react';
 import { BRAND } from '../src/brand';
 
 it('keeps the accent readable', () => {
@@ -178,7 +169,7 @@ it('keeps the accent readable', () => {
 });
 ```
 
-`checkAccent` makes sure white text on the accent, white text on the active nav item, accent ink on the soft tint, and nav text, muted nav text, on-dark accent and active item on the dark tinted sidebar all reach 4.5:1. If it fails, darken the accent a few steps of lightness and try again; keep the hue.
+`checkAccent` verifies every accent text pair in **both** light and dark themes at 4.5:1 or better: white text on the accent and on the active nav item, accent ink on the soft tint and on the panel surface, and the on-dark accent on the sidebar and active nav item. It also checks nav text and muted labels on the dark tinted sidebar, including muted text on hovered items. If a light-theme check fails, darken the accent a few steps of lightness; if a dark-theme check fails, the accent is too dark — lighten it slightly or add saturation while keeping the hue.
 
 ### 5. Choose the mark and name
 
@@ -208,7 +199,7 @@ If an app genuinely needs one of these, change Canopy so every app gets it: open
 
 ## Component catalog
 
-Core entries are exported from `@cjay-io/canopy`; rich text and public-site entries come from the optional packages named below. Props are typed and documented in the source, and each component's story shows it in use.
+Core entries are exported from `@canopy-design/react`; rich text and public-site entries come from the optional packages named below. Props are typed and documented in the source, and each component's story shows it in use.
 
 ### Root and shell
 
@@ -220,9 +211,10 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `SignInScreen` | The full sign-in screen on `SplitScreen`, with "Continue as" for a remembered account. Pair with `rememberedAccount`, `rememberAccount`, `forgetAccount`. |
 | `PageHeader` | The page title with an optional badge and actions. One per page. |
 | `Breadcrumbs` | Hierarchical trail above a `PageHeader`: a labelled `<nav>` landmark with ordered ancestor links (`<a href>`), hidden decorative chevron separators, and a non-interactive current page (`aria-current="page"`). Renders nothing when `items` is empty; disabled or unlinked ancestors render non-interactively without dead links; long paths wrap cleanly with 44px phone touch targets. Distinct from `Steps` (sequential workflow progress). |
+| `Pagination` | Move through a known collection with controlled, 1-based page navigation. First and last pages stay available around a bounded window. Use the app to load results and announce updates. See [Pagination usage and focus rules](docs/pagination.md). |
 | `Sidebar`, `NavGroup`, `NavList`, `NavItem`, `NavSearch` | The dark sidebar card: the mark and name, a search link, headed groups of places with counts. `collapsible` folds it to the mark, name and a menu button on phones; the menu floats over the page and closes on Escape, a tap outside or choosing an item. |
 | `NavCallout` | A raised note for the sidebar footer: a state, one line about it and one action, such as a trial and an upgrade button. |
-| `AccountMenu` | The account button in the sidebar foot or tab bar, with sync state and a menu. In the foot it is named by the name it shows, so voice control finds it. |
+| `AccountMenu` | The account button in the sidebar foot, top bar or tab bar, with an optional sync state and a menu. Omit `sync` for apps without local sync (no ring or sync status is drawn). In the foot it is named by the name it shows, so voice control finds it. |
 | `TopBar`, `TopBarItem`, `TopBarLabel` | A one-row dark bar for an app with a few top-level places: the mark and name as the home link, a `nav` of links (`current` sets `aria-current` and the accent tint) and an `actions` area on the right (buttons, a status link, `AccountMenu variant="bar"`). It never wraps. From 720px to 1100px the name hides and `TopBarLabel long="Ask the helper" short="Helper"` shows its short form. Under 720px use a `TabBar`. Buttons in `actions` are drawn quiet and bordered for the dark ground. |
 | `TabBar`, `TabBarItem` | The phone's bottom bar of main places. Pair with a `Drawer` holding the `Sidebar`. |
 | `Drawer` | A sheet from the left or right edge. `tone="dark"` holds the sidebar on a phone; light holds details. |
@@ -256,7 +248,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Forms
 
-`RichTextField` and `AttachedFiles` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`RichTextField` and `AttachedFiles` come from `@canopy-design/rich-text`; the other entries come from core.
 
 | Component | Use it for |
 | --- | --- |
@@ -266,6 +258,9 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Select` | A bare native select in the control shape, for toolbars (`size="sm"` for compact rows). Give it an `aria-label`. |
 | `Switch` | An on/off setting that takes effect at once. |
 | `TriSwitch` | A setting with a real middle choice (Off, Weekly, Daily). A radio group: the arrow keys move it, and the thumb tile tilts a little more at each step. |
+| `Slider` | Labelled horizontal single-value slider (`min`, `max`, `step`, `value`/`defaultValue`, `onChange`, `onChangeEnd`, optional `formatValue`, `showValue`, `description`, `error`, `disabled`, `readOnly`). Built on React Aria slider hooks with a real native range input for assistive technology and raw numeric form submission (`FormData` submits the number independently of `formatValue`). Always a slider, never a scrub field. See [Slider proposal and behavior](docs/proposals/slider.md). |
+| `Combobox` | Labelled single-select searchable field (`label`, `options` as `{ id, label, description?, disabled? }`, `value`/`defaultValue`/`onChange` with an option id or `null`, `inputValue`/`defaultInputValue`/`onInputChange(text, reason)`, `filter` `'contains'`/`'startsWith'`/`'none'`, app-owned `loading`, `loadError` with `onRetry`, `emptyMessage`, `noMatchesMessage`, `placeholder`, `description`, `error`, `required`, `disabled`, `readOnly`, `name`/`form` submitting the id). People type to narrow the list and choose one option; typed text is only a query, and leaving the field puts the chosen label back. Built on React Aria combobox and listbox hooks on the shared nonmodal `PopoverSurface`; focus stays in the input. For results loaded as people type, set `filter="none"`, load on `onInputChange(text, 'type')` and drop stale responses. Use `Select` for a short fixed list, `CommandMenu` to jump to commands or places, and `TextField` for free text. See [Combobox proposal and behavior](docs/proposals/combobox.md). |
+| `DatePicker` | Labelled single calendar date field (`label`, `value`/`defaultValue` and `onChange` as `YYYY-MM-DD` strings or `null`, `min`, `max`, `required`, `disabled`, `readOnly`, `locale`, `description`, `error`, `name`, `form`, `defaultOpen`, `onOpenChange`). People type into real day, month and year segments in the locale's order, or pick from an optional calendar popup on the shared modal `PopoverSurface`. Built on React Aria date picker hooks. The value is date-only, so it never shifts across time zones; `toIsoDate(date)` and `fromIsoDate(value)` convert local `Date` objects without going through UTC. Use it for one known day (a due date, a birthday); use `TextField` for free text and `Select` for a short fixed list of dates. Never natural-language parsing or a scrub field. See [DatePicker proposal and behavior](docs/proposals/date-picker.md). |
 | `CheckboxField` | A check with a visible label, for forms and settings. |
 | `Check` | The bare rounded-square check, for rows where the title is the label. |
 | `RadioGroup` | Two or more choices in a form, with optional hints per option. |
@@ -278,7 +273,7 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Content
 
-`RichText` comes from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`RichText` comes from `@canopy-design/rich-text`; the other entries come from core.
 
 | Component | Use it for |
 | --- | --- |
@@ -286,10 +281,11 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `LeadTile` | A colored tile with one or two letters or an icon, for a row's lead. It tilts when the row is hovered, focused or current. |
 | `CountTile` | A tilted accent tile with a count, for a `PageHeader` badge. Give it a `label` such as "5 projects". |
 | `Tag` | A category label, colored from the tag palette. |
-| `Badge` | A count or status in the accent tint, such as "12 open". |
+| `Badge` | A count or status pill: `accent` (default), `neutral`, `info`, `success`, `warning` or `danger`. Status tones include a matching icon by default (`icon={false}` hides it when words alone carry the status). |
 | `Avatar`, `Mark` | Initials on the accent; the app's mark on its tile. |
 | `Tabs` | Switch between panels of one place, such as settings sections. Tabs that do not fit scroll sideways, and the chosen one stays in sight; a selected tab's count tile tilts. |
 | `Table` | Plain data with Canopy's hairlines. Mark number cells with `data-numeric`. |
+| `SortableTable`, `sortRows` | A data table people sort from labelled column headers (React Aria table hooks). Give it `columns` (`key`, `label`, `value`, optional `sortable`, `numeric`, `render`, `compare`), `rows` and a stable `getRowKey`. The table sorts a copy itself (`sorting="local"`, the default): text naturally for the locale, numbers by size, dates by time, ties in their original order, empty values last. With `sorting="manual"` it never re-sorts, so server-sorted rows are not sorted twice: handle `onSortChange` and pass the new rows. `sortDescriptor` + `onSortChange` control the sort; `defaultSortDescriptor` starts an uncontrolled one. One Tab stop: arrows move between headers and cells, Enter, Space or a click sorts a sortable header. `empty`, `loading` + `loadingLabel` and `error` cover the data states. Keep the plain `Table` for data nobody sorts. See [the proposal](docs/proposals/sortable-table.md). |
 | `Tiles`, `Tile`, `Stat` | Small label and value tiles; `Stat` is the headline-number version for KPIs. |
 | `Meter` | A flat accent bar for an amount of a known total. |
 | `ProgressRing` | The compact round version, for sidebars and rows. |
@@ -297,6 +293,12 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `Steps` | Where someone is in a short series of steps. The current step's number tile tilts. Use `Breadcrumbs` for hierarchical location. |
 | `FlowDiagram` | Draws a directed flow of steps as selectable `<button>` cards joined by labelled arrows: left-to-right layers from `start`, routed loops/back-edges, unreachable nodes in a separate band, optional badges and problem summaries, and internal scrolling on narrow screens. |
 | `Conversation`, `Bubble` | A chat log and its messages. |
+| `ChatPanel` | An agent conversation: optional `header`, a transcript that stays pinned to the newest words while streaming unless the person scrolls up ("Jump to latest" brings them back), an `empty` state and a `composer`. A screen reader hears each assistant message once it is complete, never every streamed word. With `working`, Escape anywhere in the panel calls `onInterrupt` (and a `SidePanel` around it stays open). `layout="docked"` for a narrow column beside a page. Give it a height. |
+| `ChatMessage` | One turn: `from` `person`, `assistant` or `system` (a quiet notice), `author`, `time`, `streaming` (a caret, and the announcement waits), `copyText` for a Copy button, and `error` with `onRetry`. Pass `RichText` as children for an assistant's Markdown. |
+| `ToolCallCard` | One tool call the agent made: `name`, a `summary` of its arguments, `status` (`running`, `done`, `failed`, `approval`) and the result folded inside. With `approval`, `onApprove` and `onReject` add buttons named for the action. |
+| `ChatComposer` | The message box: Enter sends, Shift+Enter breaks the line, `attachments` above, `tools` below, and Send becomes Stop (`onInterrupt`) while `working`; the person can keep typing and `onSend` still runs, so the app queues or interrupts. `renderField={(f) => <RichTextField {...f} tools="basic" />}` uses the rich-text field. `dictation` adds the microphone. |
+| `SuggestedPrompts` | A row of starting prompts as buttons, for an empty chat or after a reply. |
+| `useDictation`, `DictationButton`, `DictationStatusText`, `webSpeechDictation` | Dictation: the Web Speech API where the browser has it, or your own `DictationAdapter` (`isSupported`, `start(handlers)` returning `{ stop }`) for server transcription. Shows the words heard so far, and says what to do when the microphone is blocked or the browser cannot dictate. |
 | `RichText` | Markdown drawn as `RichTextField` draws it, read-only: messages, notes, descriptions. Raw HTML is never drawn as HTML; `resolveImage` decides which pictures load, and only a safe address (`safeImageUrl`) is ever loaded or linked. |
 | `Suggestion` | A proposed change someone accepts or turns down, from an assistant or an import. |
 | `Kbd` | A key cap, such as the K in ⌘K. |
@@ -305,10 +307,79 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 
 ### Feedback and overlays
 
+`Tooltip` adds brief optional text to an already named control. It uses React Aria
+hooks and React Stately (core runtime dependencies, compatible with React 19).
+
+```tsx
+<Tooltip content="Keeps a copy on this device." placement="top"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Save a copy</Button>} />
+```
+
+Spread the supplied props and attach the ref to the actual focusable control.
+Compose overlapping handlers (for example with React Aria's `mergeProps`); retain
+the control's own visible name or accessible label. If the control already has
+descriptions, pass their space-separated IDs as `aria-describedby` on `Tooltip`
+and spread the resulting props onto the control. The existing descriptions stay
+attached when help opens and closes. For links, specify
+`Tooltip<HTMLAnchorElement>` and return a native link. Focus opens immediately;
+Escape closes without moving focus and pressing dismisses. Hover uses `delay`
+(1500ms) and `closeDelay` (500ms), including shared warm-up between controls and
+pointer travel into the help. `placement` flips at viewport edges; scrolling the
+anchor's container dismisses help. Portals retain Canopy theme/brand tokens and
+stay within a native dialog's top layer when the trigger is inside one.
+
+Use `defaultOpen` for initial uncontrolled visibility or `open` + `onOpenChange`
+for controlled visibility; the parent must accept dismissal requests. `disabled`
+disables help only. Empty/whitespace `content` produces no popup. Content is plain
+text, with no focusable controls: use Popover for interactive help. Native disabled
+controls cannot open help reliably, and touch does not open help. Keep required
+instructions, disabled reasons, loading and errors visible beside the control.
+The caller owns the trigger's hit area: keep it at least 44px on touch screens,
+as the Tooltip stories demonstrate, with room for its outward focus ring.
+Storybook's **Feedback / Tooltip** documents all eight state rows and data-state
+applicability. See [the proposal](docs/proposals/tooltip.md) for the full contract.
+
+`Popover` opens an anchored interactive modal dialog panel from a button trigger
+(using React Aria's `usePopover`, `useDialog`, `useOverlayTrigger`, and `FocusScope`).
+Use it for compact forms, filters, links, or secondary actions; use `Tooltip` for
+noninteractive help, `Menu` for action lists, and `Dialog` or `Drawer` for longer tasks.
+
+```tsx
+<Popover title="Filter items" placement="bottom start"
+  trigger={(props, ref) => <Button {...props} ref={ref}>Filters</Button>}>
+  {(close) => (
+    <Stack gap={4}>
+      <TextField label="Keyword" />
+      <Button variant="primary" onClick={close}>Apply</Button>
+    </Stack>
+  )}
+</Popover>
+```
+
+Provide either `title` (visible heading + close button) or `aria-label` (compact
+panel without a heading). `Enter` or `Space` opens the panel; `Tab`/`Shift+Tab`
+stay contained inside; `Escape` or an outside press closes it and restores focus
+to the trigger. Nested popovers dismiss top-first, and popovers inside a native
+`<Dialog>` portal into that dialog's top layer so `Escape` closes the popover
+before the dialog. Use `defaultOpen` for uncontrolled state or `open` +
+`onOpenChange` for controlled state.
+
+`PopoverSurface` exposes the underlying anchored portal surface for widgets that
+bring their own trigger, role, and focus rules: `modal={false}` (with optional
+`matchTriggerWidth`) keeps focus on a combobox input while closing on ancestor
+scroll and outside press; `modal={true}` contains and restores focus without
+forcing initial focus, so a date calendar can focus its own date cell. Both
+preserve live Canopy theme, brand, and density tokens across portals. Storybook's
+**Feedback / Popover** covers the eight-state applicability matrix and data states.
+See [the proposal](docs/proposals/popover.md) for the full contract.
+
 | Component | Use it for |
 | --- | --- |
-| `Notice` | An inline message: `neutral`, `accent` (tips and progress) or `danger` (errors, announced at once). |
-| `Toast`, `ToastRegion` | What just happened, with Undo. Keep one `ToastRegion` mounted near the root. |
+| `Notice` | An inline message: `neutral`, `accent` (tips and progress), `info`, `success`, `warning` or `danger` (errors, announced at once). Status tones include a matching icon by default. |
+| `Banner` | Persistent page/section feedback with `info`, `success`, `warning` or `danger`, a heading/body, named action and controlled dismissal. Static by default; opt into dynamic announcements. See [Banner guidance](docs/banner.md). |
+| `Tooltip` | Brief optional, noninteractive text for a named focusable control; opens on keyboard focus or delayed hover. |
+| `Popover`, `PopoverSurface` | Anchored interactive modal dialog panel (`Popover`) and reusable modal/nonmodal portal positioning surface (`PopoverSurface`) for combobox listboxes and date calendars. |
+| `Toast`, `ToastRegion` | What just happened, with optional `tone` (`neutral`, `info`, `success`, `warning`, `danger`) and Undo. Status tones include a matching icon by default. Keep one `ToastRegion` mounted near the root. |
 | `Dialog` | A modal with a title, body and footer. `size="lg"` for two-column forms. |
 | `HoldButton` | A destructive action confirmed by pressing and holding (Space and Enter hold it too); takes `size="sm"`. Falls back to a `ConfirmDialog` with `confirm="dialog"` or `Canopy confirmStyle="dialog"`. |
 | `UndoCard` | What just happened, with Undo while a tilted tile drains (7 seconds by default). Pauses while pointed at or focused. Put it in a `ToastRegion`. |
@@ -316,7 +387,20 @@ Core entries are exported from `@cjay-io/canopy`; rich text and public-site entr
 | `CommandMenu` | The ⌘K list of actions and places, filtered as you type. The app decides the shortcut. |
 | `Spinner`, `Skeleton` | Waiting: a spinner for a moment, skeleton shapes for a slow load. |
 
-### Public site (`@cjay-io/canopy-blocks`)
+Use Banner when the message must stay in the page until resolved or dismissed;
+use Notice for a short inline hint and Toast for a recent event. Banner takes
+`heading` and body `children`, plus an optional `action` containing a named Button
+or link. To dismiss, supply all of `onDismiss`, `dismissLabel` and
+`dismissFocusRef` (a surviving enabled element outside the banner). The app removes
+the banner; focus inside it moves to that target, and focus elsewhere stays put.
+Static banners have no live role, including danger messages. For dynamic messages,
+mount an empty Banner with `announcement="polite"` first, then update its body;
+use `"assertive"` only for urgent interruptions. Keep the live instance mounted and
+avoid announcing the same event through another live region. Place actions outside
+the message body with `action`. See **Feedback / Banner** for the complete state
+matrix, data examples and keyboard demonstrations.
+
+### Public site (`@canopy-design/blocks`)
 
 For an app's own marketing pages. They use no browser code, so a static site generator can render them at build time (wrap the page in one `<Canopy>` so the brand reaches every piece).
 
@@ -334,7 +418,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 | `SiteFooter` | The mark and a `note`, then `groups` of links. |
 | `ButtonLink` | A link that looks like a `Button`, for actions that go to another page. Marketing buttons stand 44px tall; `size="lg"` stands 48px tall for heroes. |
 
-**Migration notes (`@cjay-io/canopy-blocks`):**
+**Migration notes (`@canopy-design/blocks`):**
 - Every existing export and prop continues to work without breaking changes.
 - `eyebrow` on `Hero`, `SiteSection` and `SiteShowcase` is **deprecated**: Canopy avoids announcing labels above headings. Existing callers still render cleanly; when updating a page, fold the plain label into `title` or put any real fact in `lead` or `note`.
 - `FeatureGrid` now renders horizontal Canopy rows led by tilted tiles instead of equal bordered cards (avoiding nested cards inside `SiteSection`). You can keep importing `FeatureGrid` or switch to the `FeatureList` alias.
@@ -342,7 +426,7 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 
 ### Helpers
 
-`formatBytes`, `filesOf` and `safeImageUrl` come from `@cjay-io/canopy-rich-text`; the other entries come from core.
+`formatBytes`, `filesOf` and `safeImageUrl` come from `@canopy-design/rich-text`; the other entries come from core.
 
 | Export | Use it for |
 | --- | --- |
@@ -408,6 +492,31 @@ For an app's own marketing pages. They use no browser code, so a static site gen
 </Conversation>
 ```
 
+### An agent chat
+
+```tsx
+<ChatPanel
+  label="Conversation with the assistant"
+  working={working}
+  onInterrupt={stop}
+  empty={<SuggestedPrompts prompts={prompts} onPick={send} />}
+  composer={
+    <ChatComposer value={draft} onChange={setDraft} onSend={() => send(draft)} working={working} onInterrupt={stop} dictation
+      renderField={(f) => <RichTextField {...f} tools="basic" rows={1} maxRows={8} />} />
+  }
+>
+  {turns.map((t) =>
+    t.kind === 'tool' ? (
+      <ToolCallCard key={t.id} name={t.name} summary={t.summary} status={t.status} onApprove={() => approve(t.id)} onReject={() => reject(t.id)}>{t.result}</ToolCallCard>
+    ) : (
+      <ChatMessage key={t.id} from={t.from} author={t.from === 'person' ? 'You' : 'Assistant'} time={t.time} streaming={t.streaming} copyText={t.text}>
+        {t.from === 'assistant' ? <RichText value={t.text} /> : t.text}
+      </ChatMessage>
+    ),
+  )}
+</ChatPanel>
+```
+
 ### On a phone
 
 `AppShell` stacks the sidebar above the work panel below 720px. For a phone-first app, hide the sidebar there, put the main places in a `TabBar`, and open the full `Sidebar` in `<Drawer tone="dark" hideTitle title="Navigation">`. Short tasks open in a `BottomSheet` rather than a `Dialog`, and a page's main actions go in a `StickyActionBar`. Row actions show without hover on touch screens. Below 720px and on touch screens every control under 44px (40px and 32px buttons, hold buttons, icon buttons, chips, checks, switches, segments, tabs, nav items) keeps a 44 x 44px hit area without growing on screen. Buttons in a `StickyActionBar` are drawn 44px tall there, and fields render at 16px on coarse pointers so mobile browsers do not zoom on focus.
@@ -430,12 +539,13 @@ The tokens an app reads most:
 | `--cn-nav`, `--cn-nav-raised`, `--cn-nav-text`, `--cn-nav-muted` | The floating dark sidebar card, top bar, tab bar and toast. Warm charcoal in light mode; tinted 26% with `--cn-accent` in dark mode so the card stays distinct from ground and work panel. |
 | `--cn-border`, `--cn-line` | Card borders and dividers; hairlines between rows. |
 | `--cn-edge`, `--cn-track-off` | Control edges (inputs, selects, checks, radios, color swatches) and switch off tracks. All reach 3:1 on every surface. |
-| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived. |
-| `--cn-danger`, `--cn-focus` | Errors (red); the warm focus ring. |
+| `--cn-accent` and its tints | `-soft`, `-ink`, `-on-dark`, `-active`, `-avatar`, all derived in OKLCH. |
+| `--cn-success`, `--cn-warning`, `--cn-info`, `--cn-danger` | Status colors in both themes, each with derived `-soft` fill and `-ink` text meeting 4.5:1. Never rely on status color alone: pair with an icon or words. |
+| `--cn-focus` | The warm focus ring. |
 | `--cn-tag-*` | The category palette: blue, amber, violet, rose, teal, orange. |
 | `--cn-text-xs` to `--cn-text-4xl` | The type steps: xs 12, sm 13, md 14 (body), lg 16, xl 18, 2xl 23, 3xl 28, 4xl 36px. `--cn-text-hero` (36 to 58px with the window) is kept for the sign-in tagline alone. |
 | `--cn-space-1` to `--cn-space-8` | 4, 6, 8, 10, 12, 16, 24, 32px. Larger insets add two steps, as in `calc(var(--cn-space-8) + var(--cn-space-5))`. |
-| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px default (`size="md"`) and 32px compact (`size="sm"`), shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
+| `--cn-control-h`, `--cn-control-h-sm` | The two shared control heights: 40px comfortable and 32px compact or `size="sm"`, shared by buttons, text fields, selects, search fields, hold buttons, segmented controls, color fields and copy fields so mixed rows line up. |
 | `--cn-radius-xs` to `--cn-radius-xl`, `--cn-radius-pill` | The corner steps: xs 7, sm 10, md 12, lg 14, xl 18, and the pill. An inner corner is its container's step minus the inset between them, as in `calc(var(--cn-radius-lg) - var(--cn-space-1))`. The role names `shell`, `panel`, `control`, `nav` and `check` stay as aliases of xl, lg, md, sm and xs. |
 | `--cn-shadow-sm`, `-md`, `-lg` | Elevation: sm lifts a knob or picked segment, md floats a menu, toast or bar, lg holds a dialog, sheet or drawer. In dark they add a hairline edge instead of more black. |
 | `--cn-layer-*` | Stacking, lowest first: `sticky` 20 (action bar), `float` 30 (menus, tab bar), `bar` 35 (top bar, open phone nav), `overlay` 40 (side panel over the page), `toast` 50. |
@@ -452,6 +562,24 @@ Components take every size from these scales; `test/scales.test.ts` checks it. T
 - Motion: the looping spinner and skeleton shimmer keep their own periods.
 - Color: the select chevron's grey sits inside its data URL.
 
+### Comfortable and compact density
+
+Canopy defaults to comfortable density. Choose compact density on a provider or a document root.
+
+```tsx
+<Canopy brand={brand} density="compact">
+  <App />
+</Canopy>
+```
+
+```html
+<html data-density="compact">
+```
+
+The nearest explicit setting wins. A nested provider inherits density when omitted, and `density="comfortable"` restores comfortable spacing for its subtree. Compact density reduces list and table padding and tightens sidebar links, top-bar links and tabs. Standard controls use the existing 32px height in compact mode. Explicit `size="sm"` controls keep their small styling in either mode. Controls and navigation retain 44px touch targets on coarse pointers.
+
+Use the **Density** toolbar on Storybook's **Foundations / Overview / Density** story to compare the two modes with any theme and brand.
+
 ## Work on Canopy itself
 
 Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook in the same change as anything you add or change (a story for every component, Foundations for tokens, this README for the catalog), keep `tokens.json` and `styles/tokens.css` in step, and branch from `develop` (git-flow, `docs/branching.md`).
@@ -459,14 +587,14 @@ Read `CLAUDE.md` first. In short: keep components app-neutral, update Storybook 
 ```
 pnpm install
 pnpm demo        # every component, with a brand switcher and ?theme=dark, ?screen=signin
-pnpm storybook   # every component as stories, with brand and theme in the toolbar
+pnpm storybook   # every component as stories, with brand, theme and density in the toolbar
 pnpm test
 pnpm typecheck
 pnpm build       # builds core, then both optional packages to their own dist/
 pnpm check:pack  # installs tarballs outside the workspace; checks core alone and both siblings
 ```
 
-Each package publishes only its own `dist/`, README and license. Stories, tests and the demo import source directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc`, adds `'use client'` and copies each package's CSS (plus the core tokens). `pnpm --filter @cjay-io/canopy-rich-text build` or `pnpm --filter @cjay-io/canopy-blocks build` builds one sibling after core has been built. Each package also rebuilds itself on pack.
+Each package publishes only its own `dist/`, README and license. Stories, tests and the demo import source directly, so you never need to build while you work. `scripts/build.mjs` runs `tsc`, adds `'use client'` and copies each package's CSS (plus the core tokens). `pnpm --filter @canopy-design/rich-text build` or `pnpm --filter @canopy-design/blocks build` builds one sibling after core has been built. Each package also rebuilds itself on pack.
 
 `scripts/pack-check.mjs` installs the core tarball alone and rejects any Tiptap in its installed dependency tree, then installs all three tarballs together. It checks server rendering, shared branding, CSS exports, and types under both `NodeNext` and `Bundler`.
 
@@ -474,7 +602,7 @@ Each package publishes only its own `dist/`, README and license. Stories, tests 
 
 Storybook is published at https://canopy-design.cjay.io on every push to `develop`. Only cjay.martin@gmail.com can open it: Cloudflare Access asks for that address and emails a one-time code.
 
-Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) and the theme, and the Accessibility panel flags contrast and labelling problems.
+Stories live in `stories/`. Each component has one, and every change to a component, token or rule updates its story in the same pull request (see "Keep Storybook current" in `CLAUDE.md`). The toolbar switches the brand (accent, mark and name) plus theme and density, and the Accessibility panel flags contrast and labelling problems.
 
 It runs as a Worker serving static files (`wrangler.jsonc`), reachable only on its custom domain. `.github/workflows/storybook.yml` builds it, makes sure the Access app and allow policy exist (`scripts/cloudflare-access.mjs ensure`), deploys, and then checks that an anonymous visitor is sent to sign in (`verify`). To allow more people, add their address to `ALLOWED_EMAILS` in that script.
 
@@ -486,12 +614,12 @@ One-time setup:
 
 ### Release
 
-Bump `version` in all three package manifests together on `develop`, open a pull request from `develop` to `main`, merge it, and tag the merge commit `vX.Y.Z`:
+Bump `version` in all three package manifests together on `develop`, merge `develop` to `main`, and tag the merge commit `X.Y.Z` or `vX.Y.Z`:
 
 ```
-git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
+git fetch origin && git tag 0.5.0 origin/main && git push origin 0.5.0
 ```
 
-Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages separately to GitHub Packages with the workflow's own token. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
+Pushing the tag runs `.github/workflows/publish.yml`. It checks that the tag matches `version`, runs the checks, and publishes core and both optional packages to npm. It holds no npm token: each package names this workflow as its trusted publisher, and npm checks the workflow's OIDC identity instead (so `actions/setup-node` must not set `registry-url`, whose placeholder auth token would suppress OIDC). npm accepts that only from GitHub-hosted runners, so the publish job runs on `ubuntu-latest`. To publish from a branch without a tag, run it by hand with `gh workflow run publish.yml -R cjay-io/canopy-design --ref develop`. A version can be published only once. Apps move to the new version by changing the version in their dependency.
 
 Breaking changes to a class name, a token name or a component prop need a major version.

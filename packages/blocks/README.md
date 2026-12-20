@@ -1,10 +1,10 @@
 # Canopy blocks
 
-Optional public-site components for React 19 (`SitePage`, `SiteHeader`, `Hero`, `SiteShell`, `SiteSection`, `FeatureList` / `FeatureGrid`, `Feature`, `SiteShowcase`, `Screenshot`, `PlanCard`, `SiteFooter`, `ButtonLink`). Install this package alongside `@cjay-io/canopy` at the same version.
+Optional public-site components for React 19 (`SitePage`, `SiteHeader`, `Hero`, `SiteShell`, `SiteSection`, `FeatureList` / `FeatureGrid`, `Feature`, `SiteShowcase`, `Screenshot`, `PlanCard`, `SiteFooter`, `ButtonLink`). Install this package alongside `@canopy-design/react` at the same version.
 
 ```tsx
-import '@cjay-io/canopy/canopy.css';
-import '@cjay-io/canopy-blocks/blocks.css';
+import '@canopy-design/react/canopy.css';
+import '@canopy-design/blocks/blocks.css';
 ```
 
 Wrap components in the core `Canopy` provider. All components render on the server with no browser code.

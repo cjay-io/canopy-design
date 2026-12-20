@@ -133,6 +133,33 @@ export const HeroWords: Story = {
   ),
 };
 
+/** A hero with links in both the eyebrow and note slots, showing readable link contrast on the open ground in both themes. */
+export const HeroWithLinks: Story = {
+  name: 'Hero with links',
+  render: () => (
+    <Hero
+      eyebrow={
+        <>
+          <a href="#guides">Guides</a> / Getting started
+        </>
+      }
+      title="Say what it does in a few words."
+      lead="One plain sentence on who it is for and what changes."
+      actions={
+        <>
+          <ButtonLink href="#start" variant="primary" size="lg">Start free</ButtonLink>
+          <ButtonLink href="#features" size="lg">See how it works</ButtonLink>
+        </>
+      }
+      note={
+        <>
+          Written by <a href="#author">Alex Rivera</a> · Updated weekly.
+        </>
+      }
+    />
+  ),
+};
+
 export const HeroWithVisual: Story = {
   name: 'Hero with the shell',
   render: () => (

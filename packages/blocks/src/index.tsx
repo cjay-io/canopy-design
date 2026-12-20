@@ -1,5 +1,5 @@
 import { useId, type AnchorHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { CountTile, Mark, type ButtonVariant, cx, Icon, type IconName, useBrand } from '@cjay-io/canopy';
+import { CountTile, Mark, type ButtonVariant, cx, Icon, type IconName, useBrand } from '@canopy-design/react';
 
 /* Public site: the pieces of a product's own marketing pages. They render on a server with no browser code. */
 
