@@ -112,7 +112,7 @@ describe('optional package boundaries', () => {
         if (url.endsWith('@canopy-design%2freact')) {
           return new Response(JSON.stringify({ token: 'npm_SUPER_SECRET_EXCHANGED_TOKEN' }), { status: 201 });
         }
-        return new Response(JSON.stringify({ message: 'No trusted publisher configured for this package' }), { status: 403 });
+        return new Response(JSON.stringify({ message: 'OIDC token exchange error - package not found' }), { status: 404 });
       }
       return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
     };
@@ -134,8 +134,9 @@ describe('optional package boundaries', () => {
 
     expect(caughtError).toContain('@canopy-design/rich-text');
     expect(caughtError).toContain('@canopy-design/blocks');
-    expect(caughtError).toContain('403');
-    expect(caughtError).toContain('No trusted publisher configured for this package');
+    expect(caughtError).toContain('404');
+    expect(caughtError).toContain('OIDC token exchange error - package not found');
+    expect(caughtError).toContain('no matching Trusted Publisher is configured');
     expect(caughtError).toContain('cjay-io/canopy-design/.github/workflows/publish.yml@refs/tags/0.5.0');
 
     const combinedOutput = [...logs, caughtError].join('\n');

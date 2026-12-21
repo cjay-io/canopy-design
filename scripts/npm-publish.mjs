@@ -168,9 +168,15 @@ export async function preflightNpmOidc({
   }
 
   if (failures.length > 0) {
+    const has404 = failures.some((f) => f.status === 404);
     const lines = [
       `npm OIDC trusted-publishing token exchange failed for ${failures.length} package(s):`,
       ...failures.map((f) => `  - ${f.packageName} (HTTP ${f.status}): ${f.message}`),
+      ...(has404
+        ? [
+            `Note: registry.npmjs.org returns HTTP 404 ('package not found') on OIDC exchange even when the package exists if no matching Trusted Publisher is configured.`,
+          ]
+        : []),
       `Workflow GitHub OIDC claims: ${JSON.stringify(claims)}`,
       `Verify each package on npmjs.com configures Trusted Publisher (GitHub Actions) for repository '${claims.repository || 'cjay-io/canopy-design'}', workflow filename 'publish.yml', and matching environment (${claims.environment ? `'${claims.environment}'` : 'none'}).`,
     ];
