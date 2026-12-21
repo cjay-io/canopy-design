@@ -34,9 +34,11 @@ describe('optional package boundaries', () => {
     expect(workflow).toContain('"v*"');
     expect(workflow).toContain('"${GITHUB_REF_NAME}" != "${version}"');
     expect(workflow).toContain('"${GITHUB_REF_NAME}" != "v${version}"');
+    expect(workflow).toContain('node scripts/npm-publish.mjs --preflight');
+    expect(workflow).toContain('node scripts/npm-publish.mjs');
 
     const core = manifest('package.json');
-    expect(core.version).toBe('0.5.0');
+    expect(core.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest('packages/rich-text/package.json').version).toBe(core.version);
     expect(manifest('packages/blocks/package.json').version).toBe(core.version);
 
@@ -46,5 +48,145 @@ describe('optional package boundaries', () => {
     expect(typeof chat.ToolCallCard).toBe('function');
     expect(typeof chat.ChatComposer).toBe('function');
     expect(typeof chat.useDictation).toBe('function');
+  });
+
+  it('preflights npm OIDC across all workspace packages without leaking tokens, skips published versions, and dry-runs feature dispatches', async () => {
+    interface NpmPublishMod {
+      PACKAGES: Array<{ name: string; dir: string; tarballPrefix: string }>;
+      isDryRunRef: (env: Record<string, string | undefined>) => boolean;
+      preflightNpmOidc: (opts: {
+        packages?: Array<{ name: string; dir: string; tarballPrefix: string }>;
+        version: string;
+        registry?: string;
+        env: Record<string, string | undefined>;
+        fetchImpl: typeof fetch;
+        log?: (line: string) => void;
+      }) => Promise<{ pendingPackages: Array<{ name: string }>; allPublished: boolean; claims: Record<string, unknown> | null }>;
+      publishWorkspace: (opts: {
+        rootDir?: string;
+        mode?: 'preflight' | 'publish';
+        registry?: string;
+        env: Record<string, string | undefined>;
+        fetchImpl: typeof fetch;
+        packPkg?: (pkg: { name: string; dir: string; tarballPrefix: string }, packDir: string) => string;
+        publishTarball?: (tarball: string, opts: { dryRun: boolean; env: Record<string, string | undefined> }) => void;
+        log?: (line: string) => void;
+      }) => Promise<void>;
+    }
+
+    const scriptUrl = new URL('../scripts/npm-publish.mjs', import.meta.url).href;
+    const mod = (await import(/* @vite-ignore */ scriptUrl)) as NpmPublishMod;
+    expect(mod.PACKAGES.map((p) => p.name)).toEqual([
+      '@canopy-design/react',
+      '@canopy-design/rich-text',
+      '@canopy-design/blocks',
+    ]);
+
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'feature/CANDES-75-test' })).toBe(true);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' })).toBe(false);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: '0.5.0' })).toBe(false);
+
+    const jwtPayload = Buffer.from(
+      JSON.stringify({
+        iss: 'https://token.actions.githubusercontent.com',
+        aud: 'npm:registry.npmjs.org',
+        repository: 'cjay-io/canopy-design',
+        repository_visibility: 'public',
+        workflow_ref: 'cjay-io/canopy-design/.github/workflows/publish.yml@refs/tags/0.5.0',
+        job_workflow_ref: 'cjay-io/canopy-design/.github/workflows/publish.yml@refs/tags/0.5.0',
+        ref: 'refs/tags/0.5.0',
+        ref_type: 'tag',
+        runner_environment: 'github-hosted',
+        jti: 'SUPER_SECRET_JWT_JTI',
+      }),
+    ).toString('base64url');
+    const fakeJwt = `eyJhbGciOiJSUzI1NiJ9.${jwtPayload}.SECRET_SIGNATURE_VALUE`;
+
+    const logs: string[] = [];
+    const failingFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.startsWith('https://oidc.example/token')) {
+        return new Response(JSON.stringify({ value: fakeJwt }), { status: 200 });
+      }
+      if (url.includes('/-/npm/v1/oidc/token/exchange/package/')) {
+        if (url.endsWith('@canopy-design%2freact')) {
+          return new Response(JSON.stringify({ token: 'npm_SUPER_SECRET_EXCHANGED_TOKEN' }), { status: 201 });
+        }
+        return new Response(JSON.stringify({ message: 'No trusted publisher configured for this package' }), { status: 403 });
+      }
+      return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
+    };
+
+    let caughtError = '';
+    try {
+      await mod.preflightNpmOidc({
+        version: '0.5.0',
+        env: {
+          ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.example/token',
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'ACTIONS_BEARER_SECRET_VALUE',
+        },
+        fetchImpl: failingFetch,
+        log: (line) => logs.push(line),
+      });
+    } catch (err) {
+      caughtError = err instanceof Error ? err.message : String(err);
+    }
+
+    expect(caughtError).toContain('@canopy-design/rich-text');
+    expect(caughtError).toContain('@canopy-design/blocks');
+    expect(caughtError).toContain('403');
+    expect(caughtError).toContain('No trusted publisher configured for this package');
+    expect(caughtError).toContain('cjay-io/canopy-design/.github/workflows/publish.yml@refs/tags/0.5.0');
+
+    const combinedOutput = [...logs, caughtError].join('\n');
+    expect(combinedOutput).not.toContain(fakeJwt);
+    expect(combinedOutput).not.toContain('SECRET_SIGNATURE_VALUE');
+    expect(combinedOutput).not.toContain('SUPER_SECRET_JWT_JTI');
+    expect(combinedOutput).not.toContain('ACTIONS_BEARER_SECRET_VALUE');
+    expect(combinedOutput).not.toContain('npm_SUPER_SECRET_EXCHANGED_TOKEN');
+
+    // Verify idempotent skipping of already-published react@0.5.0 while publishing remaining siblings.
+    const publishedCalls: Array<{ tarball: string; dryRun: boolean; hasAuthToken: boolean; hasUserConfig: boolean }> = [];
+    const partialFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.startsWith('https://oidc.example/token')) {
+        return new Response(JSON.stringify({ value: fakeJwt }), { status: 200 });
+      }
+      if (url === 'https://registry.npmjs.org/@canopy-design%2freact/0.5.0') {
+        return new Response(JSON.stringify({ version: '0.5.0' }), { status: 200 });
+      }
+      if (url.includes('/-/npm/v1/oidc/token/exchange/package/')) {
+        return new Response(JSON.stringify({ token: 'npm_SUPER_SECRET_EXCHANGED_TOKEN' }), { status: 201 });
+      }
+      return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
+    };
+
+    await mod.publishWorkspace({
+      mode: 'publish',
+      env: {
+        ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.example/token',
+        ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'ACTIONS_BEARER_SECRET_VALUE',
+        GITHUB_EVENT_NAME: 'push',
+        GITHUB_REF_NAME: '0.5.0',
+        NODE_AUTH_TOKEN: 'placeholder-should-be-removed',
+        NPM_CONFIG_USERCONFIG: '/tmp/placeholder.npmrc',
+      },
+      fetchImpl: partialFetch,
+      packPkg: (pkg, packDir) => `${packDir}/${pkg.tarballPrefix}-0.5.0.tgz`,
+      publishTarball: (tarball, opts) => {
+        publishedCalls.push({
+          tarball,
+          dryRun: opts.dryRun,
+          hasAuthToken: 'NODE_AUTH_TOKEN' in opts.env,
+          hasUserConfig: 'NPM_CONFIG_USERCONFIG' in opts.env,
+        });
+      },
+      log: (line) => logs.push(line),
+    });
+
+    expect(publishedCalls).toHaveLength(2);
+    expect(publishedCalls[0]?.tarball).toContain('canopy-design-rich-text-0.5.0.tgz');
+    expect(publishedCalls[1]?.tarball).toContain('canopy-design-blocks-0.5.0.tgz');
+    expect(publishedCalls.every((c) => !c.dryRun && !c.hasAuthToken && !c.hasUserConfig)).toBe(true);
   });
 });
