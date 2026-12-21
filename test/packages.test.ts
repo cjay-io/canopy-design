@@ -36,6 +36,11 @@ describe('optional package boundaries', () => {
     expect(workflow).toContain('"${GITHUB_REF_NAME}" != "v${version}"');
     expect(workflow).toContain('node scripts/npm-publish.mjs --preflight');
     expect(workflow).toContain('node scripts/npm-publish.mjs');
+    // Merging into main releases automatically, but only a version that is not on npm yet.
+    expect(workflow).toContain('branches: [main]');
+    expect(workflow).toContain('node scripts/npm-publish.mjs --pending >> "$GITHUB_OUTPUT"');
+    expect(workflow).toContain("if: needs.check.outputs.pending == 'true'");
+    expect(workflow).toContain('gh release create "$tag"');
 
     const core = manifest('package.json');
     expect(core.version).toMatch(/^\d+\.\d+\.\d+$/);
@@ -48,6 +53,27 @@ describe('optional package boundaries', () => {
     expect(typeof chat.ToolCallCard).toBe('function');
     expect(typeof chat.ChatComposer).toBe('function');
     expect(typeof chat.useDictation).toBe('function');
+  });
+
+  it('reports which packages still need publishing so pushes to main release only new versions', async () => {
+    const scriptUrl = new URL('../scripts/npm-publish.mjs', import.meta.url).href;
+    const mod = (await import(scriptUrl)) as {
+      readWorkspaceVersion: () => string;
+      findUnpublished: (opts: { version: string; fetchImpl: typeof fetch }) => Promise<string[]>;
+    };
+    expect(mod.readWorkspaceVersion()).toBe(manifest('package.json').version);
+
+    const onNpm = new Set(['@canopy-design/react']);
+    const fetchImpl = (async (url: string) => {
+      const name = decodeURIComponent(String(url).replace('https://registry.npmjs.org/', '').replace(/\/[^/]+$/, ''));
+      return new Response('{}', { status: onNpm.has(name) ? 200 : 404 });
+    }) as unknown as typeof fetch;
+    expect(await mod.findUnpublished({ version: '9.9.9', fetchImpl })).toEqual([
+      '@canopy-design/rich-text',
+      '@canopy-design/blocks',
+    ]);
+    onNpm.add('@canopy-design/rich-text').add('@canopy-design/blocks');
+    expect(await mod.findUnpublished({ version: '9.9.9', fetchImpl })).toEqual([]);
   });
 
   it('preflights npm OIDC across all workspace packages without leaking tokens, skips published versions, and dry-runs feature dispatches', async () => {

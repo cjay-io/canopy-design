@@ -1,8 +1,10 @@
 name: Publish
 
 # Publishes @canopy-design/react, @canopy-design/rich-text and @canopy-design/blocks to the
-# public npm registry. A release tag (X.Y.Z or vX.Y.Z) publishes that version; a manual run
-# publishes the version in package.json from the chosen branch.
+# public npm registry. Merging a release into main publishes the version in package.json when
+# it is not on npm yet, then tags it vX.Y.Z (unless a tag already exists) and opens a GitHub
+# release. A release tag (X.Y.Z or vX.Y.Z) or a manual run publishes the same way. Pushes whose
+# version is already on npm stop after the check job.
 #
 # No npm token: each package trusts this workflow as its publisher (npm trusted publishing,
 # OIDC). Do not pass registry-url to actions/setup-node, because its placeholder NODE_AUTH_TOKEN
@@ -11,6 +13,7 @@ name: Publish
 # statement to every version on its own.
 on:
   push:
+    branches: [main]
     tags: ["v*", "[0-9]*"]
   workflow_dispatch:
 
@@ -23,8 +26,28 @@ permissions:
   id-token: write
 
 jobs:
-  publish:
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.npm.outputs.version }}
+      pending: ${{ steps.npm.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: npm
+        run: node scripts/npm-publish.mjs --pending >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: check
+    if: needs.check.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -56,3 +79,25 @@ jobs:
       # siblings' peer range already resolves.
       - name: Publish to npm
         run: node scripts/npm-publish.mjs
+      # Releases from main or a tag get a GitHub release. The tag is the one already pushed
+      # (X.Y.Z or vX.Y.Z), or vX.Y.Z on this commit when none exists yet.
+      - name: Tag and GitHub release
+        if: github.ref_type == 'tag' || github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            tag="v$VERSION"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            tag="$VERSION"
+          else
+            tag="v$VERSION"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "GitHub release $tag already exists."
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          fi
