@@ -2,6 +2,8 @@
 // workspace packages (surfacing registry errors that npm publish hides behind ENEEDAUTH),
 // packs each package with pnpm so workspace:^ peer ranges resolve, skips already-published
 // versions on retry, and uses --dry-run when workflow_dispatch runs on a feature/* branch.
+// `--pending` prints `version=` and `pending=` lines for $GITHUB_OUTPUT, so a push to main
+// releases only when its version is not on npm yet.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -186,6 +188,33 @@ export async function preflightNpmOidc({
   return { pendingPackages, allPublished: false, claims };
 }
 
+export function readWorkspaceVersion(rootDir = fileURLToPath(new URL('..', import.meta.url))) {
+  const versions = PACKAGES.map((pkg) => ({
+    name: pkg.name,
+    version: JSON.parse(readFileSync(join(rootDir, pkg.dir, 'package.json'), 'utf8')).version,
+  }));
+  const version = versions[0].version;
+  for (const entry of versions) {
+    if (entry.version !== version) {
+      throw new Error(`${entry.name} version (${entry.version}) differs from core (${version})`);
+    }
+  }
+  return version;
+}
+
+export async function findUnpublished({
+  version,
+  packages = PACKAGES,
+  registry = DEFAULT_REGISTRY,
+  fetchImpl = fetch,
+}) {
+  const pending = [];
+  for (const pkg of packages) {
+    if (!(await isVersionPublished(pkg.name, version, { registry, fetchImpl }))) pending.push(pkg.name);
+  }
+  return pending;
+}
+
 function defaultPackPkg(rootDir, version) {
   return (pkg, packDir) => {
     const cwd = join(rootDir, pkg.dir);
@@ -274,7 +303,20 @@ if (isCliEntry) {
   const args = new Set(process.argv.slice(2));
   const mode = args.has('--preflight') ? 'preflight' : 'publish';
   const env = args.has('--dry-run') ? { ...process.env, NPM_PUBLISH_DRY_RUN: '1' } : process.env;
-  publishWorkspace({ mode, env }).catch((err) => {
+  const run = args.has('--pending')
+    ? (async () => {
+        const version = readWorkspaceVersion();
+        const pending = await findUnpublished({ version });
+        console.error(
+          pending.length > 0
+            ? `Not on npm yet at ${version}: ${pending.join(', ')}`
+            : `All packages are already on npm at ${version}; nothing to release.`,
+        );
+        console.log(`version=${version}`);
+        console.log(`pending=${pending.length > 0}`);
+      })()
+    : publishWorkspace({ mode, env });
+  run.catch((err) => {
     const message = err instanceof Error ? err.message : String(err);
     if (process.env.GITHUB_ACTIONS === 'true') {
       console.error(`::error::${message.replace(/\r?\n/g, '%0A')}`);
