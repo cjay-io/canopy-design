@@ -527,20 +527,29 @@ export interface RichTextProps {
  */
 export function RichText({ value, label, resolveImage, className }: RichTextProps) {
   const resolver = useResolverBox(resolveImage);
-  const editor = useEditor(
-    {
-      extensions: extensions(resolver),
-      content: value,
-      contentType: 'markdown',
-      editable: false,
-      onCreate: ({ editor: made }) => repair(made),
-      editorProps: {
-        // A document is read-only by its role: aria-readonly is not allowed on it (axe aria-allowed-attr, critical).
-        attributes: { role: 'document', ...(label && { 'aria-label': label }), class: cx('cn-prose', className) },
-      },
-    },
-    [value],
-  );
+  const attributes = () => ({ role: 'document', ...(label && { 'aria-label': label }), class: cx('cn-prose', className) });
+  // One editor for the life of the component: a streamed reply changes `value` many times a second, and rebuilding Tiptap each time is heavy.
+  const editor = useEditor({
+    extensions: extensions(resolver),
+    content: value,
+    contentType: 'markdown',
+    editable: false,
+    onCreate: ({ editor: made }) => repair(made),
+    // A document is read-only by its role: aria-readonly is not allowed on it (axe aria-allowed-attr, critical).
+    editorProps: { attributes: attributes() },
+  });
+  const shown = useRef(value);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || value === shown.current) return;
+    shown.current = value;
+    editor.commands.setContent(value, { contentType: 'markdown', emitUpdate: false });
+    repair(editor);
+  }, [editor, value]);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.setOptions({ editorProps: { attributes: attributes() } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor, label, className]);
   return <EditorContent editor={editor} />;
 }
 
