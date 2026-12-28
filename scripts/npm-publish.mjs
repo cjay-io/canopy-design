@@ -1,7 +1,8 @@
 // Preflights GitHub Actions OIDC trusted publishing against registry.npmjs.org across all
 // workspace packages (surfacing registry errors that npm publish hides behind ENEEDAUTH),
 // packs each package with pnpm so workspace:^ peer ranges resolve, skips already-published
-// versions on retry, and uses --dry-run when workflow_dispatch runs on a feature/* branch.
+// versions on retry, and uses --dry-run on release/* branches and when workflow_dispatch runs on
+// a feature/* branch. `--dry-run` packs and dry-runs without the preflight, so it needs no OIDC.
 // `--pending` prints `version=` and `pending=` lines for $GITHUB_OUTPUT, so a push to main
 // releases only when its version is not on npm yet.
 import assert from 'node:assert/strict';
@@ -56,7 +57,7 @@ export function decodeJwtPayload(token) {
 
 export function isDryRunRef(env = process.env) {
   if (env.NPM_PUBLISH_DRY_RUN === '1' || env.NPM_PUBLISH_DRY_RUN === 'true') return true;
-  if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_TYPE !== 'tag' && /^release\//.test(env.GITHUB_REF_NAME || '')) return true;
+  if (env.GITHUB_REF_TYPE !== 'tag' && /^release\//.test(env.GITHUB_REF_NAME || '')) return true;
   return env.GITHUB_EVENT_NAME === 'workflow_dispatch' && /^feature\//.test(env.GITHUB_REF_NAME || '');
 }
 
@@ -256,18 +257,26 @@ export async function publishWorkspace({
     }
   }
 
-  const { pendingPackages, allPublished } = await preflightNpmOidc({
-    packages: PACKAGES,
-    version,
-    registry,
-    env,
-    fetchImpl,
-    log,
-  });
+  let pendingPackages;
+  let allPublished;
+  if (mode === 'dry-run') {
+    const names = await findUnpublished({ version, registry, fetchImpl });
+    pendingPackages = PACKAGES.filter((pkg) => names.includes(pkg.name));
+    allPublished = pendingPackages.length === 0;
+  } else {
+    ({ pendingPackages, allPublished } = await preflightNpmOidc({
+      packages: PACKAGES,
+      version,
+      registry,
+      env,
+      fetchImpl,
+      log,
+    }));
+  }
 
   if (mode === 'preflight' || allPublished) return;
 
-  const dryRun = isDryRunRef(env);
+  const dryRun = mode === 'dry-run' || isDryRunRef(env);
   if (dryRun) {
     log(`Running npm publish with --dry-run (ref: ${env.GITHUB_REF_NAME || 'local'})`);
   }
@@ -302,8 +311,7 @@ export async function publishWorkspace({
 const isCliEntry = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 if (isCliEntry) {
   const args = new Set(process.argv.slice(2));
-  const mode = args.has('--preflight') ? 'preflight' : 'publish';
-  const env = args.has('--dry-run') ? { ...process.env, NPM_PUBLISH_DRY_RUN: '1' } : process.env;
+  const mode = args.has('--preflight') ? 'preflight' : args.has('--dry-run') ? 'dry-run' : 'publish';
   const run = args.has('--pending')
     ? (async () => {
         const version = readWorkspaceVersion();
@@ -316,7 +324,7 @@ if (isCliEntry) {
         console.log(`version=${version}`);
         console.log(`pending=${pending.length > 0}`);
       })()
-    : publishWorkspace({ mode, env });
+    : publishWorkspace({ mode });
   run.catch((err) => {
     const message = err instanceof Error ? err.message : String(err);
     if (process.env.GITHUB_ACTIONS === 'true') {
