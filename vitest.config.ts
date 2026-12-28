@@ -17,6 +17,15 @@ function resolveChromiumPath(): string | undefined {
 
 const executablePath = resolveChromiumPath();
 
+// Each browser test file drives a headless Chromium. Shared runner hosts time out when
+// too many start at once, so cap workers by default. Raise it on bigger CI runners with
+// VITEST_BROWSER_WORKERS=<n>; use 1 for the single-worker fallback.
+function browserWorkers(): number {
+  const raw = process.env.VITEST_BROWSER_WORKERS;
+  const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 2;
+}
+
 export default defineConfig({
   resolve: { alias },
   test: {
@@ -66,6 +75,8 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['test/**/*.browser.test.{ts,tsx}'],
+          maxWorkers: browserWorkers(),
+          fileParallelism: browserWorkers() > 1,
           browser: {
             enabled: true,
             headless: true,

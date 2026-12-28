@@ -19,6 +19,12 @@ pnpm typecheck
 pnpm build && pnpm check:pack
 ```
 
+Browser tests run in headless Chromium, capped at 2 workers by default. Raise the cap on a bigger CI runner with `VITEST_BROWSER_WORKERS=<n>`. If a shared host hits browser timeouts or worker-start errors, run one worker with no file parallelism:
+
+```sh
+VITEST_BROWSER_WORKERS=1 pnpm test
+```
+
 ## Branches and pull requests
 
 Canopy uses git-flow ([docs/branching.md](docs/branching.md)). Branch from `develop` and open your pull request against `develop`.
