@@ -31,6 +31,7 @@ A pull request should:
 - stay accessible as drawn: real buttons, links and inputs, labels on icon-only buttons, and 4.5:1 text contrast;
 - update the component's story in `stories/`, and `README.md` when the catalog, rules or recipes change;
 - pass `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm check:pack` and `pnpm storybook:build`.
+- add a new component's packed-export check as its own file in `scripts/pack-checks/` (see its README); do not edit `scripts/pack-check.mjs`.
 
 ## License
 
