@@ -26,3 +26,10 @@ Storybook (`stories/`, published at https://canopy-design.cjay.io on every push 
 - The README is the Storybook **Introduction** page, so a change to the catalog, rules or recipes updates `README.md` too.
 - Check the story in both themes and with each brand from the toolbar, and clear new problems in the Accessibility panel.
 - Run `pnpm storybook:build` before you push. CI runs it, and a broken story stops the deploy.
+
+## Work log and tests
+
+- Write tests red-first. Add or change the Vitest tests, run `pnpm test` and see them fail for the right reason before you implement. Record that failing run in the `red` phase. Do not write tests alongside the code and then waive `red`.
+- Log each phase live, with `start_phase` and `complete_phase`, as you reach it. Do not log them in one burst at the end of the session.
+- Complete or validly waive every required phase before you open or merge the pull request. A ticket must not close with phases still owed.
+- Waive a phase only when it truly does not apply (for example, a docs-only change has no red tests), and say why.
