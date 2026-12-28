@@ -15,6 +15,10 @@ Components must be accessible as drawn: real buttons, links and inputs, labels o
 
 Branches follow git-flow (`docs/branching.md`). Branch from `develop` and open pull requests against `develop`. Never commit to `main` or `develop`.
 
+## Check develop before you ask
+
+Before you raise a question on a ticket, fetch `origin/develop` and check whether the problem it describes is already fixed there (search `git log origin/develop` for related tickets and read the current code). If it is fixed, comment with the commit or ticket that fixed it and close or update the ticket. Do not ask a blocking question about a problem develop has already solved.
+
 ## Keep Storybook current
 
 Storybook (`stories/`, published at https://canopy-design.cjay.io on every push to `develop`) is how people see Canopy. Any change to the design system updates Storybook in the same pull request:
