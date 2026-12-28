@@ -75,6 +75,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['test/**/*.browser.test.{ts,tsx}'],
+          sequence: { groupOrder: 1 },
           maxWorkers: browserWorkers(),
           fileParallelism: browserWorkers() > 1,
           browser: {
