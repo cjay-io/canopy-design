@@ -69,6 +69,9 @@ describe('optional package boundaries', () => {
     expect(preflight).toContain('id-token: write');
     expect(preflight).not.toContain('contents: write');
     expect(preflight).not.toMatch(/pnpm|npm install/);
+    expect(preflight).toContain('ref: develop');
+    expect(preflight.indexOf('cp trusted/scripts/npm-publish.mjs scripts/npm-publish.mjs')).toBeGreaterThan(-1);
+    expect(preflight.indexOf('cp trusted/')).toBeLessThan(preflight.indexOf('--preflight'));
 
     const dryRun = job('staged-dry-run');
     expect(dryRun).toContain(`&& ${staged}`);

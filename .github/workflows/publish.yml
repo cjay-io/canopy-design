@@ -56,11 +56,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # This job can request an OIDC token, so it runs develop's reviewed copy of the script,
+      # never the staged one; the staged package.json files are only read. The script uses only
+      # Node built-ins: install nothing here.
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: trusted
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The script uses only Node built-ins. Install nothing in this job: it can request an
-      # OIDC token.
+      - run: cp trusted/scripts/npm-publish.mjs scripts/npm-publish.mjs
       - name: Verify npm OIDC trusted publishing
         run: node scripts/npm-publish.mjs --preflight
 
