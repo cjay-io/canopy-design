@@ -3,7 +3,10 @@ name: Publish
 # Publishes @canopy-design/react, @canopy-design/rich-text and @canopy-design/blocks to the
 # public npm registry. Merging a release into main publishes the version in package.json when
 # it is not on npm yet, then tags it vX.Y.Z (unless a tag already exists) and opens a GitHub
-# release. A release tag (X.Y.Z or vX.Y.Z) or a manual run publishes the same way. Pushes whose
+# release. release/* branches (pushed or run by hand) never publish: one job runs only the npm
+# OIDC preflight, with no dependencies installed and a read-only repository token, and a second
+# job without OIDC runs the checks and `npm publish --dry-run`, so a staged release is verified
+# before anyone clicks Launch. A release tag (X.Y.Z or vX.Y.Z) or a manual run publishes the same way. Pushes whose
 # version is already on npm stop after the check job.
 #
 # No npm token: each package trusts this workflow as its publisher (npm trusted publishing,
@@ -13,17 +16,18 @@ name: Publish
 # statement to every version on its own.
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
     tags: ["v*", "[0-9]*"]
   workflow_dispatch:
 
+# Staged branches queue apart from live releases: GitHub keeps one pending run per group, so a
+# shared group would let a staging push drop a queued release.
 concurrency:
-  group: publish
+  group: ${{ startsWith(github.ref, 'refs/heads/release/') && format('publish-{0}', github.ref) || 'publish' }}
   cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   check:
@@ -41,9 +45,60 @@ jobs:
       - id: npm
         run: node scripts/npm-publish.mjs --pending >> "$GITHUB_OUTPUT"
 
+  staged-preflight:
+    needs: check
+    if: needs.check.outputs.pending == 'true' && startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # This job can request an OIDC token, so it runs develop's reviewed copy of the script,
+      # never the staged one; the staged package.json files are only read. The script uses only
+      # Node built-ins: install nothing here.
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cp trusted/scripts/npm-publish.mjs scripts/npm-publish.mjs
+      - name: Verify npm OIDC trusted publishing
+        run: node scripts/npm-publish.mjs --preflight
+
+  staged-dry-run:
+    needs: [check, staged-preflight]
+    if: needs.check.outputs.pending == 'true' && startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: npm install -g npm@^11.5.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm check:pack
+      - name: Publish dry run
+        run: node scripts/npm-publish.mjs --dry-run
+
   publish:
     needs: check
-    if: needs.check.outputs.pending == 'true'
+    if: needs.check.outputs.pending == 'true' && !startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
     permissions:
       contents: write

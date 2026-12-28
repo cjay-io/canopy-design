@@ -37,7 +37,7 @@ describe('optional package boundaries', () => {
     expect(workflow).toContain('node scripts/npm-publish.mjs --preflight');
     expect(workflow).toContain('node scripts/npm-publish.mjs');
     // Merging into main releases automatically, but only a version that is not on npm yet.
-    expect(workflow).toContain('branches: [main]');
+    expect(workflow).toContain('branches: [main, "release/**"]');
     expect(workflow).toContain('node scripts/npm-publish.mjs --pending >> "$GITHUB_OUTPUT"');
     expect(workflow).toContain("if: needs.check.outputs.pending == 'true'");
     expect(workflow).toContain('gh release create "$tag"');
@@ -53,6 +53,30 @@ describe('optional package boundaries', () => {
     expect(typeof chat.ToolCallCard).toBe('function');
     expect(typeof chat.ChatComposer).toBe('function');
     expect(typeof chat.useDictation).toBe('function');
+  });
+
+  it('keeps staged release branches away from live publishing, write access and the publish queue', () => {
+    const workflow = read('.github/workflows/publish.yml');
+    const job = (name: string) => workflow.split(`\n  ${name}:\n`)[1]!.split(/\n {2}[\w-]+:\n/)[0]!;
+    const staged = "startsWith(github.ref, 'refs/heads/release/')";
+
+    expect(workflow).toContain(`group: \${{ ${staged} && format('publish-{0}', github.ref) || 'publish' }}`);
+    expect(workflow.split('\njobs:')[0]).not.toContain('id-token: write');
+    expect(job('publish')).toContain(`&& !${staged}`);
+
+    const preflight = job('staged-preflight');
+    expect(preflight).toContain(`&& ${staged}`);
+    expect(preflight).toContain('id-token: write');
+    expect(preflight).not.toContain('contents: write');
+    expect(preflight).not.toMatch(/pnpm|npm install/);
+    expect(preflight).toContain('ref: develop');
+    expect(preflight.indexOf('cp trusted/scripts/npm-publish.mjs scripts/npm-publish.mjs')).toBeGreaterThan(-1);
+    expect(preflight.indexOf('cp trusted/')).toBeLessThan(preflight.indexOf('--preflight'));
+
+    const dryRun = job('staged-dry-run');
+    expect(dryRun).toContain(`&& ${staged}`);
+    expect(dryRun).not.toMatch(/id-token|contents: write/);
+    expect(dryRun).toContain('node scripts/npm-publish.mjs --dry-run');
   });
 
   it('reports which packages still need publishing so pushes to main release only new versions', async () => {
@@ -90,7 +114,7 @@ describe('optional package boundaries', () => {
       }) => Promise<{ pendingPackages: Array<{ name: string }>; allPublished: boolean; claims: Record<string, unknown> | null }>;
       publishWorkspace: (opts: {
         rootDir?: string;
-        mode?: 'preflight' | 'publish';
+        mode?: 'preflight' | 'publish' | 'dry-run';
         registry?: string;
         env: Record<string, string | undefined>;
         fetchImpl: typeof fetch;
@@ -111,6 +135,21 @@ describe('optional package boundaries', () => {
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'feature/CANDES-75-test' })).toBe(true);
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' })).toBe(false);
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: '0.5.0' })).toBe(false);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'release/0.6.0' })).toBe(true);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' })).toBe(false);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'release/0.6.0' })).toBe(true);
+
+    // A staged dry run needs no OIDC token and can never publish for real.
+    const dryRuns: boolean[] = [];
+    await mod.publishWorkspace({
+      mode: 'dry-run',
+      env: {},
+      fetchImpl: (async () => new Response('{}', { status: 404 })) as typeof fetch,
+      packPkg: (pkg, packDir) => `${packDir}/${pkg.tarballPrefix}.tgz`,
+      publishTarball: (_tarball, opts) => dryRuns.push(opts.dryRun),
+      log: () => {},
+    });
+    expect(dryRuns).toEqual([true, true, true]);
 
     const jwtPayload = Buffer.from(
       JSON.stringify({
