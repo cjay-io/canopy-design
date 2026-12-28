@@ -56,6 +56,7 @@ export function decodeJwtPayload(token) {
 
 export function isDryRunRef(env = process.env) {
   if (env.NPM_PUBLISH_DRY_RUN === '1' || env.NPM_PUBLISH_DRY_RUN === 'true') return true;
+  if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_TYPE !== 'tag' && /^release\//.test(env.GITHUB_REF_NAME || '')) return true;
   return env.GITHUB_EVENT_NAME === 'workflow_dispatch' && /^feature\//.test(env.GITHUB_REF_NAME || '');
 }
 

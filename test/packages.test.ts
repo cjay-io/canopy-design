@@ -37,7 +37,7 @@ describe('optional package boundaries', () => {
     expect(workflow).toContain('node scripts/npm-publish.mjs --preflight');
     expect(workflow).toContain('node scripts/npm-publish.mjs');
     // Merging into main releases automatically, but only a version that is not on npm yet.
-    expect(workflow).toContain('branches: [main]');
+    expect(workflow).toContain('branches: [main, "release/**"]');
     expect(workflow).toContain('node scripts/npm-publish.mjs --pending >> "$GITHUB_OUTPUT"');
     expect(workflow).toContain("if: needs.check.outputs.pending == 'true'");
     expect(workflow).toContain('gh release create "$tag"');
@@ -111,6 +111,8 @@ describe('optional package boundaries', () => {
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'feature/CANDES-75-test' })).toBe(true);
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' })).toBe(false);
     expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_NAME: '0.5.0' })).toBe(false);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'release/0.6.0' })).toBe(true);
+    expect(mod.isDryRunRef({ GITHUB_EVENT_NAME: 'push', GITHUB_REF_TYPE: 'branch', GITHUB_REF_NAME: 'main' })).toBe(false);
 
     const jwtPayload = Buffer.from(
       JSON.stringify({
