@@ -192,7 +192,7 @@ export interface ChatMessageProps {
   time?: Date;
   /** The locale the time is written in. Defaults to "en-US", never the machine's, so a server and a browser draw the same text. */
   locale?: string;
-  /** The time zone the time is written in, such as "UTC". Defaults to the machine's, so on a server-rendered page pass the same zone to both sides. */
+  /** The time zone the time is written in, such as "UTC". Defaults to "UTC", never the machine's, so a server and a browser draw the same text; pass the viewer's zone to show local time. */
   timeZone?: string;
   /** Writes the time yourself, replacing `locale` and `timeZone`. */
   formatTime?: (time: Date) => string;
@@ -210,9 +210,17 @@ export interface ChatMessageProps {
 }
 
 const DEFAULT_LOCALE = 'en-US';
-function formatClock(time: Date, locale: string, timeZone: string | undefined): string {
+const DEFAULT_ZONE = 'UTC';
+const clockFormats = new Map<string, Intl.DateTimeFormat>();
+function formatClock(time: Date, locale: string, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(time);
+    const key = `${locale}|${timeZone}`;
+    let fmt = clockFormats.get(key);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
+      clockFormats.set(key, fmt);
+    }
+    return fmt.format(time);
   } catch {
     return time.toISOString().slice(11, 16);
   }
@@ -222,7 +230,7 @@ function formatClock(time: Date, locale: string, timeZone: string | undefined): 
  * One turn of an agent conversation. Put it in a ChatPanel, which reads an assistant or system
  * message aloud once it is complete: when streaming turns false, or when it arrives whole.
  */
-export function ChatMessage({ from, author, initials, time, locale = DEFAULT_LOCALE, timeZone, formatTime, streaming = false, copyText, error, onRetry, children, className }: ChatMessageProps) {
+export function ChatMessage({ from, author, initials, time, locale = DEFAULT_LOCALE, timeZone = DEFAULT_ZONE, formatTime, streaming = false, copyText, error, onRetry, children, className }: ChatMessageProps) {
   const chat = useContext(ChatContext);
   const body = useRef<HTMLElement>(null);
   const problem = useRef<HTMLSpanElement>(null);

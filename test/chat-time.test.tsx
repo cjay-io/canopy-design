@@ -11,6 +11,18 @@ describe('ChatMessage time', () => {
     expect(html({ timeZone: 'UTC' })).toContain('3:07');
     expect(html({ timeZone: 'UTC' })).toContain('PM');
   });
+  it('defaults to UTC, whatever the machine zone', () => {
+    const saved = process.env.TZ;
+    try {
+      process.env.TZ = 'America/Los_Angeles';
+      const a = html({});
+      process.env.TZ = 'Asia/Tokyo';
+      expect(html({})).toBe(a);
+      expect(a).toContain('3:07');
+    } finally {
+      process.env.TZ = saved;
+    }
+  });
   it('takes a locale and a formatTime', () => {
     expect(html({ timeZone: 'UTC', locale: 'de-DE' })).toContain('15:07');
     expect(html({ formatTime: () => 'noon-ish' })).toContain('noon-ish');
