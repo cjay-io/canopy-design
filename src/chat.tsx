@@ -190,6 +190,12 @@ export interface ChatMessageProps {
   initials?: string;
   /** When it was said, shown as hours and minutes. */
   time?: Date;
+  /** The locale the time is written in. Defaults to "en-US", never the machine's, so a server and a browser draw the same text. */
+  locale?: string;
+  /** The time zone the time is written in, such as "UTC". Defaults to the machine's, so on a server-rendered page pass the same zone to both sides. */
+  timeZone?: string;
+  /** Writes the time yourself, replacing `locale` and `timeZone`. */
+  formatTime?: (time: Date) => string;
   /** True while the words are still arriving: draws a caret and holds the announcement until it is complete. */
   streaming?: boolean;
   /** The text a Copy button copies, such as the reply's Markdown. Leave it out for no Copy button. */
@@ -203,13 +209,20 @@ export interface ChatMessageProps {
   className?: string;
 }
 
-const timeFormat = typeof Intl === 'undefined' ? null : new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const DEFAULT_LOCALE = 'en-US';
+function formatClock(time: Date, locale: string, timeZone: string | undefined): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(time);
+  } catch {
+    return time.toISOString().slice(11, 16);
+  }
+}
 
 /**
  * One turn of an agent conversation. Put it in a ChatPanel, which reads an assistant or system
  * message aloud once it is complete: when streaming turns false, or when it arrives whole.
  */
-export function ChatMessage({ from, author, initials, time, streaming = false, copyText, error, onRetry, children, className }: ChatMessageProps) {
+export function ChatMessage({ from, author, initials, time, locale = DEFAULT_LOCALE, timeZone, formatTime, streaming = false, copyText, error, onRetry, children, className }: ChatMessageProps) {
   const chat = useContext(ChatContext);
   const body = useRef<HTMLElement>(null);
   const problem = useRef<HTMLSpanElement>(null);
@@ -235,9 +248,9 @@ export function ChatMessage({ from, author, initials, time, streaming = false, c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error]);
 
-  const stamp = time && timeFormat ? (
+  const stamp = time ? (
     <time className="cn-chat-time" dateTime={time.toISOString()}>
-      {timeFormat.format(time)}
+      {formatTime ? formatTime(time) : formatClock(time, locale, timeZone)}
     </time>
   ) : null;
 

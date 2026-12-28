@@ -390,3 +390,15 @@ describe('AttachedFiles', () => {
     expect(formatBytes(3.1 * 1024 * 1024)).toBe('3.1 MB');
   });
 });
+
+describe('RichText streaming', () => {
+  it('updates in place when value changes, keeping the same editor DOM', async () => {
+    await render(<RichText value="Hello" />);
+    const before = host.querySelector('.ProseMirror');
+    expect(before?.textContent).toContain('Hello');
+    await render(<RichText value="Hello **world**" />);
+    const after = host.querySelector('.ProseMirror');
+    expect(after).toBe(before);
+    expect(after?.querySelector('strong')?.textContent).toBe('world');
+  });
+});

@@ -292,7 +292,7 @@ export const Messages: Story = {
     return (
       <div style={frame(520)}>
         <ChatPanel label="Conversation with the assistant">
-          <ChatMessage from="system" author="Notice" time={at(9, 30)}>
+          <ChatMessage from="system" author="Notice" time={at(9, 30)} locale="de-DE">
             New conversation
           </ChatMessage>
           <ChatMessage from="person" author="You" initials="Y" time={at(9, 31)} copyText="How much did I spend on coffee in March?">
