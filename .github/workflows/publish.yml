@@ -14,6 +14,13 @@ name: Publish
 # in .npmrc suppresses npm's OIDC exchange. npm accepts OIDC only from GitHub-hosted runners,
 # so this job does not use Blacksmith. When the repository is public, npm adds a provenance
 # statement to every version on its own.
+#
+# Each job that can request an OIDC token runs in the npm-publish environment, and each
+# package's npm trusted publisher names that environment. GitHub runs this file from the pushed
+# ref, so without it anyone who can push a branch could edit this file there and publish. The
+# environment admits only main, release/* and release tags (v*, [0-9]*), and repository rulesets
+# limit who can push those refs and develop (whose script the staged preflight runs). It has no
+# required reviewers, so the staged preflight runs unattended. Do not add an OIDC job outside it.
 on:
   push:
     branches: [main, "release/**"]
@@ -49,6 +56,7 @@ jobs:
     needs: check
     if: needs.check.outputs.pending == 'true' && startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
+    environment: npm-publish
     permissions:
       contents: read
       id-token: write
@@ -100,6 +108,7 @@ jobs:
     needs: check
     if: needs.check.outputs.pending == 'true' && !startsWith(github.ref, 'refs/heads/release/')
     runs-on: ubuntu-latest
+    environment: npm-publish
     permissions:
       contents: write
       id-token: write

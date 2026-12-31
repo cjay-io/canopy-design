@@ -79,6 +79,18 @@ describe('optional package boundaries', () => {
     expect(dryRun).toContain('node scripts/npm-publish.mjs --dry-run');
   });
 
+  it('runs every OIDC job in the npm-publish environment so only release refs can publish', () => {
+    // npm trusts publish.yml on any ref unless its trusted publisher names an environment. The
+    // npm-publish environment admits only main, release/* and release tags.
+    const workflow = read('.github/workflows/publish.yml');
+    const jobs = workflow.split('\njobs:\n')[1]!.split(/\n(?= {2}[\w-]+:\n)/).filter((j) => j.trim());
+    const oidcJobs = jobs.filter((j) => j.includes('id-token: write'));
+
+    expect(oidcJobs.map((j) => j.trim().split(':')[0])).toEqual(['staged-preflight', 'publish']);
+    for (const job of oidcJobs) expect(job).toMatch(/^ {4}environment: npm-publish$/m);
+    for (const job of jobs.filter((j) => !j.includes('id-token: write'))) expect(job).not.toContain('environment:');
+  });
+
   it('reports which packages still need publishing so pushes to main release only new versions', async () => {
     const scriptUrl = new URL('../scripts/npm-publish.mjs', import.meta.url).href;
     const mod = (await import(scriptUrl)) as {
